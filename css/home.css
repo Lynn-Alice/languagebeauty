@@ -1,90 +1,24 @@
 /* =========================================================
-   编程语言之美 · 公共样式
-   配色参考 Claude 网页的暖色调，排版参考 Apple.com
+   首页专用样式（先引入 base.css）
+   通用的字号、间距、容器、导航栏都在 base.css 里
    ========================================================= */
 
-/* ---------- 设计令牌 ---------- */
-:root {
-  /* 页面色 */
-  --bg: #faf9f5;
-  --bg-soft: #f0eee6;
-  --ink: #141413;
-  --ink-soft: #5e5d59;
-  --line: rgba(20, 20, 19, 0.08);
-  --accent: #c15f3c;
-
-  /* 代码色（取自首页动画参考帧） */
-  --code-text: #4f4840;
-  --code-string: #b56b45;
-  --code-keyword: #946ca4;
-  --code-preproc: #7a9a7b;
-  --code-comment: #a39b8f;
-
-  /* 字体：想换风格时只改这里 */
-  --font-code: "Courier", "Courier New", "Nimbus Mono PS", monospace;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
-    "Helvetica Neue", "Microsoft YaHei", sans-serif;
-  --font-display: "Iowan Old Style", "Songti SC", "Noto Serif SC",
-    "Source Han Serif SC", Georgia, serif;
-}
-
-/* ---------- 基础 ---------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  height: 100%;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
 body.page-home {
+  height: 100vh;
+  height: 100svh;
   overflow: hidden;
 }
 
-/* ---------- 导航栏（Apple 式半透明毛玻璃） ---------- */
-.nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  height: 48px;
-  padding: 0 max(22px, calc((100vw - 1024px) / 2));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  background: rgba(250, 249, 245, 0.72);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--line);
+/* 首页的导航栏：开场动画结束后才淡入 */
+body.page-home .nav {
   opacity: 0;
   transform: translateY(-8px);
   transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-body.is-done .nav {
+body.page-home.is-done .nav {
   opacity: 1;
   transform: none;
-}
-
-.nav__brand {
-  color: var(--ink);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-decoration: none;
 }
 
 .nav__replay {
@@ -98,15 +32,24 @@ body.is-done .nav {
   transition: color 0.2s ease;
 }
 
-.nav__replay:hover,
 .nav__replay:focus-visible {
   color: var(--accent);
 }
 
-/* ---------- 首页舞台 ---------- */
+@media (hover: hover) {
+  .nav__replay:hover {
+    color: var(--accent);
+  }
+}
+
+/* ---------- 舞台 ---------- */
 .stage {
-  --fs: clamp(26px, 7.9vw, 190px); /* 代码字号：起始时 Hello, World! 约占 62% 屏宽 */
-  --r: 240px; /* 景深：清晰区域的半径，由 main.js 随镜头拉远不断更新 */
+  /* 代码字号：先按屏宽算（起始时 Hello, World! 约占 62% 屏宽），
+     再用屏高封顶，这样超宽、矮屏的设备上 Hello, World! 也不会过高。
+     第一行是不支持 svh 的浏览器的兜底。 */
+  --fs: clamp(26px, 7.9vw, 190px);
+  --fs: clamp(26px, min(7.9vw, 24svh), 190px);
+  --r: 240px; /* 景深：清晰区域的半径，由 home.js 随镜头拉远不断更新 */
   position: relative;
   width: 100%;
   height: 100vh;
@@ -142,7 +85,7 @@ body.is-intro .stage {
 
 /* 每一行：离 Hello, World! 越远，出现得越晚，形成由中心向外的涟漪 */
 .line {
-  --d: 0ms; /* 出现延迟，由 main.js 按距离逐行设置 */
+  --d: 0ms; /* 出现延迟，由 home.js 按距离逐行设置 */
   display: block;
   min-height: 1.5em;
   white-space: pre;
@@ -262,6 +205,10 @@ body.is-done .veil--bottom {
 
 .hw {
   margin: 0;
+  /* base.css 里 p 设了 text-wrap: pretty，它会让 p 重新允许换行，
+     盖掉父层的 white-space: pre。这里必须在 p 自己身上声明不换行，
+     否则 Hello, World! 会断成两行 */
+  white-space: pre;
 }
 
 /* ---------- 标题区 ---------- */
@@ -269,9 +216,10 @@ body.is-done .veil--bottom {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: clamp(36px, 10vh, 110px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(28px, 9%, 100px));
   z-index: 4;
-  padding: 0 24px;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
   text-align: center;
   opacity: 0;
   transform: translateY(18px);
@@ -285,7 +233,7 @@ body.is-done .hero-copy {
 
 .eyebrow {
   margin: 0 0 14px;
-  font-size: 13px;
+  font-size: var(--step--1);
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -293,18 +241,14 @@ body.is-done .hero-copy {
 }
 
 .hero-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(40px, 7vw, 88px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: var(--step-4);
   line-height: 1.08;
 }
 
 .hero-sub {
   max-width: 34em;
   margin: 18px auto 0;
-  font-size: clamp(16px, 1.7vw, 22px);
+  font-size: var(--step-1);
   line-height: 1.5;
   color: var(--ink-soft);
 }
@@ -313,7 +257,7 @@ body.is-done .hero-copy {
 .skip-hint {
   position: absolute;
   left: 50%;
-  bottom: 28px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
   z-index: 5;
   transform: translateX(-50%);
   font-size: 12px;
@@ -328,18 +272,36 @@ body.is-intro.hint-on .skip-hint {
   opacity: 0.55;
 }
 
-/* ---------- 小屏与无障碍 ---------- */
+/* ---------- 不同设备的补充 ---------- */
+
+/* 小屏手机：景深只留 2 层，省电也更流畅 */
 @media (max-width: 700px) {
-  .hero-copy {
-    bottom: clamp(28px, 8vh, 80px);
+  .dof--3,
+  .dof--4 {
+    display: none;
+  }
+
+  .dof--2 {
+    --b: 6px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .line,
-  .hero-copy,
-  .nav,
-  .veil--bottom {
-    transition: none;
+/* 横屏矮屏：标题区只留标题，给 Hello, World! 留足空间 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hero-sub,
+  .skip-hint {
+    display: none;
+  }
+
+  .eyebrow {
+    margin-bottom: 6px;
+  }
+
+  .hero-title {
+    font-size: var(--step-3);
+  }
+
+  .hero-copy {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
   }
 }

@@ -1,0 +1,362 @@
+/* =========================================================
+   编程语言之美 · 响应式框架（所有页面共用，必须最先引入）
+
+   思路：流式优先，断点兜底
+   1. 尺寸用 clamp() 随屏宽平滑变化，而不是在几个断点上"跳"一下
+   2. 布局靠 auto-fit 网格 / flex-wrap 自己换行，尽量不写断点
+   3. 满屏高度用 svh，不用 vh（手机浏览器的地址栏会让 vh 比实际可见区域高）
+   4. 只在"流式解决不了"的地方才写媒体查询：
+      横屏矮屏、触屏、悬停、减少动效
+
+   页面只需要：引入本文件 → 套用 .container / .section / .grid 等积木
+   → 把页面独有的样式写进 css/<页面名>.css
+   ========================================================= */
+
+/* ---------- 1. 设计令牌 ---------- */
+:root {
+  color-scheme: light;
+
+  /* 页面色（Claude 暖色调） */
+  --bg: #faf9f5;
+  --bg-soft: #f0eee6;
+  --ink: #141413;
+  --ink-soft: #5e5d59;
+  --line: rgba(20, 20, 19, 0.08);
+  --accent: #c15f3c;
+
+  /* 代码色（取自首页动画参考帧） */
+  --code-text: #4f4840;
+  --code-string: #b56b45;
+  --code-keyword: #946ca4;
+  --code-preproc: #7a9a7b;
+  --code-comment: #a39b8f;
+
+  /* 字体：想换风格时只改这里 */
+  --font-code: "Courier", "Courier New", "Nimbus Mono PS", monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --font-display: "Iowan Old Style", "Songti SC", "Noto Serif SC",
+    "Source Han Serif SC", Georgia, serif;
+
+  /* 流式字号：clamp(最小值, 随屏宽变化的值, 最大值)
+     360px 宽的手机取最小值附近，1440px 以上的桌面取最大值 */
+  --step--1: clamp(0.8125rem, 0.78rem + 0.14vw, 0.9rem); /* 小字、导航：13 ~ 14px */
+  --step-0: clamp(1rem, 0.95rem + 0.22vw, 1.125rem); /* 正文：16 ~ 18px */
+  --step-1: clamp(1.125rem, 1rem + 0.5vw, 1.5rem); /* 导语、副标题：18 ~ 24px */
+  --step-2: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); /* 三级标题：24 ~ 36px */
+  --step-3: clamp(2rem, 1.4rem + 2.5vw, 3.5rem); /* 二级标题：32 ~ 56px */
+  --step-4: clamp(2.5rem, 1.6rem + 4.2vw, 5.5rem); /* 页面大标题：40 ~ 88px */
+
+  /* 流式间距 */
+  --space-xs: clamp(0.5rem, 0.45rem + 0.25vw, 0.75rem);
+  --space-s: clamp(0.75rem, 0.65rem + 0.5vw, 1.25rem);
+  --space-m: clamp(1.25rem, 1rem + 1.25vw, 2.25rem);
+  --space-l: clamp(2rem, 1.3rem + 3.5vw, 5rem);
+  --space-xl: clamp(3.5rem, 2rem + 7.5vw, 9rem); /* 区块上下留白 */
+
+  /* 布局 */
+  --gutter: clamp(1.25rem, 0.8rem + 2.2vw, 3rem); /* 页面左右留白 */
+  --container-narrow: 46rem; /* 阅读型内容 */
+  --container: 70rem; /* 默认内容宽度，约 1120px */
+  --container-wide: 90rem; /* 大图、横幅 */
+  --nav-h: 48px;
+  --nav-offset: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
+}
+
+/* ---------- 2. 基础 ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--nav-offset) + 1rem); /* 锚点跳转不被固定导航栏挡住 */
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--step-4);
+}
+h2 {
+  font-size: var(--step-3);
+}
+h3 {
+  font-size: var(--step-2);
+}
+h4 {
+  font-size: var(--step-1);
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* 图片、视频、矢量图永远不超出容器 */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* 代码块、表格太宽时在自己内部横向滚动，不撑破页面 */
+pre,
+code {
+  font-family: var(--font-code);
+}
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 3. 布局积木 ---------- */
+
+/* 容器：限制最大宽度，左右留白随屏宽变化，并避开刘海屏的安全区 */
+.container {
+  --_max: var(--container);
+  width: 100%;
+  max-width: var(--_max);
+  margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+.container--narrow {
+  --_max: var(--container-narrow);
+}
+
+.container--wide {
+  --_max: var(--container-wide);
+}
+
+/* 区块：上下留白随屏幕大小伸缩 */
+.section {
+  padding-block: var(--space-xl);
+}
+
+.section--tight {
+  padding-block: var(--space-l);
+}
+
+/* 导航栏是固定定位的，普通页面的内容要整体让出它的高度 */
+.page {
+  padding-top: var(--nav-offset);
+}
+
+/* 满屏区块：用 svh，手机地址栏收起展开时不会被切掉 */
+.full-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* 堆叠：子元素之间自动留出垂直间距 */
+.stack {
+  --stack: var(--space-s); /* 想改间距：style="--stack: 2rem" */
+}
+
+.stack > * + * {
+  margin-top: var(--stack);
+}
+
+/* 横排：放不下时自动换行 */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-gap, var(--space-xs) var(--space-s));
+}
+
+/* 自适应网格：不写任何断点，列数随可用宽度自动变化
+   --grid-min 是每一列的最小宽度，默认 16rem
+   手机上一列，平板两列，桌面三四列；min(100%, …) 保证极窄屏幕也不会撑破 */
+.grid {
+  display: grid;
+  gap: var(--space-m);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min, 16rem)), 1fr));
+}
+
+/* 阅读宽度：一行不超过约 38 个汉字 */
+.prose {
+  max-width: 38em;
+}
+
+.text-center {
+  text-align: center;
+}
+
+/* 固定宽高比的盒子，--ratio 可改，如 style="--ratio: 4 / 3" */
+.ratio {
+  aspect-ratio: var(--ratio, 16 / 9);
+  overflow: hidden;
+}
+
+/* 卡片 */
+.card {
+  padding: var(--space-m);
+  background: var(--bg-soft);
+  border-radius: 1.25rem;
+}
+
+/* ---------- 4. 导航栏（所有页面共用） ---------- */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: var(--nav-offset);
+  padding-top: env(safe-area-inset-top, 0px);
+  font-size: var(--step--1);
+  background: rgba(250, 249, 245, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  height: 100%;
+}
+
+.nav__brand {
+  flex-shrink: 0;
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+/* 链接多了放不下时，在导航栏内部横向滑动，不换行也不撑破页面 */
+.nav__links {
+  display: flex;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav__links::-webkit-scrollbar {
+  display: none;
+}
+
+.nav__links a {
+  display: inline-block;
+  padding: 0.5em 0;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav__links a[aria-current="page"] {
+  color: var(--ink);
+}
+
+/* ---------- 5. 只在"流式解决不了"的地方写媒体查询 ---------- */
+
+/* 悬停效果只给有鼠标的设备，触屏上不会出现"点完还卡在悬停态" */
+@media (hover: hover) {
+  .nav__links a:hover {
+    color: var(--accent);
+  }
+}
+
+/* 触屏：点击区域不小于 44px，导航栏略高 */
+@media (pointer: coarse) {
+  :root {
+    --nav-h: 52px;
+  }
+
+  .nav a,
+  .nav button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* 横屏矮屏（横着拿的手机）：收紧留白，把垂直空间留给内容 */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root {
+    --space-l: 1.5rem;
+    --space-xl: 2.5rem;
+  }
+}
+
+/* 系统开启"减少动态效果"：关闭过渡与动画 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

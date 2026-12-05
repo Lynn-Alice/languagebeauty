@@ -18,7 +18,6 @@
   const CODE_OPACITY = 0.5; // 周围代码的亮度（Hello, World! 始终是 1）
   const CLEAR_START = 0.26; // 清晰区域半径 ÷ 屏幕半对角线：起始（只围着 Hello, World!）
   const CLEAR_END = 0.62; // 清晰区域半径：结束（镜头拉开后，清晰区域扩大到大半个屏幕）
-  const endScale = () => (window.innerWidth < 700 ? 0.56 : 0.4); // 拉远到多远
 
   // 拉远的节奏：缓缓起步 → 加速 → 长长地减速到停下
   // 想调手感，只改这四个数（和 CSS 的 cubic-bezier 用法一致）
@@ -61,6 +60,7 @@
   let running = false;
   let current = -2; // 当前亮着的语言下标
   let half = 600; // 屏幕半对角线（px）
+  let hwWidth = 0; // 缩放前 Hello, World! 的宽度（px）
   let hintTimer = 0;
   let ambientTimer = 0;
 
@@ -75,9 +75,18 @@
     });
   }
 
+  /* ---------- 拉远到多远 ----------
+     让结束时 Hello, World! 约占屏宽的 25%（手机上不小于 150px），
+     横屏、竖屏、超宽屏上，最终画面的比例都协调 */
+  function endScale() {
+    const target = Math.max(150, window.innerWidth * 0.25);
+    return Math.min(0.8, Math.max(0.3, target / (hwWidth || 1)));
+  }
+
   /* ---------- 对齐：让每份代码里的占位恰好落在画面正中 ---------- */
   function layout() {
     half = Math.hypot(stage.clientWidth, stage.clientHeight) / 2;
+    hwWidth = hwLayer.offsetWidth; // offsetWidth 不受 transform 影响
     snippets.forEach((snippet) => {
       const line = snippet.querySelector('.line--hw');
       const ph = snippet.querySelector('.ph');

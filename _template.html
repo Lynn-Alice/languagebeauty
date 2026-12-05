@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--
+  新页面模板：复制这个文件，改名成 languages.html、compare.html 等，然后：
+  1. 改 <title> 和 description
+  2. 导航栏里给当前页面的链接加上 aria-current="page"，还没做的页面先把链接删掉
+  3. 需要页面独有样式 / 脚本时，取消注释最下面对应的两行，文件名和页面同名（如 css/languages.css）
+  4. 删掉本注释和下面"使用示例"里不需要的积木
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport-fit=cover：让页面铺满刘海屏，配合 base.css 里的安全区留白 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="页面描述">
+  <title>页面标题 · 编程语言之美</title>
+  <link rel="stylesheet" href="css/base.css">
+  <!-- <link rel="stylesheet" href="css/页面名.css"> -->
+</head>
+<body>
+
+  <header class="nav">
+    <div class="nav__inner container">
+      <a class="nav__brand" href="index.html">编程语言之美</a>
+      <ul class="nav__links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="languages.html" aria-current="page">语言长廊</a></li>
+        <li><a href="compare.html">同题异写</a></li>
+        <li><a href="beauty.html">美的维度</a></li>
+        <li><a href="about.html">关于</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- 使用示例 1：页面大标题区，阅读宽度的容器 -->
+    <section class="section">
+      <div class="container container--narrow stack text-center">
+        <h1>页面大标题</h1>
+        <p class="prose" style="margin-inline: auto;">一句导语。字号、留白都会随屏幕大小自动变化，不需要写断点。</p>
+      </div>
+    </section>
+
+    <!-- 使用示例 2：自适应网格，手机一列、平板两列、桌面三四列 -->
+    <section class="section section--tight">
+      <div class="container">
+        <div class="grid" style="--grid-min: 15rem;">
+          <article class="card stack">
+            <h3>卡片标题</h3>
+            <p>卡片内容。</p>
+          </article>
+          <article class="card stack">
+            <h3>卡片标题</h3>
+            <p>卡片内容。</p>
+          </article>
+          <article class="card stack">
+            <h3>卡片标题</h3>
+            <p>卡片内容。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- <script src="js/页面名.js"></script> -->
+</body>
+</html>
