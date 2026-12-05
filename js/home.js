@@ -83,17 +83,26 @@
     return Math.min(0.8, Math.max(0.3, target / (hwWidth || 1)));
   }
 
-  /* ---------- 对齐：让每份代码里的占位恰好落在画面正中 ---------- */
-  function layout() {
+  /* ---------- 随窗口变化的尺寸（拖动窗口时每帧都会更新） ---------- */
+  function measure() {
     half = Math.hypot(stage.clientWidth, stage.clientHeight) / 2;
     hwWidth = hwLayer.offsetWidth; // offsetWidth 不受 transform 影响
+  }
+
+  /* ---------- 对齐：让每份代码里的占位恰好落在画面正中 ----------
+     偏移量用 em 记录：等宽字体下，占位中心到代码块左上角的距离是字号的固定倍数，
+     所以不管窗口怎么拖、字号怎么变，对齐都由 CSS（translate 用 em 单位）自动保持，
+     只需要在字体加载完成后量一次，不需要在每次 resize 时重算 */
+  function alignSnippets() {
     snippets.forEach((snippet) => {
       const line = snippet.querySelector('.line--hw');
       const ph = snippet.querySelector('.ph');
       if (!line || !ph) return;
+      const fs = parseFloat(getComputedStyle(snippet).fontSize);
       const hx = ph.offsetLeft + ph.offsetWidth / 2;
       const hy = line.offsetTop + line.offsetHeight / 2;
-      snippet.style.transform = `translate(${-hx}px, ${-hy}px)`;
+      snippet.style.setProperty('--hx', (hx / fs).toFixed(4));
+      snippet.style.setProperty('--hy', (hy / fs).toFixed(4));
     });
   }
 
@@ -201,20 +210,22 @@
     if (!reduceMotion) start();
   });
 
-  let resizeTimer = 0;
+  // 拖动窗口时每一帧都更新尺寸并重绘，画面始终跟手
+  let resizeRaf = 0;
   window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      layout();
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      measure();
       if (!running) render(END);
-    }, 120);
+    });
   });
 
   /* ---------- 启动 ---------- */
   setup();
   const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   ready.then(() => {
-    layout();
+    alignSnippets();
+    measure();
     if (reduceMotion) {
       replayBtn.hidden = true;
       finish();

@@ -73,6 +73,8 @@ body.is-intro .stage {
 }
 
 .snippet {
+  --hx: 0; /* 占位中心到代码块左上角的水平距离（em），由 home.js 设置 */
+  --hy: 0; /* 占位中心到代码块左上角的垂直距离（em），由 home.js 设置 */
   position: absolute;
   left: 50%;
   top: 50%;
@@ -81,6 +83,9 @@ body.is-intro .stage {
   font-size: var(--fs);
   line-height: 1.5;
   color: var(--code-text);
+  /* 把占位（Hello, World! 的位置）挪到画面正中。--hx / --hy 由 home.js 量出，
+     单位是 em，所以字号随窗口变化时，对齐会自动保持 */
+  transform: translate(calc(var(--hx) * -1em), calc(var(--hy) * -1em));
 }
 
 /* 每一行：离 Hello, World! 越远，出现得越晚，形成由中心向外的涟漪 */
