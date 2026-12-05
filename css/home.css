@@ -175,15 +175,70 @@ body.is-intro .stage {
   );
 }
 
-/* 动画结束后，底部渐隐，给标题留出干净的底 */
+/* 动画结束后，底部渐隐，给标题留出干净的底：越靠近标题，背景代码越淡 */
 .veil--bottom {
-  background: linear-gradient(to top, var(--bg) 4%, rgba(250, 249, 245, 0) 44%);
+  background: linear-gradient(
+    to top,
+    var(--bg) 6%,
+    rgba(250, 249, 245, 0.82) 26%,
+    rgba(250, 249, 245, 0.4) 40%,
+    rgba(250, 249, 245, 0) 56%
+  );
   opacity: 0;
   transition: opacity 1.2s ease;
 }
 
 body.is-done .veil--bottom {
   opacity: 1;
+}
+
+/* ---------- 标题区的渐进模糊 ----------
+   标题压在代码上会很难读。动画结束后，在画面下半部叠 4 层高斯模糊：
+   越靠近底部（标题所在）越模糊，向上逐渐过渡到清晰，
+   再配合上面的底部渐隐，代码就退成了柔和的背景。
+   每层的 --a 是"完全模糊"到哪里为止，--c 是"逐渐过渡到清晰"在哪里结束（从底边起算） */
+.pblur {
+  --b: 0px;
+  --a: 0%;
+  --c: 30%;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden; /* 开场期间不参与渲染，省性能 */
+  transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+  -webkit-backdrop-filter: blur(var(--b));
+  backdrop-filter: blur(var(--b));
+  -webkit-mask-image: linear-gradient(to top, #000 var(--a), transparent var(--c));
+  mask-image: linear-gradient(to top, #000 var(--a), transparent var(--c));
+}
+
+body.is-done .pblur {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.2s ease, visibility 0s;
+}
+
+.pblur--1 {
+  --b: 2px;
+  --a: 22%;
+  --c: 50%;
+}
+.pblur--2 {
+  --b: 4px;
+  --a: 14%;
+  --c: 42%;
+}
+.pblur--3 {
+  --b: 8px;
+  --a: 7%;
+  --c: 34%;
+}
+.pblur--4 {
+  --b: 14px;
+  --a: 0%;
+  --c: 26%;
 }
 
 /* Hello, World! 本体：单独一层，位置永远在正中，全亮，直接出现不淡入 */
@@ -286,6 +341,10 @@ body.is-intro.hint-on .skip-hint {
 
   .dof--2 {
     --b: 6px;
+  }
+
+  .pblur--1 {
+    display: none;
   }
 }
 
