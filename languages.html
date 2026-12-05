@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="语言长廊：从 1958 到 2015，七种编程语言，七种对优雅的回答。">
+  <title>语言长廊 · 编程语言之美</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23faf9f5'/%3E%3Ctext x='32' y='42' font-size='30' font-family='Courier,monospace' text-anchor='middle' fill='%23b56b45'%3E%7B %7D%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/languages.css">
+  <!-- 尽早标记"有 JS"，滚动渐显的初始隐藏状态只在有 JS 时生效，没有 JS 也能看到全部内容 -->
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="page-languages">
+
+  <header class="nav">
+    <div class="nav__inner container">
+      <a class="nav__brand" href="index.html">编程语言之美</a>
+      <ul class="nav__links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="languages.html" aria-current="page">语言长廊</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- 页首：标题 + 年表 -->
+    <section class="section lang-hero">
+      <div class="container container--narrow stack text-center">
+        <p class="eyebrow">Language Gallery</p>
+        <h1>语言长廊</h1>
+        <p class="lead">从 1958 到 2015，七种语言，七种对“优雅”的回答。</p>
+      </div>
+
+      <div class="container">
+        <nav class="year-rail" aria-label="语言年表">
+          <ul class="cluster">
+            <li><a class="chip" href="#lisp"><span class="chip__year">1958</span> Lisp</a></li>
+            <li><a class="chip" href="#c"><span class="chip__year">1972</span> C</a></li>
+            <li><a class="chip" href="#python"><span class="chip__year">1991</span> Python</a></li>
+            <li><a class="chip" href="#java"><span class="chip__year">1995</span> Java</a></li>
+            <li><a class="chip" href="#javascript"><span class="chip__year">1995</span> JavaScript</a></li>
+            <li><a class="chip" href="#go"><span class="chip__year">2009</span> Go</a></li>
+            <li><a class="chip" href="#rust"><span class="chip__year">2015</span> Rust</a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 1958 · Lisp -->
+    <section class="chapter section" id="lisp">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">1958</p>
+            <h2>Lisp</h2>
+            <p class="chapter__meta">John McCarthy · 麻省理工学院（MIT）</p>
+            <p class="chapter__tagline">代码即数据，数据即代码。</p>
+            <p class="chapter__body">Lisp 把程序写成一棵嵌套的括号树：函数调用和数据列表用的是同一种结构。于是程序可以像处理数据一样处理程序本身。递归、垃圾回收、交互式开发……后来许多语言的看家本领，都能在 Lisp 身上找到最早的影子。</p>
+            <ul class="tags"><li>函数式</li><li>符号计算</li></ul>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">hello.lisp</figcaption>
+<pre><code><span class="c">;; Common Lisp</span>
+(format t <span class="s">"Hello, World!~%"</span>)</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1972 · C -->
+    <section class="chapter section" id="c">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">1972</p>
+            <h2>C</h2>
+            <p class="chapter__meta">Dennis Ritchie · 贝尔实验室</p>
+            <p class="chapter__tagline">贴近机器，却依然简洁。</p>
+            <p class="chapter__body">C 只有很少的关键字和一小套规则，却足以写出整个操作系统。指针让程序员直接和内存对话：强大，也要自己负责。几十年来，Unix、Linux 和无数语言的运行时，都建立在它之上。</p>
+            <ul class="tags"><li>过程式</li><li>系统编程</li></ul>
+            <p class="chapter__note">小彩蛋：“Hello, World!” 这个传统，因 1978 年的《C 程序设计语言》而广为流传。</p>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">hello.c</figcaption>
+<pre><code><span class="p">#include</span> &lt;stdio.h&gt;
+
+<span class="k">int</span> main() {
+    printf(<span class="s">"Hello, World!\n"</span>);
+    <span class="k">return</span> 0;
+}</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1991 · Python -->
+    <section class="chapter section" id="python">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">1991</p>
+            <h2>Python</h2>
+            <p class="chapter__meta">Guido van Rossum · 荷兰</p>
+            <p class="chapter__tagline">可读性很重要。</p>
+            <p class="chapter__body">Python 用缩进表示结构，让代码长得像一份整齐的提纲。它的设计哲学写在《Python 之禅》里，“可读性很重要”正是其中一条。简单到初学者一天就能上手，又强大到撑起了科学计算和人工智能。</p>
+            <ul class="tags"><li>多范式</li><li>通用</li></ul>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">hello.py</figcaption>
+<pre><code>print(<span class="s">"Hello, World!"</span>)</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1995 · Java -->
+    <section class="chapter section" id="java">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">1995</p>
+            <h2>Java</h2>
+            <p class="chapter__meta">James Gosling · Sun Microsystems</p>
+            <p class="chapter__tagline">一次编写，到处运行。</p>
+            <p class="chapter__body">Java 把程序编译成字节码，交给各个平台上的虚拟机去执行，于是同一份程序可以在不同的系统上运行。严谨的面向对象和强类型，让大型团队的协作更可靠。</p>
+            <ul class="tags"><li>面向对象</li><li>强类型</li></ul>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">Hello.java</figcaption>
+<pre><code><span class="k">public class</span> Hello {
+    <span class="k">public static void</span> main(String[] args) {
+        System.out.println(<span class="s">"Hello, World!"</span>);
+    }
+}</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1995 · JavaScript -->
+    <section class="chapter section" id="javascript">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">1995</p>
+            <h2>JavaScript</h2>
+            <p class="chapter__meta">Brendan Eich · 网景（Netscape）</p>
+            <p class="chapter__tagline">浏览器里的通用语言。</p>
+            <p class="chapter__body">它最初只用了大约十天就做出了原型，目的是让网页“动”起来。如今几乎每个浏览器都内置了 JavaScript 引擎，它也早已走出浏览器，进入服务器和桌面应用。</p>
+            <ul class="tags"><li>动态</li><li>事件驱动</li></ul>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">hello.js</figcaption>
+<pre><code>console.log(<span class="s">"Hello, World!"</span>);</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2009 · Go -->
+    <section class="chapter section" id="go">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">2009</p>
+            <h2>Go</h2>
+            <p class="chapter__meta">Robert Griesemer、Rob Pike、Ken Thompson · Google</p>
+            <p class="chapter__tagline">把简单当作特性。</p>
+            <p class="chapter__body">Go 刻意保持小巧：语法精简，编译飞快，并发是内置的，用 goroutine 和 channel 就能把并发写得清清楚楚。它诞生于 Google 内部对大型服务的真实需求。</p>
+            <ul class="tags"><li>编译型</li><li>并发</li></ul>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">hello.go</figcaption>
+<pre><code><span class="k">package</span> main
+
+<span class="k">import</span> <span class="s">"fmt"</span>
+
+<span class="k">func</span> main() {
+    fmt.Println(<span class="s">"Hello, World!"</span>)
+}</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2015 · Rust -->
+    <section class="chapter section" id="rust">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">2015</p>
+            <h2>Rust</h2>
+            <p class="chapter__meta">Graydon Hoare 发起 · Mozilla 推动 · 2015 年发布 1.0</p>
+            <p class="chapter__tagline">没有垃圾回收，也能内存安全。</p>
+            <p class="chapter__body">Rust 用“所有权”规则，在编译期就检查内存的使用：既不需要垃圾回收，又避免了许多常见的内存错误。编译器像一位严格的搭档，把问题挡在程序运行之前。</p>
+            <ul class="tags"><li>系统编程</li><li>内存安全</li></ul>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">main.rs</figcaption>
+<pre><code><span class="k">fn</span> main() {
+    println!(<span class="s">"Hello, World!"</span>);
+}</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结语 -->
+    <section class="section outro">
+      <div class="container container--narrow stack text-center reveal">
+        <h2>同一句问候，七种写法</h2>
+        <p class="lead">每一行代码背后，都是一群人对“怎样写才更好”的思考。</p>
+        <p><a class="link-arrow" href="index.html">回到首页 <span aria-hidden="true">›</span></a></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">《Web技术基础》大作业 · 编程语言之美</div>
+  </footer>
+
+  <script src="js/languages.js"></script>
+</body>
+</html>

@@ -303,7 +303,7 @@
     alignSnippets();
     measure();
     if (reduceMotion) {
-      replayBtn.hidden = true;
+      (replayBtn.closest('li') || replayBtn).hidden = true;
       finish();
     } else {
       start();

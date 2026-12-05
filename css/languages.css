@@ -1,0 +1,178 @@
+/* =========================================================
+   语言长廊专用样式（先引入 base.css）
+   字号、间距、容器、网格等通用积木都在 base.css 里
+   ========================================================= */
+
+/* ---------- 页首 ---------- */
+.lang-hero {
+  padding-bottom: var(--space-l);
+}
+
+/* 年表：一排胶囊链接，点一下跳到对应语言；放不下时自动换行 */
+.year-rail {
+  margin-top: var(--space-l);
+}
+
+.year-rail ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  justify-content: center;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 0.45em 1em;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.chip__year {
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+}
+
+/* ---------- 每一章 ---------- */
+.chapter {
+  border-top: 1px solid var(--line);
+}
+
+/* 文字 + 代码：宽屏左右并排，窄屏自动上下堆叠，不写断点 */
+.chapter__grid {
+  display: grid;
+  gap: var(--space-l);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: center;
+}
+
+.chapter__year {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter__meta {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.chapter__tagline {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.25;
+}
+
+.chapter__body {
+  color: var(--ink-soft);
+}
+
+.chapter__note {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 0.2em 0.8em;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  background: var(--bg-soft);
+  border-radius: 999px;
+}
+
+/* ---------- 代码卡片 ---------- */
+.code-card {
+  margin: 0;
+  overflow: hidden;
+  background: #fffefb;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04), 0 16px 40px -16px rgba(20, 20, 19, 0.16);
+}
+
+/* 标题栏：三个小圆点 + 文件名，像一个编辑器窗口 */
+.code-card__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  font-family: var(--font-code);
+  font-size: var(--step--1);
+  color: var(--code-comment);
+  border-bottom: 1px solid var(--line);
+}
+
+.code-card__bar::before {
+  content: "";
+  flex-shrink: 0;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 1.8rem;
+  background: #e6e1d6;
+  border-radius: 50%;
+  box-shadow: 1.1rem 0 #e6e1d6, 2.2rem 0 #e6e1d6;
+}
+
+.code-card pre {
+  margin: 0;
+  padding: var(--space-s) var(--space-m);
+  font-size: clamp(0.85rem, 0.78rem + 0.45vw, 1.15rem);
+  line-height: 1.7;
+  color: var(--code-text);
+}
+
+/* ---------- 结语 ---------- */
+.outro {
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- 滚动渐显（只在有 JS 时生效，没有 JS 也能看到全部内容） ---------- */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s ease, transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* 同一章里，代码卡片比文字晚一点点出现 */
+.js .code-card.reveal {
+  transition-delay: 0.12s;
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

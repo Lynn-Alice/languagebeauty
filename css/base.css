@@ -259,6 +259,50 @@ pre {
   border-radius: 1.25rem;
 }
 
+/* 小标题（页面大标题上方的一行英文） */
+.eyebrow {
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* 导语 */
+.lead {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* Apple 式的"了解更多 ›"文字链接 */
+.link-arrow {
+  display: inline-block;
+  font-size: var(--step-1);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.link-arrow span {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+/* 代码语法高亮：关键字 / 字符串 / 预处理 / 注释（颜色取自首页动画参考帧） */
+.k {
+  color: var(--code-keyword);
+}
+.s {
+  color: var(--code-string);
+}
+.p {
+  color: var(--code-preproc);
+}
+.c {
+  color: var(--code-comment);
+}
+
 /* ---------- 4. 导航栏（所有页面共用） ---------- */
 .nav {
   position: fixed;
@@ -318,12 +362,31 @@ pre {
   color: var(--ink);
 }
 
+/* ---------- 页脚（所有页面共用） ---------- */
+.site-footer {
+  padding-top: var(--space-l);
+  padding-bottom: calc(var(--space-l) + env(safe-area-inset-bottom, 0px));
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
+
 /* ---------- 5. 只在"流式解决不了"的地方写媒体查询 ---------- */
 
 /* 悬停效果只给有鼠标的设备，触屏上不会出现"点完还卡在悬停态" */
 @media (hover: hover) {
   .nav__links a:hover {
     color: var(--accent);
+  }
+
+  .link-arrow:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .link-arrow:hover span {
+    transform: translateX(4px);
   }
 }
 
