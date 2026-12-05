@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="编程语言之美：从第一行 Hello, World! 出发，看见语言背后的思想与优雅。">
+  <title>编程语言之美</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23faf9f5'/%3E%3Ctext x='32' y='42' font-size='30' font-family='Courier,monospace' text-anchor='middle' fill='%23b56b45'%3E%7B %7D%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <noscript>
+    <style>
+      .nav, .hero-copy { opacity: 1; transform: none; }
+    </style>
+  </noscript>
+</head>
+<body class="page-home is-intro">
+
+  <header class="nav">
+    <a class="nav__brand" href="index.html">编程语言之美</a>
+    <button class="nav__replay" id="replay" type="button">↻ 重播开场</button>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <!-- 周围的代码：每种语言一份，Hello, World! 的位置用占位对齐到画面正中 -->
+    <div class="code-layer" id="codeLayer" aria-hidden="true">
+
+      <div class="snippet" data-lang="Python">
+        <span class="line"><span class="c"># Python · 1991</span></span>
+        <span class="line"><span class="c"># Beautiful is better than ugly.</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="k">import</span> this</span>
+        <span class="line"></span>
+        <span class="line line--hw">print(<span class="s">"<span class="ph">Hello, World!</span>"</span>)</span>
+        <span class="line"></span>
+        <span class="line"><span class="k">def</span> greet(name):</span>
+        <span class="line">    <span class="k">return</span> <span class="s">f"Hi, {name}"</span></span>
+        <span class="line"></span>
+        <span class="line">greet(<span class="s">"world"</span>)</span>
+      </div>
+
+      <div class="snippet" data-lang="Java">
+        <span class="line"><span class="c">// Java · 1995</span></span>
+        <span class="line"><span class="c">// Write once, run anywhere.</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="k">import</span> java.util.List;</span>
+        <span class="line"></span>
+        <span class="line"><span class="k">public class</span> Hello {</span>
+        <span class="line">    <span class="k">public static void</span> main(String[] args) {</span>
+        <span class="line line--hw">        System.out.println(<span class="s">"<span class="ph">Hello, World!</span>"</span>);</span>
+        <span class="line">    }</span>
+        <span class="line">}</span>
+        <span class="line"></span>
+        <span class="line"><span class="c">// The JVM runs it everywhere.</span></span>
+      </div>
+
+      <div class="snippet" data-lang="C">
+        <span class="line"><span class="c">// C · 1972</span></span>
+        <span class="line"><span class="c">// Close to the machine.</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="p">#include</span> &lt;stdio.h&gt;</span>
+        <span class="line"></span>
+        <span class="line"><span class="k">int</span> main() {</span>
+        <span class="line line--hw">    printf(<span class="s">"<span class="ph">Hello, World!</span>\n"</span>);</span>
+        <span class="line">    <span class="k">return</span> 0;</span>
+        <span class="line">}</span>
+        <span class="line"></span>
+        <span class="line"><span class="c">// Still everywhere, fifty years on.</span></span>
+      </div>
+
+      <div class="snippet" data-lang="JavaScript">
+        <span class="line"><span class="c">// JavaScript · 1995</span></span>
+        <span class="line"><span class="c">// Written in ten days.</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="k">const</span> greet = (name) =&gt; {</span>
+        <span class="line">  <span class="k">return</span> <span class="s">`Hi, ${name}`</span>;</span>
+        <span class="line">};</span>
+        <span class="line"></span>
+        <span class="line line--hw">console.log(<span class="s">"<span class="ph">Hello, World!</span>"</span>);</span>
+        <span class="line"></span>
+        <span class="line">greet(<span class="s">"world"</span>);</span>
+        <span class="line"></span>
+        <span class="line"><span class="c">// Runs in every browser.</span></span>
+      </div>
+
+      <div class="snippet" data-lang="Go">
+        <span class="line"><span class="c">// Go · 2009</span></span>
+        <span class="line"><span class="c">// Simple, fast, concurrent.</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="k">package</span> main</span>
+        <span class="line"></span>
+        <span class="line"><span class="k">import</span> <span class="s">"fmt"</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="k">func</span> main() {</span>
+        <span class="line line--hw">    fmt.Println(<span class="s">"<span class="ph">Hello, World!</span>"</span>)</span>
+        <span class="line">}</span>
+        <span class="line"></span>
+        <span class="line"><span class="c">// go run hello.go</span></span>
+      </div>
+
+      <div class="snippet" data-lang="Rust">
+        <span class="line"><span class="c">// Rust · 2015</span></span>
+        <span class="line"><span class="c">// Safe, fast, fearless.</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="k">fn</span> main() {</span>
+        <span class="line line--hw">    println!(<span class="s">"<span class="ph">Hello, World!</span>"</span>);</span>
+        <span class="line">}</span>
+        <span class="line"></span>
+        <span class="line"><span class="c">// No garbage collector. No data races.</span></span>
+        <span class="line"><span class="c">// Ownership does the heavy lifting.</span></span>
+      </div>
+
+    </div>
+
+    <!-- 景深：4 层高斯模糊，离 Hello, World! 越远越模糊，清晰区域随镜头拉远而扩大 -->
+    <div class="dof dof--1" aria-hidden="true"></div>
+    <div class="dof dof--2" aria-hidden="true"></div>
+    <div class="dof dof--3" aria-hidden="true"></div>
+    <div class="dof dof--4" aria-hidden="true"></div>
+
+    <!-- 边缘渐隐 + 底部渐隐 -->
+    <div class="veil" aria-hidden="true"></div>
+    <div class="veil veil--bottom" aria-hidden="true"></div>
+
+    <!-- Hello, World! 本体：位置始终在正中，全亮，直接出现不淡入 -->
+    <div class="hw-layer" id="hwLayer">
+      <p class="hw" id="hw">Hello, World!</p>
+    </div>
+
+    <!-- 动画结束后淡入的标题区 -->
+    <div class="hero-copy">
+      <p class="eyebrow">The Beauty of Programming Languages</p>
+      <h1 class="hero-title">编程语言之美</h1>
+      <p class="hero-sub">从第一行 “Hello, World!” 出发，看见语言背后的思想与优雅。</p>
+    </div>
+
+    <p class="skip-hint">点击任意处跳过</p>
+  </main>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

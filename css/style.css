@@ -1,0 +1,345 @@
+/* =========================================================
+   编程语言之美 · 公共样式
+   配色参考 Claude 网页的暖色调，排版参考 Apple.com
+   ========================================================= */
+
+/* ---------- 设计令牌 ---------- */
+:root {
+  /* 页面色 */
+  --bg: #faf9f5;
+  --bg-soft: #f0eee6;
+  --ink: #141413;
+  --ink-soft: #5e5d59;
+  --line: rgba(20, 20, 19, 0.08);
+  --accent: #c15f3c;
+
+  /* 代码色（取自首页动画参考帧） */
+  --code-text: #4f4840;
+  --code-string: #b56b45;
+  --code-keyword: #946ca4;
+  --code-preproc: #7a9a7b;
+  --code-comment: #a39b8f;
+
+  /* 字体：想换风格时只改这里 */
+  --font-code: "Courier", "Courier New", "Nimbus Mono PS", monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --font-display: "Iowan Old Style", "Songti SC", "Noto Serif SC",
+    "Source Han Serif SC", Georgia, serif;
+}
+
+/* ---------- 基础 ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.page-home {
+  overflow: hidden;
+}
+
+/* ---------- 导航栏（Apple 式半透明毛玻璃） ---------- */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  height: 48px;
+  padding: 0 max(22px, calc((100vw - 1024px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  background: rgba(250, 249, 245, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--line);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+body.is-done .nav {
+  opacity: 1;
+  transform: none;
+}
+
+.nav__brand {
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.nav__replay {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 6px 0;
+  font: inherit;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.nav__replay:hover,
+.nav__replay:focus-visible {
+  color: var(--accent);
+}
+
+/* ---------- 首页舞台 ---------- */
+.stage {
+  --fs: clamp(26px, 7.9vw, 190px); /* 代码字号：起始时 Hello, World! 约占 62% 屏宽 */
+  --r: 240px; /* 景深：清晰区域的半径，由 main.js 随镜头拉远不断更新 */
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+body.is-intro .stage {
+  cursor: pointer;
+}
+
+/* 周围的代码层：镜头缩放发生在这一层 */
+.code-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.snippet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max-content;
+  font-family: var(--font-code);
+  font-size: var(--fs);
+  line-height: 1.5;
+  color: var(--code-text);
+}
+
+/* 每一行：离 Hello, World! 越远，出现得越晚，形成由中心向外的涟漪 */
+.line {
+  --d: 0ms; /* 出现延迟，由 main.js 按距离逐行设置 */
+  display: block;
+  min-height: 1.5em;
+  white-space: pre;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.snippet.on .line {
+  opacity: 1;
+  transition: opacity 0.55s ease var(--d, 0ms);
+}
+
+/* 占位：给 Hello, World! 留出位置，真正显示的那一份在 .hw-layer 里 */
+.ph {
+  visibility: hidden;
+}
+
+.k {
+  color: var(--code-keyword);
+}
+.s {
+  color: var(--code-string);
+}
+.p {
+  color: var(--code-preproc);
+}
+.c {
+  color: var(--code-comment);
+}
+
+/* ---------- 景深：离 Hello, World! 越远越模糊 ----------
+   4 层高斯模糊（backdrop-filter）叠加，每一层只在更外圈显现，
+   形成由中心向外逐渐变糊的效果，像相机的暗角。
+   清晰半径 --r 随镜头拉远而扩大。 */
+.dof {
+  --b: 0px;
+  --a: 1;
+  --c: 1.5;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--b));
+  backdrop-filter: blur(var(--b));
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent calc(var(--r) * var(--a)),
+    #000 calc(var(--r) * var(--c))
+  );
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent calc(var(--r) * var(--a)),
+    #000 calc(var(--r) * var(--c))
+  );
+}
+
+.dof--1 {
+  --b: 2px;
+  --a: 1;
+  --c: 1.5;
+}
+.dof--2 {
+  --b: 4px;
+  --a: 1.35;
+  --c: 1.9;
+}
+.dof--3 {
+  --b: 8px;
+  --a: 1.7;
+  --c: 2.4;
+}
+.dof--4 {
+  --b: 16px;
+  --a: 2.1;
+  --c: 3;
+}
+
+/* 边缘轻轻渐隐的暗角 */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 75% 70% at 50% 50%,
+    rgba(250, 249, 245, 0) 55%,
+    rgba(250, 249, 245, 0.88) 100%
+  );
+}
+
+/* 动画结束后，底部渐隐，给标题留出干净的底 */
+.veil--bottom {
+  background: linear-gradient(to top, var(--bg) 4%, rgba(250, 249, 245, 0) 44%);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+body.is-done .veil--bottom {
+  opacity: 1;
+}
+
+/* Hello, World! 本体：单独一层，位置永远在正中，全亮，直接出现不淡入 */
+.hw-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-code);
+  font-size: var(--fs);
+  line-height: 1.5;
+  white-space: pre;
+  color: var(--code-string);
+  text-shadow: 0 0 0.5em rgba(181, 107, 69, 0.16);
+  pointer-events: none;
+}
+
+.hw {
+  margin: 0;
+}
+
+/* ---------- 标题区 ---------- */
+.hero-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(36px, 10vh, 110px);
+  z-index: 4;
+  padding: 0 24px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 1.1s ease, transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+body.is-done .hero-copy {
+  opacity: 1;
+  transform: none;
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 7vw, 88px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.hero-sub {
+  max-width: 34em;
+  margin: 18px auto 0;
+  font-size: clamp(16px, 1.7vw, 22px);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* 跳过提示 */
+.skip-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 5;
+  transform: translateX(-50%);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+body.is-intro.hint-on .skip-hint {
+  opacity: 0.55;
+}
+
+/* ---------- 小屏与无障碍 ---------- */
+@media (max-width: 700px) {
+  .hero-copy {
+    bottom: clamp(28px, 8vh, 80px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .hero-copy,
+  .nav,
+  .veil--bottom {
+    transition: none;
+  }
+}
