@@ -1,6 +1,6 @@
 /* =========================================================
    首页开场动画：Hello, World! 镜头拉远
-   一条时间轴驱动全部画面：缩放、景深、代码渐显、语言轮换
+   一条时间轴驱动全部画面：缩放、景深、代码渐显、标题浮现、语言轮换
    跳过与重播不会"秒切"：画面会从当前状态顺滑地过渡到目标状态
    ========================================================= */
 (() => {
@@ -9,16 +9,26 @@
   /* ---------- 时间轴（毫秒） ---------- */
   const HOLD = 500; // 开场：Hello, World! 直接出现，静静停留
   const END = 4000; // 拉远结束，整个动画约 4 秒
-  const COPY_AT = 3300; // 标题与导航栏开始淡入
   const CODE_IN = 650; // 周围代码开始渐显
   const CODE_IN_DUR = 1100;
-  const LANG_STEP = 560; // 动画期间，每种语言停留的时长
-  const AMBIENT_STEP = 3200; // 动画结束后，背景语言缓慢轮换的间隔
+  // 开场期间，语言依次亮起的时刻：一共闪过 5 种（从全部语言里随机挑），间隔越来越长，像在逐渐减速。
+  // 最后一次切换在 1.9s，赶在标题开始浮现（约 2.6s）之前结束：
+  // 从标题出现到镜头、标题一起停稳，背后的代码不再切换
+  const LANG_SCHEDULE = [650, 930, 1240, 1570, 1920];
+  const AMBIENT_FIRST = 600; // 镜头与标题停稳之后，等多久开始第一次慢速切换
+  const AMBIENT_STEP = 3200; // 之后每隔多久慢速切换一次
 
   /* ---------- 镜头与景深参数 ---------- */
   const CODE_OPACITY = 0.5; // 周围代码的亮度（Hello, World! 始终是 1）
   const CLEAR_START = 0.26; // 清晰区域半径 ÷ 屏幕半对角线：起始（只围着 Hello, World!）
   const CLEAR_END = 0.62; // 清晰区域半径：结束（镜头拉开后，清晰区域扩大到大半个屏幕）
+
+  /* ---------- 标题浮现：由镜头的拉远进度驱动，不再是单独的定时器 ----------
+     镜头"快停稳"时标题才开始浮现，镜头完全停稳的那一刻，标题正好就位。
+     这段时间里，背后的代码已经定格（见 LANG_SCHEDULE），所以镜头、标题、代码是一起停下的 */
+  const HERO_FROM = 0.88; // 拉远进度到 88%（约 2.6s）：标题开始浮现
+  const HERO_TO = 1; // 拉远进度到 100%：标题和镜头一起完全停稳
+  const HERO_INTERACTIVE = 0.55; // 标题浮现过半后，导航与链接才可以点击
 
   /* ---------- 手感参数 ----------
      cubicBezier(x1, y1, x2, y2) 和 CSS 的 cubic-bezier 用法一致 */
@@ -68,15 +78,19 @@
   let t0 = 0;
   let running = false; // 开场时间轴正在播放
   let gliding = false; // 正在做跳过 / 重播的过渡
-  let current = -2; // 当前亮着的语言下标
+  let current = -2; // 当前亮着的是"本轮顺序"里的第几种语言
+  let order = snippets.map((_, i) => i); // 本轮的语言顺序：每次播放都重新洗牌
   let half = 600; // 屏幕半对角线（px）
   let hwWidth = 0; // 缩放前 Hello, World! 的宽度（px）
   let hintTimer = 0;
   let ambientTimer = 0;
 
   // 当前画面状态，每次渲染都会更新。过渡动画就是从它出发：
-  //   s  镜头缩放    op  周围代码的亮度    rf  清晰区域半径（占半对角线的比例）
-  let pose = { s: 1, op: 0, rf: CLEAR_START };
+  //   s     镜头缩放
+  //   op    周围代码的亮度
+  //   rf    清晰区域半径（占半对角线的比例）
+  //   hero  标题区的浮现程度（0 = 完全隐藏，1 = 完全就位）
+  let pose = { s: 1, op: 0, rf: CLEAR_START, hero: 0 };
 
   /* ---------- 初始化：每一行的出现延迟，离 Hello, World! 越远越晚 ---------- */
   function setup() {
@@ -84,7 +98,7 @@
       const lines = Array.from(snippet.querySelectorAll('.line'));
       const center = lines.findIndex((l) => l.classList.contains('line--hw'));
       lines.forEach((l, i) => {
-        l.style.setProperty('--d', `${Math.abs(i - center) * 70}ms`);
+        l.style.setProperty('--d', `${Math.abs(i - center) * 40}ms`);
       });
     });
   }
@@ -121,8 +135,11 @@
   }
 
   function langIndexAt(t) {
-    if (t < CODE_IN) return -1;
-    return Math.min(snippets.length - 1, Math.floor((t - CODE_IN) / LANG_STEP));
+    let idx = -1;
+    for (let i = 0; i < LANG_SCHEDULE.length && i < snippets.length; i++) {
+      if (t >= LANG_SCHEDULE[i]) idx = i;
+    }
+    return idx;
   }
 
   /* ---------- 画面状态 ---------- */
@@ -134,6 +151,7 @@
       s: Math.exp(lerp(0, Math.log(endScale()), u)), // 在对数空间里缩放，视觉上变化更均匀
       op: CODE_OPACITY * easeOut(clamp01((t - CODE_IN) / CODE_IN_DUR), 2),
       rf: lerp(CLEAR_START, CLEAR_END, u),
+      hero: clamp01((u - HERO_FROM) / (HERO_TO - HERO_FROM)), // 标题跟着镜头走
     };
   }
 
@@ -143,6 +161,7 @@
       s: Math.exp(lerp(Math.log(a.s), Math.log(b.s), e)),
       op: lerp(a.op, b.op, e),
       rf: lerp(a.rf, b.rf, e),
+      hero: lerp(a.hero, b.hero, e),
     };
   }
 
@@ -154,14 +173,30 @@
     codeLayer.style.opacity = p.op;
     // 景深：清晰区域的半径随镜头拉开而扩大，最终和镜头一起停下
     stage.style.setProperty('--r', `${(p.rf * half).toFixed(1)}px`);
+
+    // 标题区、导航栏、标题后的渐进模糊：全部由 --hero 在 CSS 里逐帧驱动
+    body.style.setProperty('--hero', p.hero.toFixed(4));
+    const done = p.hero >= HERO_INTERACTIVE;
+    body.classList.toggle('hero-on', p.hero > 0.001); // 开始浮现：不再隐藏
+    body.classList.toggle('is-done', done); // 浮现过半：可以点击
+    body.classList.toggle('is-intro', !done);
   }
 
   const render = (t) => renderPose(poseAt(t));
 
+  // 每次播放前把语言顺序重新洗牌（Fisher–Yates），所以每一次开场都不一样
+  function shuffleOrder() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+  }
+
+  // 亮起"本轮顺序"里的第 i 种语言（-1 表示全部熄灭）
   function activate(i) {
     if (i === current) return;
     current = i;
-    snippets.forEach((s, n) => s.classList.toggle('on', n === i));
+    snippets.forEach((s, n) => s.classList.toggle('on', i >= 0 && n === order[i]));
   }
 
   /* ---------- 过渡：从当前画面顺滑地滑向目标 ----------
@@ -195,11 +230,6 @@
     render(t);
     activate(langIndexAt(t));
 
-    if (t >= COPY_AT && !body.classList.contains('is-done')) {
-      body.classList.remove('is-intro', 'hint-on');
-      body.classList.add('is-done');
-    }
-
     if (t >= END) {
       running = false;
       render(END);
@@ -215,8 +245,8 @@
     cancelAnimationFrame(raf);
     clearTimeout(hintTimer);
 
-    body.classList.remove('is-done', 'hint-on');
-    body.classList.add('is-intro');
+    body.classList.remove('hint-on');
+    shuffleOrder(); // 本轮的语言顺序随机
     current = -2;
     activate(-1);
     render(0); // Hello, World! 直接出现在正中，不淡入
@@ -228,13 +258,12 @@
     raf = requestAnimationFrame(tick);
   }
 
-  // 跳过：从当前画面顺滑地滑向最终画面
+  // 跳过：从当前画面顺滑地滑向最终画面（标题也随镜头一起浮现）
   function finish() {
     cancelAnimationFrame(raf);
     clearTimeout(hintTimer);
+    body.classList.remove('hint-on');
     running = false;
-    body.classList.remove('is-intro', 'hint-on');
-    body.classList.add('is-done'); // 标题与导航栏随之淡入
     activate(langIndexAt(END));
 
     if (reduceMotion) {
@@ -245,39 +274,40 @@
     glide(() => poseAt(END), SKIP_MS, skipEase, startAmbient);
   }
 
-  // 重播：镜头平稳地推回起点（Hello, World! 归位），再开始新一轮开场
+  // 重播：镜头平稳地推回起点（标题随之淡出，Hello, World! 归位），再开始新一轮开场
   function replay() {
     if (reduceMotion) return;
     stopAmbient();
     cancelAnimationFrame(raf);
     clearTimeout(hintTimer);
+    body.classList.remove('hint-on');
     running = false;
-
-    body.classList.remove('is-done', 'hint-on'); // 标题与导航栏淡出
-    body.classList.add('is-intro');
     current = -2;
     activate(-1); // 周围的代码淡出
 
     glide(() => poseAt(0), REWIND_MS, rewindEase, start);
   }
 
-  // 动画结束后，背景里的语言继续缓慢轮换，让页面一直"活着"
+  // 一切停稳之后：稍等片刻，背景里的语言按顺序慢速轮换，让页面一直"活着"
   function startAmbient() {
     stopAmbient();
     if (reduceMotion) return;
-    ambientTimer = setInterval(() => {
-      if (document.hidden || running || gliding) return;
-      activate((current + 1) % snippets.length);
-    }, AMBIENT_STEP);
+    const next = () => {
+      if (!document.hidden && !running && !gliding) {
+        activate((current + 1) % snippets.length);
+      }
+      ambientTimer = setTimeout(next, AMBIENT_STEP);
+    };
+    ambientTimer = setTimeout(next, AMBIENT_FIRST);
   }
 
   function stopAmbient() {
-    clearInterval(ambientTimer);
+    clearTimeout(ambientTimer);
   }
 
   /* ---------- 事件 ---------- */
   stage.addEventListener('click', () => {
-    if (running && body.classList.contains('is-intro')) finish();
+    if (running) finish();
   });
 
   document.addEventListener('keydown', (e) => {

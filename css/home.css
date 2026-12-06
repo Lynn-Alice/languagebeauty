@@ -3,29 +3,35 @@
    通用的字号、间距、容器、导航栏都在 base.css 里
    ========================================================= */
 
+/* 标题区的浮现程度：0 = 完全隐藏，1 = 完全就位。由 home.js 随镜头进度逐帧更新。
+   标题、导航栏、标题后的渐进模糊都由它驱动，所以和镜头动作是一气呵成的 */
+:root {
+  --hero: 0;
+}
+
 body.page-home {
   height: 100vh;
   height: 100svh;
   overflow: hidden;
 }
 
-/* 首页的导航栏：开场动画结束后才淡入 */
+/* 首页的导航栏：跟着标题一起浮现 */
 body.page-home .nav {
-  opacity: 0;
-  transform: translateY(-8px);
-  /* 开场期间不可见、不可点、不可聚焦：点击会穿透到舞台，触发"跳过"。
-     淡出结束后才真正隐藏（visibility 延迟 0.9s） */
+  --p: clamp(0, calc((var(--hero) - 0.5) * 3), 1);
+  --e: calc(var(--p) * var(--p) * (3 - 2 * var(--p))); /* smoothstep 缓动 */
+  opacity: var(--e);
+  transform: translateY(calc((1 - var(--e)) * -8px));
+  /* 浮现之前不可见、不可点：点击会穿透到舞台，触发"跳过" */
   visibility: hidden;
-  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
-    visibility 0s linear 0.9s;
+  pointer-events: none;
+}
+
+body.page-home.hero-on .nav {
+  visibility: visible;
 }
 
 body.page-home.is-done .nav {
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
-    visibility 0s;
+  pointer-events: auto;
 }
 
 .nav__replay {
@@ -107,7 +113,7 @@ body.is-intro .stage {
 
 .snippet.on .line {
   opacity: 1;
-  transition: opacity 0.55s ease var(--d, 0ms);
+  transition: opacity 0.45s ease var(--d, 0ms);
 }
 
 /* 占位：给 Hello, World! 留出位置，真正显示的那一份在 .hw-layer 里 */
@@ -175,7 +181,8 @@ body.is-intro .stage {
   );
 }
 
-/* 动画结束后，底部渐隐，给标题留出干净的底：越靠近标题，背景代码越淡 */
+/* 底部渐隐，给标题留出干净的底：越靠近标题，背景代码越淡。
+   和标题同步浮现（比标题略早一点，先把底铺好） */
 .veil--bottom {
   background: linear-gradient(
     to top,
@@ -184,16 +191,11 @@ body.is-intro .stage {
     rgba(250, 249, 245, 0.4) 40%,
     rgba(250, 249, 245, 0) 56%
   );
-  opacity: 0;
-  transition: opacity 1.2s ease;
-}
-
-body.is-done .veil--bottom {
-  opacity: 1;
+  opacity: clamp(0, calc((var(--hero) - 0.1) * 2), 1);
 }
 
 /* ---------- 标题区的渐进模糊 ----------
-   标题压在代码上会很难读。动画结束后，在画面下半部叠 4 层高斯模糊：
+   标题压在代码上会很难读。在画面下半部叠 4 层高斯模糊：
    越靠近底部（标题所在）越模糊，向上逐渐过渡到清晰，
    再配合上面的底部渐隐，代码就退成了柔和的背景。
    每层的 --a 是"完全模糊"到哪里为止，--c 是"逐渐过渡到清晰"在哪里结束（从底边起算） */
@@ -205,19 +207,16 @@ body.is-done .veil--bottom {
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  opacity: 0;
-  visibility: hidden; /* 开场期间不参与渲染，省性能 */
-  transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+  opacity: clamp(0, calc((var(--hero) - 0.1) * 2), 1);
+  visibility: hidden; /* 标题浮现之前不参与渲染，省性能 */
   -webkit-backdrop-filter: blur(var(--b));
   backdrop-filter: blur(var(--b));
   -webkit-mask-image: linear-gradient(to top, #000 var(--a), transparent var(--c));
   mask-image: linear-gradient(to top, #000 var(--a), transparent var(--c));
 }
 
-body.is-done .pblur {
-  opacity: 1;
+body.hero-on .pblur {
   visibility: visible;
-  transition: opacity 1.2s ease, visibility 0s;
 }
 
 .pblur--1 {
@@ -275,31 +274,41 @@ body.is-done .pblur {
   padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
   padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
   text-align: center;
-  opacity: 0;
-  transform: translateY(18px);
-  visibility: hidden; /* 开场期间里面的链接不可点，淡出结束后才真正隐藏 */
-  transition: opacity 1.1s ease, transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-    visibility 0s linear 1.2s;
+  visibility: hidden; /* 浮现之前不可见、不可点 */
+  pointer-events: none;
+}
+
+body.hero-on .hero-copy {
+  visibility: visible;
 }
 
 body.is-done .hero-copy {
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-  transition: opacity 1.1s ease, transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-    visibility 0s;
+  pointer-events: auto;
+}
+
+/* 四个元素由 --hero 逐帧驱动，依次浮现：小标题 → 大标题 → 副标题 → 链接。
+   --k 是各自开始浮现的时刻；乘以 2.1 表示约 48% 的 --hero 进度内完全就位；
+   最后一个元素（--k 0.52）恰好在 --hero = 1 时就位，也就是镜头完全停稳的那一刻 */
+.hero-copy > * {
+  --p: clamp(0, calc((var(--hero) - var(--k, 0)) * 2.1), 1);
+  --e: calc(var(--p) * var(--p) * (3 - 2 * var(--p))); /* smoothstep 缓动 */
+  opacity: var(--e);
+  transform: translateY(calc((1 - var(--e)) * 22px));
 }
 
 .hero-copy .eyebrow {
+  --k: 0.3;
   margin-bottom: 14px;
 }
 
 .hero-title {
+  --k: 0.36;
   font-size: var(--step-4);
   line-height: 1.08;
 }
 
 .hero-sub {
+  --k: 0.44;
   max-width: 34em;
   margin: 18px auto 0;
   font-size: var(--step-1);
@@ -308,6 +317,7 @@ body.is-done .hero-copy {
 }
 
 .hero-copy .link-arrow {
+  --k: 0.52;
   margin-top: var(--space-s);
 }
 
@@ -332,7 +342,7 @@ body.is-intro.hint-on .skip-hint {
 
 /* ---------- 不同设备的补充 ---------- */
 
-/* 小屏手机：景深只留 2 层，省电也更流畅 */
+/* 小屏手机：景深只留 2 层，渐进模糊少 1 层，省电也更流畅 */
 @media (max-width: 700px) {
   .dof--3,
   .dof--4 {

@@ -11,7 +11,9 @@
   <link rel="stylesheet" href="css/home.css">
   <noscript>
     <style>
-      .nav, .hero-copy { opacity: 1 !important; transform: none !important; visibility: visible !important; }
+      body.page-home { --hero: 1; }
+      .nav, .hero-copy { visibility: visible !important; pointer-events: auto !important; }
+      .pblur { visibility: visible !important; }
     </style>
   </noscript>
 </head>
@@ -115,6 +117,87 @@
         <span class="line"></span>
         <span class="line"><span class="c">// No garbage collector. No data races.</span></span>
         <span class="line"><span class="c">// Ownership does the heavy lifting.</span></span>
+      </div>
+
+      <div class="snippet" data-lang="Swift">
+        <span class="line"><span class="c">// Swift · 2014</span></span>
+        <span class="line"><span class="c">// A modern language from Apple.</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="k">import</span> Foundation</span>
+        <span class="line"></span>
+        <span class="line line--hw">print(<span class="s">"<span class="ph">Hello, World!</span>"</span>)</span>
+        <span class="line"></span>
+        <span class="line"><span class="k">let</span> name = <span class="s">"world"</span></span>
+        <span class="line">print(<span class="s">"Hi, \(name)"</span>)</span>
+        <span class="line"></span>
+        <span class="line"><span class="c">// Safe by design.</span></span>
+      </div>
+
+      <div class="snippet" data-lang="C#">
+        <span class="line"><span class="c">// C# · 2000</span></span>
+        <span class="line"><span class="c">// Modern, type-safe, everywhere.</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="k">using</span> System;</span>
+        <span class="line"></span>
+        <span class="line"><span class="k">class</span> Program {</span>
+        <span class="line">    <span class="k">static void</span> Main() {</span>
+        <span class="line line--hw">        Console.WriteLine(<span class="s">"<span class="ph">Hello, World!</span>"</span>);</span>
+        <span class="line">    }</span>
+        <span class="line">}</span>
+        <span class="line"></span>
+        <span class="line"><span class="c">// Born with .NET.</span></span>
+      </div>
+
+      <div class="snippet" data-lang="C++">
+        <span class="line"><span class="c">// C++ · 1985</span></span>
+        <span class="line"><span class="c">// Zero-cost abstractions.</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="p">#include</span> &lt;iostream&gt;</span>
+        <span class="line"></span>
+        <span class="line"><span class="k">int</span> main() {</span>
+        <span class="line line--hw">    std::cout &lt;&lt; <span class="s">"<span class="ph">Hello, World!</span>"</span> &lt;&lt; std::endl;</span>
+        <span class="line">    <span class="k">return</span> 0;</span>
+        <span class="line">}</span>
+        <span class="line"></span>
+        <span class="line"><span class="c">// C, with classes.</span></span>
+      </div>
+
+      <div class="snippet" data-lang="PHP">
+        <span class="line"><span class="k">&lt;?php</span></span>
+        <span class="line"><span class="c">// PHP · 1995</span></span>
+        <span class="line"><span class="c">// Born for the web.</span></span>
+        <span class="line"></span>
+        <span class="line">$name = <span class="s">"world"</span>;</span>
+        <span class="line line--hw"><span class="k">echo</span> <span class="s">"<span class="ph">Hello, World!</span>"</span>;</span>
+        <span class="line"></span>
+        <span class="line"><span class="k">echo</span> <span class="s">"Hi, $name"</span>;</span>
+        <span class="line"></span>
+        <span class="line"><span class="c">// Powers a big share of the web.</span></span>
+      </div>
+
+      <div class="snippet" data-lang="SQL">
+        <span class="line"><span class="c">-- SQL · 1974</span></span>
+        <span class="line"><span class="c">-- Say what you want,</span></span>
+        <span class="line"><span class="c">-- not how to get it.</span></span>
+        <span class="line"></span>
+        <span class="line line--hw"><span class="k">SELECT</span> <span class="s">'<span class="ph">Hello, World!</span>'</span> <span class="k">AS</span> greeting;</span>
+        <span class="line"></span>
+        <span class="line"><span class="k">SELECT</span> name <span class="k">FROM</span> languages</span>
+        <span class="line"><span class="k">WHERE</span> year &gt; 2000</span>
+        <span class="line"><span class="k">ORDER BY</span> year;</span>
+      </div>
+
+      <div class="snippet" data-lang="Ruby">
+        <span class="line"><span class="c"># Ruby · 1995</span></span>
+        <span class="line"><span class="c"># Designed for programmer happiness.</span></span>
+        <span class="line"></span>
+        <span class="line">name = <span class="s">"world"</span></span>
+        <span class="line"></span>
+        <span class="line line--hw"><span class="k">puts</span> <span class="s">"<span class="ph">Hello, World!</span>"</span></span>
+        <span class="line"></span>
+        <span class="line">3.times <span class="k">do</span></span>
+        <span class="line">  <span class="k">puts</span> <span class="s">"Hi, #{name}"</span></span>
+        <span class="line"><span class="k">end</span></span>
       </div>
 
     </div>
