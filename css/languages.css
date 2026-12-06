@@ -3,6 +3,16 @@
    字号、间距、容器、网格等通用积木都在 base.css 里
    ========================================================= */
 
+/* 这个页面的内容区更宽：宽屏上文字和代码并排，代码卡片不再被折叠 */
+body.page-languages {
+  --container: 90rem;
+}
+
+/* 阅读位置由 js/keep-position.js 负责保持，关掉浏览器自带的滚动锚定，避免两边互相拉扯 */
+html {
+  overflow-anchor: none;
+}
+
 /* ---------- 页首 ---------- */
 .lang-hero {
   padding-bottom: var(--space-l);
@@ -52,12 +62,24 @@
   border-top: 1px solid var(--line);
 }
 
-/* 文字 + 代码：宽屏左右并排，窄屏自动上下堆叠，不写断点 */
+/* 文字 + 代码：宽屏左右并排（代码一列更宽），窄屏自动上下堆叠，不写断点。
+   container-type 让里面的代码字号可以跟着这一块的宽度走（见 .code-card pre） */
 .chapter__grid {
-  display: grid;
-  gap: var(--space-l);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-l);
+  container-type: inline-size;
+}
+
+.chapter__text {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+.code-card {
+  flex: 1.4 1 28rem;
+  min-width: 0;
 }
 
 .chapter__year {
@@ -94,9 +116,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 0;
+  margin-inline: 0;
+  margin-bottom: 0;
   padding: 0;
   list-style: none;
+}
+
+/* 标签和上面的正文要有明显的间隔。
+   （之前这里写了 margin: 0，把 .stack 给的上边距也一起清掉了，所以标签紧贴着正文） */
+.chapter__text > .tags {
+  margin-top: var(--space-m);
 }
 
 .tags li {
@@ -143,7 +172,10 @@
 .code-card pre {
   margin: 0;
   padding: var(--space-s) var(--space-m);
+  /* 第一行按屏宽算（不支持容器查询单位的浏览器用它）；
+     第二行按所在区块的宽度算：区块越宽字越大，最长的一行也能完整放下，不用横向滚动 */
   font-size: clamp(0.85rem, 0.78rem + 0.45vw, 1.15rem);
+  font-size: clamp(0.8rem, 1.45cqw, 1.15rem);
   line-height: 1.7;
   color: var(--code-text);
 }

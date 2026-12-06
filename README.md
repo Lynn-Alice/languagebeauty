@@ -39,7 +39,8 @@ languagebeauty/
 │   └── languages.css 语言长廊专用样式
 ├── js/
 │   ├── home.js       首页开场动画
-│   └── languages.js  语言长廊的滚动渐显
+│   ├── languages.js  语言长廊的滚动渐显
+│   └── keep-position.js  窗口缩放（含切换全屏）时保持阅读位置，长页面通用
 └── README.md
 ```
 
@@ -76,11 +77,12 @@ languagebeauty/
 | 触屏 | `(pointer: coarse)` 下点击区域不小于 44px；悬停效果只放进 `(hover: hover)` |
 | 矮屏横屏 | `(orientation: landscape) and (max-height: 520px)` 下收紧留白、隐藏次要文案 |
 | 动效 | 系统开启"减少动态效果"时关闭动画 |
+| 阅读位置 | 窗口缩放（含切换全屏）时，`js/keep-position.js` 会记住读者正在看的章节，缩放后自动回到同一处，不会跑到别的章节 |
 
 ### 新建页面的步骤
 
 1. 复制 `_template.html`，改名为 `languages.html` 等
-2. 只引入 `css/base.css`，以及需要时的 `css/页面名.css`、`js/页面名.js`
+2. 只引入 `css/base.css`，以及需要时的 `css/页面名.css`、`js/页面名.js`；长页面再引入 `js/keep-position.js`
 3. 用积木搭页面：`.section` → `.container` → `.stack` / `.grid` / `.cluster` / `.card`
 4. 页面独有的样式写进 `css/页面名.css`，**颜色、字号、间距一律用 `base.css` 里的变量**，不要写死数字
 
