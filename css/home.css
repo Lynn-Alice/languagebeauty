@@ -287,28 +287,29 @@ body.is-done .hero-copy {
 }
 
 /* 四个元素由 --hero 逐帧驱动，依次浮现：小标题 → 大标题 → 副标题 → 链接。
-   --k 是各自开始浮现的时刻；乘以 2.1 表示约 48% 的 --hero 进度内完全就位；
-   最后一个元素（--k 0.52）恰好在 --hero = 1 时就位，也就是镜头完全停稳的那一刻 */
+   --k 是各自开始浮现的时刻，错开 0.12；乘以 1.56 表示每个元素约用 64% 的 --hero 进度就位，
+   所以浮现过程是连贯拉长的；最后一个元素（--k 0.36）恰好在 --hero = 1 时就位，
+   也就是镜头完全停稳的那一刻 */
 .hero-copy > * {
-  --p: clamp(0, calc((var(--hero) - var(--k, 0)) * 2.1), 1);
+  --p: clamp(0, calc((var(--hero) - var(--k, 0)) * 1.56), 1);
   --e: calc(var(--p) * var(--p) * (3 - 2 * var(--p))); /* smoothstep 缓动 */
   opacity: var(--e);
   transform: translateY(calc((1 - var(--e)) * 22px));
 }
 
 .hero-copy .eyebrow {
-  --k: 0.3;
+  --k: 0;
   margin-bottom: 14px;
 }
 
 .hero-title {
-  --k: 0.36;
+  --k: 0.12;
   font-size: var(--step-4);
   line-height: 1.08;
 }
 
 .hero-sub {
-  --k: 0.44;
+  --k: 0.24;
   max-width: 34em;
   margin: 18px auto 0;
   font-size: var(--step-1);
@@ -317,7 +318,7 @@ body.is-done .hero-copy {
 }
 
 .hero-copy .link-arrow {
-  --k: 0.52;
+  --k: 0.36;
   margin-top: var(--space-s);
 }
 
