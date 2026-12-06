@@ -39,7 +39,8 @@ languagebeauty/
 │   └── languages.css 语言长廊专用样式
 ├── js/
 │   ├── home.js       首页开场动画
-│   ├── languages.js  语言长廊的滚动渐显
+│   ├── languages.js  语言长廊的滚动渐显、年表平滑滚动
+│   ├── copy-code.js  代码卡片右上角的复制按钮（带打勾动画）
 │   └── keep-position.js  窗口缩放（含切换全屏）时保持阅读位置，长页面通用
 └── README.md
 ```
