@@ -11,9 +11,10 @@
   <link rel="stylesheet" href="css/home.css">
   <noscript>
     <style>
-      body.page-home { --hero: 1; }
       .nav, .hero-copy { visibility: visible !important; pointer-events: auto !important; }
-      .pblur { visibility: visible !important; }
+      .nav, .hero-copy > * { opacity: 1 !important; transform: none !important; }
+      .pblur { visibility: visible !important; opacity: 1 !important; }
+      .veil--bottom { opacity: 1 !important; }
     </style>
   </noscript>
 </head>
@@ -200,19 +201,57 @@
         <span class="line"><span class="k">end</span></span>
       </div>
 
+      <div class="snippet" data-lang="Objective-C">
+        <span class="line"><span class="c">// Objective-C · 1984</span></span>
+        <span class="line"><span class="c">// C, with messages.</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="p">#import</span> &lt;Foundation/Foundation.h&gt;</span>
+        <span class="line"></span>
+        <span class="line"><span class="k">int</span> main(<span class="k">void</span>) {</span>
+        <span class="line line--hw">    NSLog(<span class="s">@"<span class="ph">Hello, World!</span>"</span>);</span>
+        <span class="line">    <span class="k">return</span> 0;</span>
+        <span class="line">}</span>
+        <span class="line"></span>
+        <span class="line"><span class="c">// Before Swift, there was this.</span></span>
+      </div>
+
+      <div class="snippet" data-lang="Kotlin">
+        <span class="line"><span class="c">// Kotlin · 2011</span></span>
+        <span class="line"><span class="c">// Concise, safe, pragmatic.</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="k">fun</span> main() {</span>
+        <span class="line">    <span class="k">val</span> name = <span class="s">"world"</span></span>
+        <span class="line line--hw">    println(<span class="s">"<span class="ph">Hello, World!</span>"</span>)</span>
+        <span class="line">    println(<span class="s">"Hi, $name"</span>)</span>
+        <span class="line">}</span>
+        <span class="line"></span>
+        <span class="line"><span class="c">// Android's preferred language.</span></span>
+      </div>
+
+      <div class="snippet" data-lang="TypeScript">
+        <span class="line"><span class="c">// TypeScript · 2012</span></span>
+        <span class="line"><span class="c">// JavaScript, with types.</span></span>
+        <span class="line"></span>
+        <span class="line"><span class="k">type</span> Greeting = { text: <span class="k">string</span> };</span>
+        <span class="line"></span>
+        <span class="line line--hw"><span class="k">const</span> msg: <span class="k">string</span> = <span class="s">"<span class="ph">Hello, World!</span>"</span>;</span>
+        <span class="line"></span>
+        <span class="line">console.log(msg);</span>
+        <span class="line"></span>
+        <span class="line"><span class="c">// Catch bugs before you run.</span></span>
+      </div>
+
     </div>
 
-    <!-- 景深：4 层高斯模糊，离 Hello, World! 越远越模糊，清晰区域随镜头拉远而扩大 -->
+    <!-- 景深：3 层高斯模糊，离 Hello, World! 越远越模糊，清晰区域随镜头拉远而扩大 -->
     <div class="dof dof--1" aria-hidden="true"></div>
     <div class="dof dof--2" aria-hidden="true"></div>
     <div class="dof dof--3" aria-hidden="true"></div>
-    <div class="dof dof--4" aria-hidden="true"></div>
 
     <!-- 标题区的渐进模糊：越靠近底部越模糊，让标题压在代码上也清晰可读 -->
     <div class="pblur pblur--1" aria-hidden="true"></div>
     <div class="pblur pblur--2" aria-hidden="true"></div>
     <div class="pblur pblur--3" aria-hidden="true"></div>
-    <div class="pblur pblur--4" aria-hidden="true"></div>
 
     <!-- 边缘渐隐 + 底部渐隐 -->
     <div class="veil" aria-hidden="true"></div>

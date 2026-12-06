@@ -3,11 +3,8 @@
    通用的字号、间距、容器、导航栏都在 base.css 里
    ========================================================= */
 
-/* 标题区的浮现程度：0 = 完全隐藏，1 = 完全就位。由 home.js 随镜头进度逐帧更新。
-   标题、导航栏、标题后的渐进模糊都由它驱动，所以和镜头动作是一气呵成的 */
-:root {
-  --hero: 0;
-}
+/* 标题区、导航栏、标题后的渐进模糊：浮现过程由 home.js 随镜头进度逐帧直接写样式，
+   所以和镜头动作是一气呵成的。这里只定义它们浮现之前的初始状态（隐藏）。 */
 
 body.page-home {
   height: 100vh;
@@ -17,10 +14,9 @@ body.page-home {
 
 /* 首页的导航栏：跟着标题一起浮现 */
 body.page-home .nav {
-  --p: clamp(0, calc((var(--hero) - 0.5) * 3), 1);
-  --e: calc(var(--p) * var(--p) * (3 - 2 * var(--p))); /* smoothstep 缓动 */
-  opacity: var(--e);
-  transform: translateY(calc((1 - var(--e)) * -8px));
+  opacity: 0;
+  transform: translateY(-8px);
+  will-change: opacity, transform;
   /* 浮现之前不可见、不可点：点击会穿透到舞台，触发"跳过" */
   visibility: hidden;
   pointer-events: none;
@@ -122,7 +118,7 @@ body.is-intro .stage {
 }
 
 /* ---------- 景深：离 Hello, World! 越远越模糊 ----------
-   4 层高斯模糊（backdrop-filter）叠加，每一层只在更外圈显现，
+   3 层高斯模糊（backdrop-filter）叠加，每一层只在更外圈显现，
    形成由中心向外逐渐变糊的效果，像相机的暗角。
    清晰半径 --r 随镜头拉远而扩大。 */
 .dof {
@@ -148,23 +144,18 @@ body.is-intro .stage {
 }
 
 .dof--1 {
-  --b: 2px;
+  --b: 3px;
   --a: 1;
-  --c: 1.5;
+  --c: 1.6;
 }
 .dof--2 {
-  --b: 4px;
-  --a: 1.35;
-  --c: 1.9;
+  --b: 7px;
+  --a: 1.5;
+  --c: 2.2;
 }
 .dof--3 {
-  --b: 8px;
-  --a: 1.7;
-  --c: 2.4;
-}
-.dof--4 {
-  --b: 16px;
-  --a: 2.1;
+  --b: 14px;
+  --a: 2;
   --c: 3;
 }
 
@@ -191,23 +182,26 @@ body.is-intro .stage {
     rgba(250, 249, 245, 0.4) 40%,
     rgba(250, 249, 245, 0) 56%
   );
-  opacity: clamp(0, calc((var(--hero) - 0.1) * 2), 1);
+  opacity: 0;
+  will-change: opacity;
 }
 
 /* ---------- 标题区的渐进模糊 ----------
-   标题压在代码上会很难读。在画面下半部叠 4 层高斯模糊：
+   标题压在代码上会很难读。在画面下半部叠 3 层高斯模糊：
    越靠近底部（标题所在）越模糊，向上逐渐过渡到清晰，
    再配合上面的底部渐隐，代码就退成了柔和的背景。
-   每层的 --a 是"完全模糊"到哪里为止，--c 是"逐渐过渡到清晰"在哪里结束（从底边起算） */
+   只覆盖画面下面 55% 的区域：backdrop-filter 的计算量和面积成正比，面积减半，开销也减半。
+   每层的 --a 是"完全模糊"到哪里为止，--c 是"逐渐过渡到清晰"在哪里结束（都从该层的底边起算） */
 .pblur {
   --b: 0px;
   --a: 0%;
   --c: 30%;
   position: absolute;
-  inset: 0;
+  inset: 45% 0 0 0;
   z-index: 2;
   pointer-events: none;
-  opacity: clamp(0, calc((var(--hero) - 0.1) * 2), 1);
+  opacity: 0;
+  will-change: opacity;
   visibility: hidden; /* 标题浮现之前不参与渲染，省性能 */
   -webkit-backdrop-filter: blur(var(--b));
   backdrop-filter: blur(var(--b));
@@ -219,25 +213,27 @@ body.hero-on .pblur {
   visibility: visible;
 }
 
+/* 预热：开场最初的静止阶段，让渐进模糊层先"画"一下（几乎透明），
+   提前完成图层创建与着色器编译，避免标题浮现的那一刻卡一下 */
+body.warm .pblur {
+  visibility: visible;
+  opacity: 0.02 !important;
+}
+
 .pblur--1 {
-  --b: 2px;
-  --a: 22%;
-  --c: 50%;
+  --b: 3px;
+  --a: 36%;
+  --c: 90%;
 }
 .pblur--2 {
-  --b: 4px;
-  --a: 14%;
-  --c: 42%;
+  --b: 7px;
+  --a: 18%;
+  --c: 66%;
 }
 .pblur--3 {
-  --b: 8px;
-  --a: 7%;
-  --c: 34%;
-}
-.pblur--4 {
   --b: 14px;
   --a: 0%;
-  --c: 26%;
+  --c: 44%;
 }
 
 /* Hello, World! 本体：单独一层，位置永远在正中，全亮，直接出现不淡入 */
@@ -286,30 +282,24 @@ body.is-done .hero-copy {
   pointer-events: auto;
 }
 
-/* 四个元素由 --hero 逐帧驱动，依次浮现：小标题 → 大标题 → 副标题 → 链接。
-   --k 是各自开始浮现的时刻，错开 0.12；乘以 1.56 表示每个元素约用 64% 的 --hero 进度就位，
-   所以浮现过程是连贯拉长的；最后一个元素（--k 0.36）恰好在 --hero = 1 时就位，
-   也就是镜头完全停稳的那一刻 */
+/* 四个元素依次浮现：小标题 → 大标题 → 副标题 → 链接。
+   由 home.js 按镜头进度逐帧写入 opacity / transform（错开的时刻见 HERO_STAGGER） */
 .hero-copy > * {
-  --p: clamp(0, calc((var(--hero) - var(--k, 0)) * 1.56), 1);
-  --e: calc(var(--p) * var(--p) * (3 - 2 * var(--p))); /* smoothstep 缓动 */
-  opacity: var(--e);
-  transform: translateY(calc((1 - var(--e)) * 22px));
+  opacity: 0;
+  transform: translateY(22px);
+  will-change: opacity, transform;
 }
 
 .hero-copy .eyebrow {
-  --k: 0;
   margin-bottom: 14px;
 }
 
 .hero-title {
-  --k: 0.12;
   font-size: var(--step-4);
   line-height: 1.08;
 }
 
 .hero-sub {
-  --k: 0.24;
   max-width: 34em;
   margin: 18px auto 0;
   font-size: var(--step-1);
@@ -318,7 +308,6 @@ body.is-done .hero-copy {
 }
 
 .hero-copy .link-arrow {
-  --k: 0.36;
   margin-top: var(--space-s);
 }
 
@@ -345,13 +334,12 @@ body.is-intro.hint-on .skip-hint {
 
 /* 小屏手机：景深只留 2 层，渐进模糊少 1 层，省电也更流畅 */
 @media (max-width: 700px) {
-  .dof--3,
-  .dof--4 {
+  .dof--3 {
     display: none;
   }
 
   .dof--2 {
-    --b: 6px;
+    --b: 9px;
   }
 
   .pblur--1 {

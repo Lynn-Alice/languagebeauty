@@ -41,7 +41,7 @@
     if (!anchor) return;
     const r = anchor.el.getBoundingClientRect();
     const target = window.scrollY + r.top + anchor.frac * r.height - lineY();
-    window.scrollTo(0, Math.max(0, target));
+    window.scrollTo({ top: Math.max(0, target), behavior: 'instant' });
   }
 
   // 滚动时（每帧最多一次）更新锚点

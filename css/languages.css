@@ -15,12 +15,19 @@ html {
 
 /* ---------- 页首 ---------- */
 .lang-hero {
-  padding-bottom: var(--space-l);
+  padding-top: var(--space-l);
+  padding-bottom: var(--space-m);
+}
+
+/* 页首后面紧跟的第一章：留白收一点，让它在进入页面的第一屏就露出来，
+   不要让读者面对一大片空白 */
+.lang-hero + .chapter {
+  padding-top: var(--space-l);
 }
 
 /* 年表：一排胶囊链接，点一下跳到对应语言；放不下时自动换行 */
 .year-rail {
-  margin-top: var(--space-l);
+  margin-top: var(--space-m);
 }
 
 .year-rail ul {

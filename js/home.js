@@ -70,6 +70,11 @@
   const codeLayer = document.getElementById('codeLayer');
   const hwLayer = document.getElementById('hwLayer');
   const replayBtn = document.getElementById('replay');
+  const dofs = Array.from(document.querySelectorAll('.dof')); // 景深层
+  const pblurs = Array.from(document.querySelectorAll('.pblur')); // 标题后的渐进模糊层
+  const veilBottom = document.querySelector('.veil--bottom'); // 底部渐隐
+  const navEl = document.querySelector('.nav');
+  const heroItems = Array.from(document.querySelectorAll('.hero-copy > *')); // 小标题、大标题、副标题、链接
   const snippets = Array.from(document.querySelectorAll('.snippet'));
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -166,17 +171,45 @@
     };
   }
 
+  // 标题区各元素开始浮现的时刻（占标题浮现进度的比例），错开 0.12；
+  // HERO_SPEED 表示每个元素约用 64% 的进度就位，所以浮现过程是连贯拉长的；
+  // 最后一个元素（0.36）恰好在进度 = 1（镜头完全停稳）时就位
+  const HERO_STAGGER = [0, 0.12, 0.24, 0.36];
+  const HERO_SPEED = 1.56;
+  const smooth = (x) => x * x * (3 - 2 * x); // smoothstep 缓动
+  let lastHero = -1;
+
+  // 直接给少数几个元素写 opacity / transform，不用自定义属性，也不碰其他元素
+  function renderHero(h) {
+    if (h === lastHero) return; // 没变化就不碰 DOM
+    lastHero = h;
+    const veil = smooth(clamp01((h - 0.1) * 2)); // 渐进模糊与底部渐隐：比标题略早，先把底铺好
+    veilBottom.style.opacity = veil;
+    for (const el of pblurs) el.style.opacity = veil;
+    heroItems.forEach((el, i) => {
+      const p = smooth(clamp01((h - (HERO_STAGGER[i] || 0)) * HERO_SPEED));
+      el.style.opacity = p;
+      el.style.transform = `translateY(${((1 - p) * 22).toFixed(2)}px)`;
+    });
+    const n = smooth(clamp01((h - 0.5) * 3)); // 导航栏
+    navEl.style.opacity = n;
+    navEl.style.transform = `translateY(${((1 - n) * -8).toFixed(2)}px)`;
+  }
+
   // 把一个状态画到屏幕上
   function renderPose(p) {
     pose = p;
     hwLayer.style.transform = `translate(-50%, -50%) scale(${p.s})`;
     codeLayer.style.transform = `scale(${p.s})`;
     codeLayer.style.opacity = p.op;
-    // 景深：清晰区域的半径随镜头拉开而扩大，最终和镜头一起停下
-    stage.style.setProperty('--r', `${(p.rf * half).toFixed(1)}px`);
+    // 景深：清晰区域的半径随镜头拉开而扩大，最终和镜头一起停下。
+    // 只写在景深层自己身上：自定义属性会被所有子元素继承，写在 stage 上
+    // 会让整棵代码树（十几份、上百行）每一帧都重算一遍样式
+    const r = `${(p.rf * half).toFixed(1)}px`;
+    for (const el of dofs) el.style.setProperty('--r', r);
 
-    // 标题区、导航栏、标题后的渐进模糊：全部由 --hero 在 CSS 里逐帧驱动
-    body.style.setProperty('--hero', p.hero.toFixed(4));
+    // 标题区、导航栏、标题后的渐进模糊
+    renderHero(p.hero);
     const done = p.hero >= HERO_INTERACTIVE;
     body.classList.toggle('hero-on', p.hero > 0.001); // 开始浮现：不再隐藏
     body.classList.toggle('is-done', done); // 浮现过半：可以点击
@@ -247,6 +280,10 @@
     clearTimeout(hintTimer);
 
     body.classList.remove('hint-on');
+    // 预热：在最初的静止阶段，让渐进模糊层先"画"一下（几乎透明），
+    // 提前完成图层创建与着色器编译，避免标题浮现那一刻卡一下
+    body.classList.add('warm');
+    setTimeout(() => body.classList.remove('warm'), 450);
     shuffleOrder(); // 本轮的语言顺序随机
     current = -2;
     activate(-1);
