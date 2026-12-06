@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf9f5">
-  <meta name="description" content="语言长廊：从 1958 到 2015，七种编程语言，七种对优雅的回答。">
+  <meta name="description" content="语言长廊：从 1958 到 2015，十三种编程语言，十三种对优雅的回答。">
   <title>语言长廊 · 编程语言之美</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23faf9f5'/%3E%3Ctext x='32' y='42' font-size='30' font-family='Courier,monospace' text-anchor='middle' fill='%23b56b45'%3E%7B %7D%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/base.css">
@@ -26,12 +26,12 @@
 
   <main class="page">
 
-    <!-- 页首：标题 + 年表 -->
+    <!-- 页首：标题 + 年表（按时间顺序，点一下跳到对应章节） -->
     <section class="section lang-hero">
       <div class="container container--narrow stack text-center">
         <p class="eyebrow">Language Gallery</p>
         <h1>语言长廊</h1>
-        <p class="lead">从 1958 到 2015，七种语言，七种对“优雅”的回答。</p>
+        <p class="lead">从 1958 到 2015，十三种语言，十三种对“优雅”的回答。</p>
       </div>
 
       <div class="container">
@@ -39,10 +39,16 @@
           <ul class="cluster">
             <li><a class="chip" href="#lisp"><span class="chip__year">1958</span> Lisp</a></li>
             <li><a class="chip" href="#c"><span class="chip__year">1972</span> C</a></li>
+            <li><a class="chip" href="#sql"><span class="chip__year">1974</span> SQL</a></li>
+            <li><a class="chip" href="#cpp"><span class="chip__year">1985</span> C++</a></li>
             <li><a class="chip" href="#python"><span class="chip__year">1991</span> Python</a></li>
             <li><a class="chip" href="#java"><span class="chip__year">1995</span> Java</a></li>
             <li><a class="chip" href="#javascript"><span class="chip__year">1995</span> JavaScript</a></li>
+            <li><a class="chip" href="#php"><span class="chip__year">1995</span> PHP</a></li>
+            <li><a class="chip" href="#ruby"><span class="chip__year">1995</span> Ruby</a></li>
+            <li><a class="chip" href="#csharp"><span class="chip__year">2000</span> C#</a></li>
             <li><a class="chip" href="#go"><span class="chip__year">2009</span> Go</a></li>
+            <li><a class="chip" href="#swift"><span class="chip__year">2014</span> Swift</a></li>
             <li><a class="chip" href="#rust"><span class="chip__year">2015</span> Rust</a></li>
           </ul>
         </nav>
@@ -96,6 +102,51 @@
       </div>
     </section>
 
+    <!-- 1974 · SQL -->
+    <section class="chapter section" id="sql">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">1974</p>
+            <h2>SQL</h2>
+            <p class="chapter__meta">Donald Chamberlin、Raymond Boyce · IBM</p>
+            <p class="chapter__tagline">说出你要什么，而不是怎么去拿。</p>
+            <p class="chapter__body">SQL 不描述步骤，只描述结果：你告诉数据库想要什么，由它去决定怎样最高效地找到。这种声明式的思路，建立在 Edgar Codd 提出的关系模型之上，半个世纪后，依然是人们和数据对话的通用语言。</p>
+            <ul class="tags"><li>声明式</li><li>数据查询</li></ul>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">hello.sql</figcaption>
+<pre><code><span class="k">SELECT</span> <span class="s">'Hello, World!'</span> <span class="k">AS</span> greeting;</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1985 · C++ -->
+    <section class="chapter section" id="cpp">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">1985</p>
+            <h2>C++</h2>
+            <p class="chapter__meta">Bjarne Stroustrup · 贝尔实验室</p>
+            <p class="chapter__tagline">没用到的，就不该为它付出代价。</p>
+            <p class="chapter__body">C++ 在 C 的基础上加入了类、模板和更强的抽象能力，却坚持一条原则：没有用到的特性，不应该拖慢程序。它因此成为游戏引擎、浏览器、数据库等追求极致性能的软件的常见选择。</p>
+            <ul class="tags"><li>多范式</li><li>高性能</li></ul>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">hello.cpp</figcaption>
+<pre><code><span class="p">#include</span> &lt;iostream&gt;
+
+<span class="k">int</span> main() {
+    std::cout &lt;&lt; <span class="s">"Hello, World!"</span> &lt;&lt; std::endl;
+    <span class="k">return</span> 0;
+}</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <!-- 1991 · Python -->
     <section class="chapter section" id="python">
       <div class="container">
@@ -113,6 +164,15 @@
 <pre><code>print(<span class="s">"Hello, World!"</span>)</code></pre>
           </figure>
         </div>
+      </div>
+    </section>
+
+    <!-- 插曲：1995 -->
+    <section class="interlude section">
+      <div class="container container--narrow stack text-center reveal">
+        <p class="chapter__year">1995</p>
+        <h3>同一年，四种语言</h3>
+        <p class="lead">Java、JavaScript、PHP、Ruby 都在这一年首次亮相。它们各自瞄准了不同的方向：企业应用、浏览器、服务器端网页，和程序员的快乐。</p>
       </div>
     </section>
 
@@ -160,6 +220,73 @@
       </div>
     </section>
 
+    <!-- 1995 · PHP -->
+    <section class="chapter section" id="php">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">1995</p>
+            <h2>PHP</h2>
+            <p class="chapter__meta">Rasmus Lerdorf · 加拿大</p>
+            <p class="chapter__tagline">为网页而生。</p>
+            <p class="chapter__body">PHP 最初是 Rasmus Lerdorf 为维护个人主页写的一组小工具，后来演变成一门可以直接嵌进 HTML 的服务器端语言。它门槛低、部署简单，至今仍支撑着相当大一部分网站，大名鼎鼎的 WordPress 就是用它写的。</p>
+            <ul class="tags"><li>动态</li><li>服务器端</li></ul>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">hello.php</figcaption>
+<pre><code><span class="k">&lt;?php</span>
+<span class="k">echo</span> <span class="s">"Hello, World!\n"</span>;</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1995 · Ruby -->
+    <section class="chapter section" id="ruby">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">1995</p>
+            <h2>Ruby</h2>
+            <p class="chapter__meta">松本行弘（Matz）· 日本</p>
+            <p class="chapter__tagline">让程序员感到快乐。</p>
+            <p class="chapter__body">Ruby 的作者希望做出一门让程序员写起来开心的语言：一切皆对象，语法读起来像自然语言一样流畅。后来的 Ruby on Rails 框架，让它成为快速开发网站的代表。</p>
+            <ul class="tags"><li>面向对象</li><li>动态</li></ul>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">hello.rb</figcaption>
+<pre><code>puts <span class="s">"Hello, World!"</span></code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2000 · C# -->
+    <section class="chapter section" id="csharp">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">2000</p>
+            <h2>C#</h2>
+            <p class="chapter__meta">Anders Hejlsberg · 微软</p>
+            <p class="chapter__tagline">现代、类型安全、随处运行。</p>
+            <p class="chapter__body">C# 脱胎于 .NET 平台，吸收了 C++ 与 Java 的经验，又不断加入新特性，比如 LINQ 和 async/await，让数据查询和异步编程写起来像普通代码。如今借助 .NET，它可以在 Windows、macOS 和 Linux 上运行。</p>
+            <ul class="tags"><li>面向对象</li><li>强类型</li></ul>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">Hello.cs</figcaption>
+<pre><code><span class="k">using</span> System;
+
+<span class="k">class</span> Program {
+    <span class="k">static void</span> Main() {
+        Console.WriteLine(<span class="s">"Hello, World!"</span>);
+    }
+}</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <!-- 2009 · Go -->
     <section class="chapter section" id="go">
       <div class="container">
@@ -181,6 +308,26 @@
 <span class="k">func</span> main() {
     fmt.Println(<span class="s">"Hello, World!"</span>)
 }</code></pre>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2014 · Swift -->
+    <section class="chapter section" id="swift">
+      <div class="container">
+        <div class="chapter__grid">
+          <div class="chapter__text stack reveal">
+            <p class="chapter__year">2014</p>
+            <h2>Swift</h2>
+            <p class="chapter__meta">Chris Lattner 等 · 苹果（Apple）</p>
+            <p class="chapter__tagline">安全，是默认的。</p>
+            <p class="chapter__body">Swift 由 Apple 在 2014 年推出，用来开发 iOS 和 macOS 应用，是 Objective-C 的现代接班人。“可选类型”把空值这个常见的错误来源放进了类型系统，编译器会在出错之前就提醒你。2015 年它开源，不再只属于苹果的平台。</p>
+            <ul class="tags"><li>编译型</li><li>类型安全</li></ul>
+          </div>
+          <figure class="code-card reveal">
+            <figcaption class="code-card__bar">hello.swift</figcaption>
+<pre><code>print(<span class="s">"Hello, World!"</span>)</code></pre>
           </figure>
         </div>
       </div>
@@ -211,7 +358,7 @@
     <!-- 结语 -->
     <section class="section outro">
       <div class="container container--narrow stack text-center reveal">
-        <h2>同一句问候，七种写法</h2>
+        <h2>同一句问候，十三种写法</h2>
         <p class="lead">每一行代码背后，都是一群人对“怎样写才更好”的思考。</p>
         <p><a class="link-arrow" href="index.html">回到首页 <span aria-hidden="true">›</span></a></p>
       </div>

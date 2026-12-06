@@ -31,7 +31,7 @@
 ```
 languagebeauty/
 ├── index.html        首页（开场动画 + 引言）
-├── languages.html    语言长廊（七种语言的年表与代码）
+├── languages.html    语言长廊（十三种语言的年表与代码）
 ├── _template.html    新页面模板（复制它来建新页面）
 ├── css/
 │   ├── base.css      响应式框架：设计令牌、布局积木、导航栏、页脚（所有页面共用）

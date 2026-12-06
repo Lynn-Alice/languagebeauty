@@ -148,6 +148,12 @@
   color: var(--code-text);
 }
 
+/* ---------- 插曲：同一年的几门语言 ---------- */
+.interlude {
+  background: var(--bg-soft);
+  border-top: 1px solid var(--line);
+}
+
 /* ---------- 结语 ---------- */
 .outro {
   border-top: 1px solid var(--line);
