@@ -11,10 +11,13 @@
   const END = 4000; // 拉远结束，整个动画约 4 秒
   const CODE_IN = 650; // 周围代码开始渐显
   const CODE_IN_DUR = 1100;
-  // 开场期间，语言依次亮起的时刻：一共闪过 4 种（从全部语言里随机挑），间隔越来越长，像在逐渐减速。
-  // 最后一次切换在 1.57s，赶在标题开始浮现（约 2.1s）之前结束：
+  // 开场期间，语言依次亮起：一共闪过 4 种（从全部语言里随机挑），即亮起 1 次、再切换 3 次。
+  // 切换的节奏由一条"慢 → 快 → 慢"的贝塞尔曲线决定（见下方"手感参数"里的 LANG_SCHEDULE）。
+  // 最后一次切换必须赶在标题开始浮现（约 2.1s）之前结束：
   // 从标题出现到镜头、标题一起停稳，背后的代码不再切换
-  const LANG_SCHEDULE = [650, 930, 1240, 1570];
+  const LANG_COUNT = 4; // 开场闪过几种语言
+  const LANG_FIRST = 650; // 第一种语言亮起的时刻
+  const LANG_LAST = 1900; // 最后一次切换的时刻（要早于标题开始浮现的约 2.1s）
   const AMBIENT_FIRST = 600; // 镜头与标题停稳之后，等多久开始第一次慢速切换
   const AMBIENT_STEP = 3200; // 之后每隔多久慢速切换一次
 
@@ -41,6 +44,12 @@
   // 重播开场：镜头先平稳地推回起点，Hello, World! 归位，再开始新一轮
   const REWIND_MS = 1000;
   const rewindEase = cubicBezier(0.6, 0, 0.15, 1);
+  // 开场语言切换的节奏：先慢 → 再快 → 再减慢
+  const langEase = cubicBezier(0.45, 0, 0.55, 1);
+  // 把"进度均分"换算成时刻：曲线陡的中段进度走得快，切换就密；两头平缓，切换就疏
+  const LANG_SCHEDULE = Array.from({ length: LANG_COUNT }, (_, k) =>
+    Math.round(LANG_FIRST + (LANG_LAST - LANG_FIRST) * invertEase(langEase, k / (LANG_COUNT - 1)))
+  );
 
   /* ---------- 小工具 ---------- */
   const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -62,6 +71,18 @@
       }
       return bez(y1, y2, (lo + hi) / 2);
     };
+  }
+
+  // 缓动函数的反函数：已知进度 y，求对应的时间比例 x（缓动函数单调递增，用二分法）
+  function invertEase(ease, y) {
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 28; i++) {
+      const mid = (lo + hi) / 2;
+      if (ease(mid) < y) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
   }
 
   /* ---------- 元素 ---------- */
