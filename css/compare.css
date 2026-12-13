@@ -1,0 +1,88 @@
+/* =========================================================
+   同题异写专用样式（先引入 base.css 和 languages.css）
+   代码卡片 .code-card、复制按钮 .copy-btn、标签 .tags 的样式沿用 languages.css；
+   这里只写本页独有的部分，颜色、字号、间距一律使用 base.css 里的变量
+   ========================================================= */
+
+/* 并排对比需要更宽的内容区 */
+body.page-compare {
+  --container: 80rem;
+}
+
+/* ---------- 页首 ---------- */
+.cmp-hero {
+  padding-top: var(--space-l);
+  padding-bottom: var(--space-m);
+}
+
+/* ---------- 每道题 ---------- */
+.cmp-section {
+  border-top: 1px solid var(--line);
+}
+
+.cmp-hero + .cmp-section {
+  padding-top: var(--space-l);
+}
+
+.cmp-num {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.cmp-task {
+  font-size: var(--step-1);
+  color: var(--ink-soft);
+}
+
+/* 并排展示：宽屏多列，窄屏自动换行，不写断点 */
+.cmp-grid {
+  --grid-min: 20rem;
+  gap: var(--space-l) var(--space-m);
+  align-items: start;
+}
+
+.cmp-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+/* 让代码字号跟着每张卡片自己的宽度走（languages.css 里 .code-card pre 使用 cqw） */
+.cmp-item .code-card {
+  container-type: inline-size;
+}
+
+.cmp-meta {
+  margin: 0;
+}
+
+.cmp-lines {
+  display: inline-block;
+  padding: 0.2em 0.8em;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: var(--bg-soft);
+  border-radius: 999px;
+}
+
+.cmp-note {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* 每道题的小结 */
+.cmp-takeaway {
+  max-width: 40rem;
+  margin-top: var(--space-m);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.35;
+}
