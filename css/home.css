@@ -307,8 +307,33 @@ body.is-done .hero-copy {
   color: var(--ink-soft);
 }
 
-.hero-copy .link-arrow {
-  margin-top: var(--space-s);
+/* 主按钮："进一步了解"。Apple 式的实心胶囊，主题色用陶土赭红。
+   它是 .hero-copy 的直接子元素，浮现时 home.js 会逐帧写入 opacity / transform，
+   所以这里的悬停、按下效果只改背景色，不用 transform，免得和动画互相覆盖 */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem; /* 44px：触屏上也好点 */
+  margin-top: var(--space-m);
+  padding: 0.55em 1.4em;
+  font-size: var(--step-0);
+  line-height: 1.2;
+  color: #fff;
+  text-decoration: none;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+
+.btn-pill:active {
+  background: color-mix(in srgb, var(--accent) 80%, #000);
+}
+
+@media (hover: hover) {
+  .btn-pill:hover {
+    background: color-mix(in srgb, var(--accent) 88%, #000);
+  }
 }
 
 /* 跳过提示 */
