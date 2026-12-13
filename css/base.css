@@ -322,23 +322,33 @@ pre {
 .nav__inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-s);
+  justify-content: center; /* Logo + 菜单整排居中（apple.com 的样式） */
+  gap: clamp(1rem, 3vw, 2.25rem);
   height: 100%;
 }
 
-.nav__brand {
+/* Logo：{>_} 图标，用 SVG 画，颜色跟文字一致（currentColor）。
+   页面里没有文字，所以链接上要写 aria-label */
+.nav__logo {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0;
   color: var(--ink);
-  font-weight: 600;
-  letter-spacing: 0.02em;
   text-decoration: none;
+}
+
+.nav__logo svg {
+  display: block;
+  height: 1.15rem;
+  width: auto;
 }
 
 /* 链接多了放不下时，在导航栏内部横向滑动，不换行也不撑破页面 */
 .nav__links {
   display: flex;
-  gap: var(--space-s);
+  gap: clamp(1rem, 3vw, 2.25rem);
+  min-width: 0; /* 允许在 flex 容器里收缩，横向滑动才会生效 */
   margin: 0;
   padding: 0;
   list-style: none;
@@ -377,6 +387,10 @@ pre {
 /* 悬停效果只给有鼠标的设备，触屏上不会出现"点完还卡在悬停态" */
 @media (hover: hover) {
   .nav__links a:hover {
+    color: var(--accent);
+  }
+
+  .nav__logo:hover {
     color: var(--accent);
   }
 
