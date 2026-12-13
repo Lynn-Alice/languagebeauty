@@ -192,8 +192,8 @@ body.page-compare {
 /* ---------- 代码卡片：每行最多两张，字号舒服，不再随卡片缩小 ---------- */
 .cmp-code-grid {
   --grid-min: 26rem;
-  gap: var(--space-l) var(--space-m);
-  align-items: start;
+  gap: var(--space-s) var(--space-m);
+  align-items: stretch; /* 同一行的格子等高，不靠换行或空行去凑 */
 }
 
 .cmp-item {
@@ -204,9 +204,21 @@ body.page-compare {
 }
 
 /* languages.css 里 .code-card 带有 flex: 1.4 1 28rem；
-   放在竖向排列的 .cmp-item 里，28rem 会变成卡片的"高度"，造成底部大片空白，这里取消 */
+   放在竖向排列的 .cmp-item 里，28rem 会变成卡片的"高度"，造成底部大片空白，
+   这里改成"高度自动，多出来的空间由卡片吃掉"，同一行的卡片因此一样高 */
 .cmp-item .code-card {
-  flex: none;
+  flex: 1 1 auto;
+}
+
+/* 支持子网格的浏览器：每个格子占两行（卡片 + 说明），两行直接继承外层网格的行，
+   这样同一行里所有卡片一样高、说明文字也从同一条线开始，缩放窗口时自动保持对齐。
+   不支持时退回上面的竖向 flex 写法：格子等高、说明贴底，也不会错位 */
+@supports (grid-template-rows: subgrid) {
+  .cmp-item {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
 }
 
 /* 字号固定在舒服的大小（languages.css 里按卡片宽度缩放，在窄卡片里会缩得太小）。
@@ -228,6 +240,7 @@ body.page-compare {
 .cmp-note {
   margin: 0;
   padding-inline: var(--space-xs);
+  padding-bottom: var(--space-m); /* 上下两排格子之间的间距 */
   font-size: var(--step--1);
   color: var(--ink-soft);
 }
@@ -235,7 +248,7 @@ body.page-compare {
 /* 每道题的小结 */
 .cmp-takeaway {
   max-width: 40rem;
-  margin-top: var(--space-m);
+  margin-top: 0;
   font-family: var(--font-display);
   font-size: var(--step-1);
   line-height: 1.35;
