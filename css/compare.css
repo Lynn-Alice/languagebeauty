@@ -1,7 +1,7 @@
 /* =========================================================
    同题异写专用样式（先引入 base.css 和 languages.css）
-   代码卡片 .code-card、复制按钮 .copy-btn、标签 .tags 的样式沿用 languages.css；
-   这里只写本页独有的部分，颜色、字号、间距一律使用 base.css 里的变量
+   代码卡片 .code-card、复制按钮 .copy-btn 的基础样式沿用 languages.css，
+   本页在这里改写它们的尺寸；颜色、字号、间距一律使用 base.css 里的变量
    ========================================================= */
 
 /* 并排对比需要更宽的内容区 */
@@ -39,9 +39,159 @@ body.page-compare {
   color: var(--ink-soft);
 }
 
-/* 并排展示：宽屏多列，窄屏自动换行，不写断点 */
-.cmp-grid {
-  --grid-min: 20rem;
+/* ---------- 量化对比面板（由 js/compare.js 生成） ---------- */
+.cmp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  padding: var(--space-l) var(--space-m);
+  background: var(--bg-soft);
+  border-radius: 1.75rem;
+}
+
+/* 大字亮点 */
+.cmp-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  text-align: center;
+}
+
+.cmp-stat p {
+  margin: 0;
+}
+
+.cmp-stat__label {
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+
+.cmp-stat__name {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.cmp-stat__sub {
+  font-size: var(--step-0, 1rem);
+  color: var(--ink-soft);
+}
+
+/* 三项指标并排：宽屏三列，窄屏自动换行，不写断点 */
+.cmp-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-l) var(--space-m);
+}
+
+.cmp-metric {
+  min-width: 0;
+}
+
+.cmp-metric__title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin: 0 0 var(--space-s);
+  font-size: var(--step-0, 1rem);
+  font-weight: 600;
+}
+
+.cmp-metric__note {
+  font-size: var(--step--1);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.cmp-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 一行：语言名 | 条形 | 数值 */
+.cmp-bar {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cmp-bar__name {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.cmp-bar__track {
+  display: block;
+  height: 0.7rem;
+  overflow: hidden;
+  background: rgba(20, 20, 19, 0.06);
+  border-radius: 999px;
+}
+
+.cmp-bar__fill {
+  display: block;
+  width: calc(var(--v, 0) * 100%);
+  height: 100%;
+  background: var(--line);
+  background: color-mix(in srgb, var(--accent) 30%, var(--bg-soft));
+  border-radius: 999px;
+}
+
+.cmp-bar__val {
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink-soft);
+}
+
+/* 每项指标里最短的那条：主题色 + 加粗 */
+.cmp-bar.is-best .cmp-bar__fill {
+  background: var(--accent);
+}
+
+.cmp-bar.is-best .cmp-bar__name,
+.cmp-bar.is-best .cmp-bar__val {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* 进入视野时才生长（只在有 JS 时生效；没有 JS 本来就没有这块面板） */
+.js .cmp-bar__fill {
+  width: 0;
+  transition: width 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--delay, 0ms);
+}
+
+.js .cmp-panel.is-visible .cmp-bar__fill {
+  width: calc(var(--v, 0) * 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .cmp-bar__fill {
+    width: calc(var(--v, 0) * 100%);
+    transition: none;
+  }
+}
+
+.cmp-foot {
+  margin: 0;
+  font-size: var(--step--1);
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+/* ---------- 代码卡片：每行最多两张，字号舒服，不再随卡片缩小 ---------- */
+.cmp-code-grid {
+  --grid-min: 26rem;
   gap: var(--space-l) var(--space-m);
   align-items: start;
 }
@@ -49,31 +199,35 @@ body.page-compare {
 .cmp-item {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-s);
   min-width: 0;
 }
 
-/* 让代码字号跟着每张卡片自己的宽度走（languages.css 里 .code-card pre 使用 cqw） */
+/* languages.css 里 .code-card 带有 flex: 1.4 1 28rem；
+   放在竖向排列的 .cmp-item 里，28rem 会变成卡片的"高度"，造成底部大片空白，这里取消 */
 .cmp-item .code-card {
-  container-type: inline-size;
+  flex: none;
 }
 
-.cmp-meta {
-  margin: 0;
+/* 字号固定在舒服的大小（languages.css 里按卡片宽度缩放，在窄卡片里会缩得太小）。
+   内边距从 pre 挪到里面的 code 上：横向滚动条贴满卡片宽度，左右对称 */
+.cmp-item .code-card pre {
+  padding: 0;
+  font-size: clamp(0.9rem, 0.82rem + 0.3vw, 1.05rem);
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
-.cmp-lines {
-  display: inline-block;
-  padding: 0.2em 0.8em;
-  font-size: var(--step--1);
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-  background: var(--bg-soft);
-  border-radius: 999px;
+.cmp-item .code-card pre code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: var(--space-s) var(--space-m);
 }
 
 .cmp-note {
   margin: 0;
+  padding-inline: var(--space-xs);
   font-size: var(--step--1);
   color: var(--ink-soft);
 }

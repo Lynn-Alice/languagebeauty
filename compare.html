@@ -4,13 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf9f5">
-  <meta name="description" content="同题异写：同一个小问题，在不同编程语言里怎么写？对比各自的简洁与表达力。">
+  <meta name="description" content="同题异写：同一个小问题，在不同编程语言里怎么写？用行数、字符数和词法单元数，量化对比各自的简洁与表达力。">
   <title>同题异写 · 编程语言之美</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23faf9f5'/%3E%3Ctext x='32' y='42' font-size='30' font-family='Courier,monospace' text-anchor='middle' fill='%23b56b45'%3E%7B %7D%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/base.css">
-  <!-- 代码卡片（.code-card）与复制按钮（.copy-btn）的样式目前定义在 languages.css 里，这里直接复用 -->
+  <!-- 代码卡片（.code-card）与复制按钮（.copy-btn）的基础样式目前定义在 languages.css 里，这里复用；本页的尺寸调整见 compare.css -->
   <link rel="stylesheet" href="css/languages.css">
   <link rel="stylesheet" href="css/compare.css">
+  <!-- 尽早标记"有 JS"：量化图的条形动画只在有 JS 时生效，没有 JS 时代码卡片照常显示 -->
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="page-compare">
 
@@ -36,8 +38,8 @@
       </div>
     </section>
 
-    <!-- 01 · 偶数的平方和 -->
-    <section class="cmp-section section" id="even-squares">
+    <!-- 01 · 偶数的平方和（量化图由 js/compare.js 根据下面的代码卡片生成，插在题目说明之后） -->
+    <section class="cmp-section section" id="even-squares" data-compare>
       <div class="container stack">
         <header class="cmp-head stack">
           <p class="cmp-num">01</p>
@@ -45,9 +47,9 @@
           <p class="cmp-task">题目：求 1 到 10 中所有偶数的平方和。答案是 220。</p>
         </header>
 
-        <div class="grid cmp-grid">
+        <div class="grid cmp-code-grid">
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="C">
               <figcaption class="code-card__bar">C · 片段</figcaption>
 <pre><code><span class="k">int</span> sum = 0;
 <span class="k">for</span> (<span class="k">int</span> i = 1; i &lt;= 10; i++) {
@@ -56,51 +58,46 @@
     }
 }</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">6 行</span></p>
             <p class="cmp-note">每一步都亲手写出来：变量、循环、条件、累加。步骤清清楚楚，也最啰嗦。</p>
           </article>
 
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="JavaScript">
               <figcaption class="code-card__bar">JavaScript</figcaption>
 <pre><code>Array.from({ length: 10 }, (_, i) =&gt; i + 1)
   .filter(n =&gt; n % 2 === 0)
   .map(n =&gt; n * n)
   .reduce((a, b) =&gt; a + b, 0);</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">4 行</span></p>
             <p class="cmp-note">没有现成的“1 到 10”，先用 Array.from 拼出来，再用 filter、map、reduce 接成一条链。</p>
           </article>
 
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="Python">
               <figcaption class="code-card__bar">Python</figcaption>
 <pre><code>sum(i * i <span class="k">for</span> i <span class="k">in</span> range(1, 11) <span class="k">if</span> i % 2 == 0)</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">1 行</span></p>
             <p class="cmp-note">range 加生成器表达式，读起来几乎就是题目本身。</p>
           </article>
 
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="Rust">
               <figcaption class="code-card__bar">Rust</figcaption>
 <pre><code><span class="k">let</span> sum: i32 = (1..=10)
     .filter(|n| n % 2 == 0)
     .map(|n| n * n)
     .sum();</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">4 行</span></p>
             <p class="cmp-note">(1..=10) 本身就是一个区间，后面的 filter、map、sum 像流水线一样一步接一步。</p>
           </article>
 
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="SQL">
               <figcaption class="code-card__bar">SQL · PostgreSQL</figcaption>
 <pre><code><span class="k">SELECT</span> <span class="k">SUM</span>(n * n)
 <span class="k">FROM</span> generate_series(1, 10) <span class="k">AS</span> n
 <span class="k">WHERE</span> n % 2 = 0;</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">3 行</span></p>
             <p class="cmp-note">不写“怎么做”，只说“要什么”：从 1 到 10 里取偶数，求平方和。</p>
           </article>
         </div>
@@ -110,7 +107,7 @@
     </section>
 
     <!-- 02 · 翻转字符串 -->
-    <section class="cmp-section section" id="reverse">
+    <section class="cmp-section section" id="reverse" data-compare>
       <div class="container stack">
         <header class="cmp-head stack">
           <p class="cmp-num">02</p>
@@ -118,45 +115,41 @@
           <p class="cmp-task">题目：把 "Hello" 变成 "olleH"。</p>
         </header>
 
-        <div class="grid cmp-grid">
+        <div class="grid cmp-code-grid">
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="Ruby">
               <figcaption class="code-card__bar">Ruby</figcaption>
 <pre><code><span class="s">"Hello"</span>.reverse</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">1 行</span></p>
             <p class="cmp-note">方法名就是意图，一个词说完。</p>
           </article>
 
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="Python">
               <figcaption class="code-card__bar">Python</figcaption>
 <pre><code><span class="s">"Hello"</span>[::-1]</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">1 行</span></p>
             <p class="cmp-note">切片的步长设为 -1，用一个符号就完成了翻转。</p>
           </article>
 
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="Rust">
               <figcaption class="code-card__bar">Rust</figcaption>
 <pre><code><span class="s">"Hello"</span>.chars().rev().collect::&lt;String&gt;()</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">1 行</span></p>
             <p class="cmp-note">先拆成字符，再倒过来，最后收集回字符串；每一步都把类型交代得明明白白。</p>
           </article>
 
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="JavaScript">
               <figcaption class="code-card__bar">JavaScript</figcaption>
 <pre><code>[...<span class="s">"Hello"</span>].reverse().join(<span class="s">""</span>)</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">1 行</span></p>
             <p class="cmp-note">字符串自己没有 reverse，要先展开成数组，翻转之后再拼回去。</p>
           </article>
 
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="Go">
               <figcaption class="code-card__bar">Go · 片段</figcaption>
 <pre><code>runes := []<span class="k">rune</span>(<span class="s">"Hello"</span>)
 <span class="k">for</span> i, j := 0, len(runes)-1; i &lt; j; i, j = i+1, j-1 {
@@ -164,7 +157,6 @@
 }
 s := string(runes)</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">5 行</span></p>
             <p class="cmp-note">字符串底层是字节。为了不把多字节字符拆坏，先转成 rune 切片，再用两个指针互相交换。</p>
           </article>
         </div>
@@ -174,7 +166,7 @@ s := string(runes)</code></pre>
     </section>
 
     <!-- 03 · 斐波那契数列 -->
-    <section class="cmp-section section" id="fibonacci">
+    <section class="cmp-section section" id="fibonacci" data-compare>
       <div class="container stack">
         <header class="cmp-head stack">
           <p class="cmp-num">03</p>
@@ -182,9 +174,9 @@ s := string(runes)</code></pre>
           <p class="cmp-task">题目：输出前 10 项：0、1、1、2、3、5、8、13、21、34。</p>
         </header>
 
-        <div class="grid cmp-grid">
+        <div class="grid cmp-code-grid">
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="Lisp">
               <figcaption class="code-card__bar">Lisp · Common Lisp</figcaption>
 <pre><code>(<span class="k">defun</span> fib (n)
   (<span class="k">if</span> (&lt; n 2)
@@ -194,24 +186,22 @@ s := string(runes)</code></pre>
 (<span class="k">dotimes</span> (i 10)
   (print (fib i)))</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">6 行</span></p>
             <p class="cmp-note">几乎照抄数学定义：小于 2 就返回自己，否则等于前两项之和。代价是会重复计算。</p>
           </article>
 
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="Python">
               <figcaption class="code-card__bar">Python</figcaption>
 <pre><code>a, b = 0, 1
 <span class="k">for</span> _ <span class="k">in</span> range(10):
     print(a)
     a, b = b, a + b</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">4 行</span></p>
             <p class="cmp-note">两个变量轮流向前滚动，不需要递归；一次赋值同时更新两个变量。</p>
           </article>
 
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="Go">
               <figcaption class="code-card__bar">Go · 片段</figcaption>
 <pre><code>a, b := 0, 1
 <span class="k">for</span> i := 0; i &lt; 10; i++ {
@@ -219,12 +209,11 @@ s := string(runes)</code></pre>
     a, b = b, a+b
 }</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">5 行</span></p>
             <p class="cmp-note">思路和 Python 一样，循环头里把初始化、条件、步进写在同一行，边界一目了然。</p>
           </article>
 
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="Ruby">
               <figcaption class="code-card__bar">Ruby</figcaption>
 <pre><code>fib = Enumerator.new <span class="k">do</span> |y|
   a, b = 0, 1
@@ -233,12 +222,11 @@ s := string(runes)</code></pre>
 
 puts fib.take(10)</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">5 行</span></p>
             <p class="cmp-note">把整个数列做成一个“无限的枚举器”，要几项就取几项。</p>
           </article>
 
           <article class="cmp-item">
-            <figure class="code-card">
+            <figure class="code-card" data-lang="SQL">
               <figcaption class="code-card__bar">SQL · 递归查询</figcaption>
 <pre><code><span class="k">WITH RECURSIVE</span> fib(n, a, b) <span class="k">AS</span> (
   <span class="k">SELECT</span> 1, 0, 1
@@ -247,7 +235,6 @@ puts fib.take(10)</code></pre>
 )
 <span class="k">SELECT</span> a <span class="k">FROM</span> fib;</code></pre>
             </figure>
-            <p class="cmp-meta"><span class="cmp-lines">6 行</span></p>
             <p class="cmp-note">让数据库一行一行“长”出数列，每一行都记住上一行的状态。</p>
           </article>
         </div>
@@ -273,5 +260,6 @@ puts fib.take(10)</code></pre>
 
   <script src="js/keep-position.js"></script>
   <script src="js/copy-code.js"></script>
+  <script src="js/compare.js"></script>
 </body>
 </html>
