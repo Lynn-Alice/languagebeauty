@@ -1,0 +1,98 @@
+/* =========================================================
+   引导页（探索）专用样式（先引入 base.css）
+   颜色、字号、间距一律使用 base.css 里的变量
+   ========================================================= */
+
+body.page-guide {
+  --container: 80rem;
+}
+
+/* ---------- 页首：左对齐的超大标题 ---------- */
+.guide-hero {
+  padding-top: var(--space-l);
+  padding-bottom: var(--space-xl);
+}
+
+.guide-title {
+  margin: 0 0 var(--space-l);
+  font-size: var(--step-4);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-align: left;
+}
+
+/* ---------- 一排图标入口 ---------- */
+.guide-row {
+  display: flex;
+  flex-wrap: wrap; /* 放不下时自动换行，不写断点 */
+  align-items: flex-start; /* 名称在同一条线上，小标签（有的没有）往下延伸 */
+  gap: var(--space-m) var(--space-l);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 7rem;
+  padding: 0.25rem 0.5rem;
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.guide-item__icon {
+  width: 4.5rem;
+  height: 4.5rem;
+  color: var(--accent);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.guide-item__name {
+  font-size: var(--step-0);
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+/* 小标签：对应 Apple 页面里的"新款" */
+.guide-item__tag {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* 还没做的页面：灰掉，不可点 */
+.guide-item.is-soon {
+  cursor: default;
+}
+
+.guide-item.is-soon .guide-item__icon,
+.guide-item.is-soon .guide-item__name,
+.guide-item.is-soon .guide-item__tag {
+  color: var(--ink-soft);
+}
+
+.guide-item.is-soon .guide-item__icon {
+  opacity: 0.5;
+}
+
+/* 悬停效果只给有鼠标的设备 */
+@media (hover: hover) {
+  a.guide-item:hover .guide-item__icon {
+    transform: translateY(-4px);
+  }
+
+  a.guide-item:hover .guide-item__name {
+    color: var(--accent);
+  }
+}
+
+/* 系统开启"减少动态效果"时关闭图标的位移动画 */
+@media (prefers-reduced-motion: reduce) {
+  .guide-item__icon {
+    transition: none;
+  }
+}
