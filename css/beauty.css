@@ -1,0 +1,96 @@
+/* =========================================================
+   美的维度专用样式（先引入 base.css 和 languages.css）
+   代码卡片 .code-card、复制按钮 .copy-btn 的基础样式沿用 languages.css，
+   本页在这里调整它们的尺寸；颜色、字号、间距一律使用 base.css 里的变量
+   ========================================================= */
+
+body.page-beauty {
+  --container: 80rem;
+}
+
+/* ---------- 页首 ---------- */
+.bty-hero {
+  padding-top: var(--space-l);
+  padding-bottom: var(--space-m);
+}
+
+/* ---------- 每个维度：左边文字，右边代码；窄屏自动上下排列，不写断点 ---------- */
+.bty-section {
+  border-top: 1px solid var(--line);
+}
+
+.bty-hero + .bty-section {
+  padding-top: var(--space-l);
+}
+
+.bty-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-l);
+  align-items: center;
+}
+
+.bty-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+.bty-text > * {
+  margin: 0;
+}
+
+.bty-num {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.bty-tagline {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.25;
+}
+
+.bty-body {
+  max-width: 34rem;
+  font-size: var(--step-0);
+  color: var(--ink-soft);
+}
+
+.bty-lang {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ---------- 代码卡片 ---------- */
+.bty-code {
+  min-width: 0;
+}
+
+/* 字号固定在舒服的大小（languages.css 里按卡片宽度缩放，在窄卡片里会缩得太小）。
+   内边距从 pre 挪到里面的 code 上：横向滚动条贴满卡片宽度，左右对称 */
+.bty-code .code-card pre {
+  padding: 0;
+  font-size: clamp(0.9rem, 0.82rem + 0.3vw, 1.05rem);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.bty-code .code-card pre code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: var(--space-s) var(--space-m);
+}
+
+/* 结语里两条链接上下排开，间距小一点 */
+.outro .stack > p + p {
+  margin-top: var(--space-xs);
+}

@@ -327,7 +327,7 @@ pre {
   height: 100%;
 }
 
-/* Logo：{>_} 图标，用 SVG 画，颜色跟文字一致（currentColor）。
+/* Logo：云朵里一个终端提示符 >_ ，用 SVG 画，颜色跟文字一致（currentColor）。
    页面里没有文字，所以链接上要写 aria-label */
 .nav__logo {
   flex-shrink: 0;
@@ -340,7 +340,7 @@ pre {
 
 .nav__logo svg {
   display: block;
-  height: 1.15rem;
+  height: 1.2rem;
   width: auto;
 }
 

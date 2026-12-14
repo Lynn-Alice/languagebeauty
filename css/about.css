@@ -1,0 +1,75 @@
+/* =========================================================
+   关于页专用样式（先引入 base.css）
+   颜色、字号、间距一律使用 base.css 里的变量
+   ========================================================= */
+
+body.page-about {
+  --container: 80rem;
+}
+
+.about-hero {
+  padding-top: var(--space-l);
+  padding-bottom: var(--space-m);
+}
+
+.about-section {
+  border-top: 1px solid var(--line);
+}
+
+.about-hero + .about-section {
+  padding-top: var(--space-l);
+}
+
+.about-lead {
+  max-width: 44rem;
+  font-size: var(--step-1);
+  color: var(--ink-soft);
+}
+
+/* ---------- 技术说明：四张小卡片，宽屏并排，窄屏自动换行 ---------- */
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-m);
+}
+
+.about-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-m);
+  background: var(--bg-soft);
+  border-radius: 1.5rem;
+}
+
+.about-card h3 {
+  margin: 0;
+  font-size: var(--step-1);
+  color: var(--accent);
+}
+
+.about-card p {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* ---------- 参考资料 ---------- */
+.about-refs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding-left: 1.5em;
+  color: var(--ink-soft);
+}
+
+.about-refs li::marker {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.about-refs cite {
+  font-style: italic;
+  color: var(--ink);
+}

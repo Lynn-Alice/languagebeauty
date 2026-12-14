@@ -215,6 +215,7 @@
     const n = smooth(clamp01((h - 0.5) * 3)); // 导航栏
     navEl.style.opacity = n;
     navEl.style.transform = `translateY(${((1 - n) * -8).toFixed(2)}px)`;
+    replayBtn.style.opacity = n; // 右上角的重播按钮，和导航栏同步浮现
   }
 
   // 把一个状态画到屏幕上

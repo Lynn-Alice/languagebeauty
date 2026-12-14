@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="关于「编程语言之美」：项目介绍、技术说明、设计灵感、参考资料与致谢。">
+  <title>关于 · 编程语言之美</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23faf9f5'/%3E%3Ctext x='32' y='42' font-size='30' font-family='Courier,monospace' text-anchor='middle' fill='%23b56b45'%3E%7B %7D%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/about.css">
+</head>
+<body class="page-about">
+
+  <header class="nav">
+    <div class="nav__inner container">
+      <a class="nav__logo" href="index.html" aria-label="编程语言之美 首页">
+        <svg viewBox="1 4 22 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          <path d="M9.5 10.5l3 2.5-3 2.5"/>
+          <path d="M14 15.5h2.5"/>
+        </svg>
+      </a>
+      <ul class="nav__links">
+        <li><a href="guide.html">探索</a></li>
+        <li><a href="languages.html">语言长廊</a></li>
+        <li><a href="compare.html">同题异写</a></li>
+        <li><a href="beauty.html">美的维度</a></li>
+        <li><a href="about.html" aria-current="page">关于</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- 页首 -->
+    <section class="section about-hero">
+      <div class="container container--narrow stack text-center">
+        <p class="eyebrow">About</p>
+        <h1>关于</h1>
+        <p class="lead">一个关于编程语言之美的小网站。</p>
+      </div>
+    </section>
+
+    <!-- 项目简介 -->
+    <section class="about-section section">
+      <div class="container container--narrow stack">
+        <h2>这个网站是什么</h2>
+        <p>《编程语言之美》是《Web技术基础》课程的大作业。它想回答一个简单的问题：同样是写程序，为什么有的语言读起来让人愉快？</p>
+        <p>网站从第一行 “Hello, World!” 出发，按年代走过一条语言长廊，把同一个小问题交给不同的语言去写，再从简洁、表达力、抽象、一致性和约束带来的自由五个角度，说说“美”到底落在哪里。</p>
+      </div>
+    </section>
+
+    <!-- 技术说明 -->
+    <section class="about-section section">
+      <div class="container stack">
+        <h2>它是怎么做的</h2>
+        <p class="about-lead">纯静态网站：只用 HTML、CSS 和原生 JavaScript，没有框架，没有构建工具，也没有任何第三方依赖。</p>
+        <div class="about-grid">
+          <article class="about-card">
+            <h3>HTML</h3>
+            <p>语义化的结构，每个页面共用同一套顶部菜单。</p>
+          </article>
+          <article class="about-card">
+            <h3>CSS</h3>
+            <p>用变量统一颜色、字号和间距，用网格和容器查询做响应式。</p>
+          </article>
+          <article class="about-card">
+            <h3>JavaScript</h3>
+            <p>只负责开场动画、滚动联动、量化图表和复制按钮。</p>
+          </article>
+          <article class="about-card">
+            <h3>零依赖</h3>
+            <p>无需安装，也无需构建；代码高亮是手写的几个颜色类。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 设计灵感 -->
+    <section class="about-section section">
+      <div class="container container--narrow stack">
+        <h2>设计灵感</h2>
+        <p>版式与动效参考了 Apple 官网：大标题、留白、居中的顶部菜单，以及随滚动逐步浮现的内容。代码卡片借用了 macOS 窗口的“红黄绿”标题栏。主题色选用陶土色，让代码和文字都有一点温度。</p>
+      </div>
+    </section>
+
+    <!-- 参考资料 -->
+    <section class="about-section section">
+      <div class="container container--narrow stack">
+        <h2>参考资料</h2>
+        <ol class="about-refs">
+          <li>Tim Peters. <cite>The Zen of Python</cite>（PEP 20）. 2004.</li>
+          <li>Kenneth E. Iverson. <cite>Notation as a Tool of Thought</cite>. 图灵奖演讲，1979.</li>
+          <li>John Backus. <cite>Can Programming Be Liberated from the von Neumann Style?</cite> 图灵奖演讲，1977.</li>
+          <li>Edsger W. Dijkstra. <cite>Go To Statement Considered Harmful</cite>. Communications of the ACM, 1968.</li>
+          <li>Donald E. Knuth. <cite>Literate Programming</cite>. The Computer Journal, 1984.</li>
+          <li>Brian W. Kernighan, Dennis M. Ritchie. <cite>The C Programming Language</cite>. 1978.</li>
+          <li>Harold Abelson, Gerald Jay Sussman. <cite>Structure and Interpretation of Computer Programs</cite>. MIT Press, 1985.</li>
+          <li>Paul Graham. <cite>Hackers &amp; Painters</cite>. O’Reilly Media, 2004.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 致谢 -->
+    <section class="about-section section">
+      <div class="container container--narrow stack">
+        <h2>致谢</h2>
+        <!-- 在这里补充要感谢的老师、同学或其他人 -->
+        <p>感谢《Web技术基础》课程提供的学习与实践机会。感谢 Apple 官网的设计，带来排版与动效上的灵感。</p>
+        <p><a class="link-arrow" href="guide.html">回到探索 <span aria-hidden="true">›</span></a></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">《Web技术基础》大作业 · 编程语言之美</div>
+  </footer>
+
+</body>
+</html>

@@ -30,24 +30,65 @@ body.page-home.is-done .nav {
   pointer-events: auto;
 }
 
-.nav__replay {
-  appearance: none;
+/* 重播开场：右上角的小圆按钮（参考 Apple 视频区右上角的"暂停"按钮）。
+   和导航栏一样：浮现之前不可见、不可点（点击要穿透到舞台触发"跳过"），
+   浮现时 home.js 逐帧写入 opacity */
+.replay-btn {
+  position: fixed;
+  top: calc(var(--nav-offset) + 0.75rem);
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   border: 0;
-  background: none;
-  padding: 6px 0;
-  font: inherit;
-  color: var(--ink-soft);
+  border-radius: 50%;
   cursor: pointer;
-  transition: color 0.2s ease;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.nav__replay:focus-visible {
+/* 减少动态效果时 home.js 会给它加 hidden，display 不能把它顶回来 */
+.replay-btn[hidden] {
+  display: none;
+}
+
+.replay-btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+body.page-home.hero-on .replay-btn {
+  visibility: visible;
+}
+
+body.page-home.is-done .replay-btn {
+  pointer-events: auto;
+}
+
+.replay-btn:focus-visible {
   color: var(--accent);
 }
 
 @media (hover: hover) {
-  .nav__replay:hover {
+  .replay-btn:hover {
     color: var(--accent);
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+}
+
+/* 触屏上点击区域放大到 44px */
+@media (pointer: coarse) {
+  .replay-btn {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 }
 
