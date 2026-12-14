@@ -327,8 +327,9 @@ pre {
   height: 100%;
 }
 
-/* Logo：云朵里一个终端提示符 >_ ，用 SVG 画，颜色跟文字一致（currentColor）。
-   页面里没有文字，所以链接上要写 aria-label */
+/* Logo：只描边的八瓣花形轮廓（略微旋转 15°，不对齐上下左右），中间一个终端提示符 >_ 。
+   用 SVG 画，颜色跟文字一致（currentColor），所以悬停时能变成陶土色。
+   轮廓近似正方形（viewBox 92×92）；页面里没有文字，所以链接上要写 aria-label */
 .nav__logo {
   flex-shrink: 0;
   display: inline-flex;
@@ -340,7 +341,7 @@ pre {
 
 .nav__logo svg {
   display: block;
-  height: 1.2rem;
+  height: 1.4rem;
   width: auto;
 }
 
