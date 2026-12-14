@@ -32,7 +32,7 @@
      标题出现之前，背后的代码已经定格（见 LANG_SCHEDULE），所以镜头、标题、代码是一起停下的 */
   const HERO_FROM = 0.72; // 拉远进度到 72%（约 2.1s）：标题开始浮现
   const HERO_TO = 1; // 拉远进度到 100%：标题和镜头一起完全停稳
-  const HERO_INTERACTIVE = 0.55; // 标题浮现过半后，导航与链接才可以点击
+  const HERO_INTERACTIVE = 0.55; // 标题浮现过半后，按钮与链接才可以点击
 
   /* ---------- 手感参数 ----------
      cubicBezier(x1, y1, x2, y2) 和 CSS 的 cubic-bezier 用法一致 */
@@ -94,7 +94,6 @@
   const dofs = Array.from(document.querySelectorAll('.dof')); // 景深层
   const pblurs = Array.from(document.querySelectorAll('.pblur')); // 标题后的渐进模糊层
   const veilBottom = document.querySelector('.veil--bottom'); // 底部渐隐
-  const navEl = document.querySelector('.nav');
   const heroItems = Array.from(document.querySelectorAll('.hero-copy > *')); // 小标题、大标题、副标题、链接
   const snippets = Array.from(document.querySelectorAll('.snippet'));
 
@@ -212,10 +211,8 @@
       el.style.opacity = p;
       el.style.transform = `translateY(${((1 - p) * 22).toFixed(2)}px)`;
     });
-    const n = smooth(clamp01((h - 0.5) * 3)); // 导航栏
-    navEl.style.opacity = n;
-    navEl.style.transform = `translateY(${((1 - n) * -8).toFixed(2)}px)`;
-    replayBtn.style.opacity = n; // 右上角的重播按钮，和导航栏同步浮现
+    const n = smooth(clamp01((h - 0.5) * 3)); // 右上角的重播按钮
+    replayBtn.style.opacity = n;
   }
 
   // 把一个状态画到屏幕上
@@ -230,7 +227,7 @@
     const r = `${(p.rf * half).toFixed(1)}px`;
     for (const el of dofs) el.style.setProperty('--r', r);
 
-    // 标题区、导航栏、标题后的渐进模糊
+    // 标题区、标题后的渐进模糊
     renderHero(p.hero);
     const done = p.hero >= HERO_INTERACTIVE;
     body.classList.toggle('hero-on', p.hero > 0.001); // 开始浮现：不再隐藏

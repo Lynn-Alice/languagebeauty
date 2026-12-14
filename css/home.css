@@ -1,9 +1,9 @@
 /* =========================================================
    首页专用样式（先引入 base.css）
-   通用的字号、间距、容器、导航栏都在 base.css 里
+   通用的字号、间距、容器都在 base.css 里（首页没有顶部菜单栏，菜单从探索页开始显示）
    ========================================================= */
 
-/* 标题区、导航栏、标题后的渐进模糊：浮现过程由 home.js 随镜头进度逐帧直接写样式，
+/* 标题区、标题后的渐进模糊：浮现过程由 home.js 随镜头进度逐帧直接写样式，
    所以和镜头动作是一气呵成的。这里只定义它们浮现之前的初始状态（隐藏）。 */
 
 body.page-home {
@@ -12,30 +12,12 @@ body.page-home {
   overflow: hidden;
 }
 
-/* 首页的导航栏：跟着标题一起浮现 */
-body.page-home .nav {
-  opacity: 0;
-  transform: translateY(-8px);
-  will-change: opacity, transform;
-  /* 浮现之前不可见、不可点：点击会穿透到舞台，触发"跳过" */
-  visibility: hidden;
-  pointer-events: none;
-}
-
-body.page-home.hero-on .nav {
-  visibility: visible;
-}
-
-body.page-home.is-done .nav {
-  pointer-events: auto;
-}
-
 /* 重播开场：右上角的小圆按钮（参考 Apple 视频区右上角的"暂停"按钮）。
-   和导航栏一样：浮现之前不可见、不可点（点击要穿透到舞台触发"跳过"），
-   浮现时 home.js 逐帧写入 opacity */
+   浮现之前不可见、不可点（点击要穿透到舞台触发"跳过"），
+   浮现时 home.js 逐帧写入 opacity。首页没有菜单栏，位置只需要避开刘海 / 状态栏 */
 .replay-btn {
   position: fixed;
-  top: calc(var(--nav-offset) + 0.75rem);
+  top: calc(env(safe-area-inset-top, 0px) + 1rem);
   right: max(1rem, env(safe-area-inset-right, 0px));
   z-index: 100;
   display: inline-flex;
