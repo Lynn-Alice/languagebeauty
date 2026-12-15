@@ -50,6 +50,7 @@ languagebeauty/
 │   ├── home.js       首页开场动画
 │   ├── languages.js  语言长廊的滚动渐显、年表平滑滚动
 │   ├── compare.js    同题异写：根据页面里的代码卡片生成量化条形图
+│   ├── nav.js        顶部菜单栏：窄屏折叠成菜单按钮（首页没有菜单栏，不引入）
 │   ├── copy-code.js  代码卡片右上角的复制按钮（带打勾动画）
 │   └── keep-position.js  窗口缩放（含切换全屏）时保持阅读位置，长页面通用
 └── README.md

@@ -59,7 +59,7 @@
   --container-narrow: 46rem; /* 阅读型内容 */
   --container: 70rem; /* 默认内容宽度，约 1120px */
   --container-wide: 90rem; /* 大图、横幅 */
-  --nav-h: 48px;
+  --nav-h: 44px; /* 与 apple.com 的菜单栏一致；触屏上见下面的 pointer: coarse */
   --nav-offset: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
 }
 
@@ -303,74 +303,214 @@ pre {
   color: var(--code-comment);
 }
 
-/* ---------- 4. 导航栏（所有页面共用） ---------- */
+/* ---------- 4. 导航栏（所有页面共用；首页没有菜单栏） ----------
+   参考 apple.com 在不同宽度下的表现：
+   · 宽屏：Logo 和菜单在一个有最大宽度的区域里居中，各项等距散开；
+   · 中等宽度：这个区域随窗口收窄，间距跟着变小，仍然是一排；
+   · 窄屏（≤ 40rem，需要 js/nav.js）：只留 Logo 和右边的菜单按钮，点开后向下展开；
+   · 没有 JS 时不折叠，菜单一直保持一排。
+   背景是半透明 + 模糊 + 提高饱和度，下面滚动的内容会隐约透出来。 */
 .nav {
+  --nav-max: 40rem; /* 宽屏时菜单区域的最大宽度 */
+  --nav-pad-l: max(1rem, env(safe-area-inset-left, 0px));
+  --nav-pad-r: max(1rem, env(safe-area-inset-right, 0px));
+  --nav-bg: rgba(250, 249, 245, 0.62);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 100;
   height: var(--nav-offset);
-  padding-top: env(safe-area-inset-top, 0px);
-  font-size: var(--step--1);
-  background: rgba(250, 249, 245, 0.72);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  padding: env(safe-area-inset-top, 0px) var(--nav-pad-r) 0 var(--nav-pad-l);
+  font-size: 0.8125rem; /* 13px：和 apple.com 的菜单字号相当，比正文小一档 */
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
   border-bottom: 1px solid var(--line);
 }
 
+/* 不支持背景模糊的浏览器：改用几乎不透明的底色，保证文字可读 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav {
+    --nav-bg: rgba(250, 249, 245, 0.96);
+  }
+}
+
 .nav__inner {
-  display: flex;
-  align-items: center;
-  justify-content: center; /* Logo + 菜单整排居中（apple.com 的样式） */
-  gap: clamp(1rem, 3vw, 2.25rem);
+  width: 100%;
+  max-width: var(--nav-max);
+  margin-inline: auto;
   height: 100%;
 }
 
 /* Logo：只描边的八瓣花形轮廓（略微旋转 15°，不对齐上下左右），中间一个终端提示符 >_ 。
-   用 SVG 画，颜色跟文字一致（currentColor），所以悬停时能变成陶土色。
-   轮廓近似正方形（viewBox 92×92）；页面里没有文字，所以链接上要写 aria-label */
-.nav__logo {
-  flex-shrink: 0;
+   用 SVG 画，颜色用 currentColor，这里设为陶土色；页面里没有文字，所以链接上要写 aria-label。
+   高度 1.2rem（约 19px），和 apple.com 的苹果 Logo 大小相当；Logo 和各个菜单项在同一个列表里
+   （和 apple.com 一样），用 space-between 让它们等距散开 */
+.nav__links .nav__logo {
   display: inline-flex;
   align-items: center;
   padding: 0.5rem 0;
-  color: var(--ink);
+  color: var(--accent);
   text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 .nav__logo svg {
   display: block;
-  height: 1.4rem;
+  height: 1.2rem;
   width: auto;
+  stroke-width: 6.5; /* 缩小后线条按比例略微加粗，保持清晰 */
 }
 
-/* 链接多了放不下时，在导航栏内部横向滑动，不换行也不撑破页面 */
 .nav__links {
   display: flex;
-  gap: clamp(1rem, 3vw, 2.25rem);
-  min-width: 0; /* 允许在 flex 容器里收缩，横向滑动才会生效 */
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.nav__links::-webkit-scrollbar {
-  display: none;
+.nav__home {
+  display: flex;
+  align-items: center;
 }
 
-.nav__links a {
+.nav__links a:not(.nav__logo) {
   display: inline-block;
   padding: 0.5em 0;
   color: var(--ink-soft);
   text-decoration: none;
   white-space: nowrap;
+  transition: color 0.2s ease;
 }
 
-.nav__links a[aria-current="page"] {
+.nav__links a:not(.nav__logo)[aria-current="page"] {
   color: var(--ink);
+}
+
+/* 菜单按钮（窄屏才显示，由 js/nav.js 打开）：两条横线，展开时变成 × */
+.nav .nav__toggle {
+  display: none;
+}
+
+.nav__toggle-bar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.1rem;
+  height: 1.5px;
+  margin-left: -0.55rem;
+  background: currentColor;
+  border-radius: 1px;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.nav__toggle-bar:first-child {
+  transform: translateY(-3px);
+}
+
+.nav__toggle-bar:last-child {
+  transform: translateY(3px);
+}
+
+.nav.is-open .nav__toggle-bar:first-child {
+  transform: rotate(45deg);
+}
+
+.nav.is-open .nav__toggle-bar:last-child {
+  transform: rotate(-45deg);
+}
+
+/* 窄屏折叠（只有 js/nav.js 给 .nav 加上 is-collapsible 才生效）：
+   整个 ul 变成一块向下展开的面板，收起时只露出第一行（Logo），
+   展开时背后的内容依然透过毛玻璃隐约可见 */
+@media (max-width: 40rem) {
+  .nav.is-collapsible {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom-color: transparent;
+  }
+
+  .nav.is-collapsible .nav__inner {
+    max-width: none;
+    margin: 0;
+  }
+
+  .nav.is-collapsible .nav__links {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: block;
+    height: auto;
+    max-height: calc(var(--nav-offset) + 1px);
+    padding: env(safe-area-inset-top, 0px) var(--nav-pad-r) 0 var(--nav-pad-l);
+    overflow: hidden;
+    background: var(--nav-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+    border-bottom: 1px solid var(--line);
+    transition: max-height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s ease;
+  }
+
+  .nav.is-collapsible.is-open .nav__links {
+    --nav-bg: rgba(250, 249, 245, 0.9); /* 展开后字更大，底色稍不透明一点，保证可读 */
+    max-height: 24rem;
+    padding-bottom: 1rem;
+  }
+
+  .nav.is-collapsible .nav__home {
+    height: var(--nav-h);
+  }
+
+  /* 收起时，除了 Logo 以外的项目既看不见，也不能被键盘 Tab 到 */
+  .nav.is-collapsible .nav__links li:not(.nav__home) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.45s;
+  }
+
+  .nav.is-collapsible.is-open .nav__links li:not(.nav__home) {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.35s ease 0.12s, transform 0.35s ease 0.12s, visibility 0s;
+  }
+
+  .nav.is-collapsible .nav__links a:not(.nav__logo) {
+    display: flex;
+    align-items: center;
+    min-height: 3.25rem;
+    padding: 0;
+    font-size: var(--step-1);
+    color: var(--ink);
+  }
+
+  .nav.is-collapsible .nav__links a:not(.nav__logo)[aria-current="page"] {
+    color: var(--accent);
+  }
+
+  .nav.is-collapsible .nav__toggle {
+    position: absolute;
+    top: env(safe-area-inset-top, 0px);
+    right: calc(var(--nav-pad-r) - 0.75rem); /* 两条横线的右边缘和页面内容的右边缘对齐 */
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: var(--nav-h);
+    padding: 0;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
 }
 
 /* ---------- 页脚（所有页面共用） ---------- */
@@ -387,12 +527,12 @@ pre {
 
 /* 悬停效果只给有鼠标的设备，触屏上不会出现"点完还卡在悬停态" */
 @media (hover: hover) {
-  .nav__links a:hover {
+  .nav__links a:not(.nav__logo):hover {
     color: var(--accent);
   }
 
-  .nav__logo:hover {
-    color: var(--accent);
+  .nav__links .nav__logo:hover {
+    color: color-mix(in srgb, var(--accent) 78%, #000);
   }
 
   .link-arrow:hover {
@@ -408,7 +548,7 @@ pre {
 /* 触屏：点击区域不小于 44px，导航栏略高 */
 @media (pointer: coarse) {
   :root {
-    --nav-h: 52px;
+    --nav-h: 48px;
   }
 
   .nav a,
