@@ -306,8 +306,10 @@ pre {
 /* ---------- 4. 导航栏（所有页面共用；首页没有菜单栏） ----------
    参考 apple.com 在不同宽度下的表现：
    · 宽屏：Logo 和菜单在一个有最大宽度的区域里居中，各项等距散开；
-   · 中等宽度：窗口比这个区域还窄时，区域随窗口收窄，各项之间的间距被一点点压小（和 apple.com 一样），仍然是一排；
-   · 窄屏（≤ 28rem，需要 js/nav.js）：间距压到下限（约 2.3rem）就折叠，只留 Logo 和右边的菜单按钮，点开后向下展开，
+   · 中等宽度：窗口比这个区域还窄时，区域随窗口收窄，各项之间的间距被压小，仍然是一排（目前折叠宽度 48rem 大于
+     --nav-max（40rem），所以这一档暂时不会出现；规则保留，以后调大 --nav-max 或调小折叠宽度时会生效）；
+   · 窄屏（≤ 48rem，需要 js/nav.js）：和 apple.com 一样，在一个手工定的固定断点折叠，只留 Logo 和右边的菜单按钮；
+     点开后，栏本身向下长高成整屏、底色变成不透明，展开期间锁住页面滚动，菜单项依次浮现，按钮的两条横线变成 ×；
      折叠后栏高由 44px 增大到 48px（方便触控，和 apple.com 一样）；
    · 没有 JS 时不折叠，菜单一直保持一排。
    毛玻璃（半透明 + 16px 模糊，不加饱和度滤镜）只在页面离开最顶部（js/nav.js 给 .nav 加上 is-scrolled）后才打开：
@@ -402,7 +404,9 @@ pre {
   color: var(--ink);
 }
 
-/* 菜单按钮（窄屏才显示，由 js/nav.js 打开）：两条横线，展开时变成 × */
+/* 菜单按钮（窄屏才显示，由 js/nav.js 打开）：两条横线，展开时变成 ×。
+   参考 apple.com：展开时两条线先收拢到中间、再旋转成 ×（各 0.12 秒，共 0.24 秒）；收起时倒过来。
+   用独立的 translate / rotate 属性，才能让“收拢”和“旋转”各自用各自的时间和延迟 */
 .nav .nav__toggle {
   display: none;
 }
@@ -416,33 +420,52 @@ pre {
   margin-left: -0.55rem;
   background: currentColor;
   border-radius: 1px;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* 收起方向：先转回水平，再分开 */
+  transition: rotate 0.12s cubic-bezier(0.42, 0, 1, 1), translate 0.12s cubic-bezier(0, 0, 0.58, 1) 0.12s;
 }
 
 .nav__toggle-bar:first-child {
-  transform: translateY(-3px);
+  translate: 0 -3px;
 }
 
 .nav__toggle-bar:last-child {
-  transform: translateY(3px);
+  translate: 0 3px;
+}
+
+.nav.is-open .nav__toggle-bar {
+  translate: 0 0;
+  /* 展开方向：先收拢到中间，再旋转 */
+  transition: translate 0.12s cubic-bezier(0.42, 0, 1, 1), rotate 0.12s cubic-bezier(0, 0, 0.58, 1) 0.12s;
 }
 
 .nav.is-open .nav__toggle-bar:first-child {
-  transform: rotate(45deg);
+  rotate: 45deg;
 }
 
 .nav.is-open .nav__toggle-bar:last-child {
-  transform: rotate(-45deg);
+  rotate: -45deg;
 }
 
-/* 窄屏折叠（只有 js/nav.js 给 .nav 加上 is-collapsible 才生效）：
-   整个 ul 变成一块向下展开的面板，收起时只露出第一行（Logo），
-   展开时背后的内容依然透过毛玻璃隐约可见 */
-/* 28rem 的由来：Logo 和五项菜单的文字合计约 228px，加上左右内边距 32px，再给 5 个间距各留约 2.3rem（37px，
-   接近 apple.com 折叠前的最小间距），得到约 448px。这是估算值；菜单项增减、改字号时要重新估算。
+/* 展开时锁住页面滚动（js/nav.js 给 <html> 加 is-nav-open，只在折叠菜单展开期间） */
+html.is-nav-open {
+  overflow: hidden;
+}
+
+/* 折叠菜单里各项依次浮现的序号（li 的第 1 个是 Logo，菜单项从第 2 个开始，序号从 0 起） */
+.nav__links li:nth-child(2) { --i: 0; }
+.nav__links li:nth-child(3) { --i: 1; }
+.nav__links li:nth-child(4) { --i: 2; }
+.nav__links li:nth-child(5) { --i: 3; }
+.nav__links li:nth-child(6) { --i: 4; }
+
+/* 窄屏折叠（只有 js/nav.js 给 .nav 加上 is-collapsible 才生效）。
+   做法参考 apple.com：折叠后，菜单栏本身（这里是 ul）在收起时只有一行高，展开时向下长高到整屏，
+   高度和底色一起过渡（约 0.39 秒，缓动 cubic-bezier(.4,0,.6,1)；展开不延迟，收起延迟 80 毫秒）。
+   展开期间（is-animating）保留毛玻璃，动画结束后面板是不透明的，就不需要模糊了。
+   48rem（768px）：和 apple.com 一样用一个手工定的固定断点，不是用脚本量出来的；选它是为了让平板竖屏也折叠。
    用 rem 而不是 px：浏览器默认字号变大时文字变宽，折叠也跟着提前。
-   这里的 28rem 要和 js/nav.js 里的 matchMedia 保持一致。 */
-@media (max-width: 28rem) {
+   这里的 48rem 要和 js/nav.js 里的 matchMedia 保持一致。 */
+@media (max-width: 48rem) {
   /* 折叠后栏高 44px → 48px；--nav-offset、折叠面板、菜单按钮的高度都由 --nav-h 推导，会一起变 */
   :root {
     --nav-h: 48px;
@@ -466,53 +489,77 @@ pre {
     left: 0;
     right: 0;
     display: block;
-    height: auto;
-    max-height: calc(var(--nav-offset) + 1px);
+    height: var(--nav-offset);
     padding: env(safe-area-inset-top, 0px) var(--nav-pad-r) 0 var(--nav-pad-l);
     overflow: hidden;
+    overscroll-behavior: contain;
     background: var(--nav-bg);
     border-bottom: 1px solid var(--line);
-    transition: max-height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s ease;
+    /* 收起：延迟 80 毫秒再开始 */
+    transition:
+      height 0.394s cubic-bezier(0.4, 0, 0.6, 1) 80ms,
+      background-color 0.394s cubic-bezier(0.4, 0, 0.6, 1) 80ms,
+      border-color 0.394s cubic-bezier(0.4, 0, 0.6, 1) 80ms;
   }
 
-  /* 折叠面板的毛玻璃同样按需打开：页面离开顶部，或者菜单展开时 */
-  .nav.is-collapsible.is-scrolled .nav__links,
+  /* 展开：栏长高成整屏，底色变成不透明；展开不延迟 */
   .nav.is-collapsible.is-open .nav__links {
+    --nav-bg: var(--bg);
+    height: 100vh;
+    height: 100dvh;
+    padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
+    border-bottom-color: transparent;
+    transition-delay: 0ms;
+  }
+
+  /* 毛玻璃只在需要的时候开：页面离开顶部时（栏背后有内容），以及展开 / 收起的动画期间 */
+  .nav.is-collapsible.is-scrolled .nav__links,
+  .nav.is-collapsible.is-animating .nav__links {
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
   }
 
-  .nav.is-collapsible.is-open .nav__links {
-    --nav-bg: rgba(250, 249, 245, 0.9); /* 展开后字更大，底色稍不透明一点，保证可读 */
-    max-height: 24rem;
-    padding-bottom: 1rem;
+  /* 展开完成：面板已经不透明，不需要模糊；内容多时可以在面板里自己滚动 */
+  .nav.is-collapsible.is-open:not(.is-animating) .nav__links {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    overflow-y: auto;
   }
 
   .nav.is-collapsible .nav__home {
     height: var(--nav-h);
   }
 
-  /* 收起时，除了 Logo 以外的项目既看不见，也不能被键盘 Tab 到 */
+  /* 收起时，除了 Logo 以外的项目既看不见，也不能被键盘 Tab 到。
+     和 apple.com 一样：收起过程中它们先保持可见（被缩回去的面板裁掉），等面板收完（约 0.48 秒）再隐藏 */
   .nav.is-collapsible .nav__links li:not(.nav__home) {
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-6px);
-    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.45s;
+    translate: 0 -4px;
+    transition: opacity 0s linear 0.48s, visibility 0s linear 0.48s, translate 0s linear 0.48s;
   }
 
+  /* 展开时依次浮现：每一项比前一项晚 20 毫秒，整体先等 80 毫秒 */
   .nav.is-collapsible.is-open .nav__links li:not(.nav__home) {
     opacity: 1;
     visibility: visible;
-    transform: none;
-    transition: opacity 0.35s ease 0.12s, transform 0.35s ease 0.12s, visibility 0s;
+    translate: 0 0;
+    transition:
+      opacity 0.32s ease calc(80ms + var(--i, 0) * 20ms),
+      translate 0.32s ease calc(80ms + var(--i, 0) * 20ms),
+      visibility 0s;
   }
 
+  /* 折叠面板里的菜单项：大字号，和 apple.com 一样 28px、字重 600 */
   .nav.is-collapsible .nav__links a:not(.nav__logo) {
     display: flex;
     align-items: center;
-    min-height: 3.25rem;
+    min-height: 3.5rem;
     padding: 0;
-    font-size: var(--step-1);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.007em;
     color: var(--ink);
   }
 
