@@ -383,6 +383,9 @@ pre {
   height: 100%;
   margin: 0;
   padding: 0;
+  /* 宽屏时没有边框，但边框颜色要先设成透明：否则默认的 currentColor（近黑）会成为窄屏折叠时
+     border-color 过渡的起点，切换瞬间会闪过一条黑线 */
+  border-bottom: 0 solid transparent;
   list-style: none;
 }
 
