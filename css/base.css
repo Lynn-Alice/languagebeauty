@@ -322,6 +322,13 @@ pre {
   --nav-pad-r: max(1rem, env(safe-area-inset-right, 0px));
   --nav-bg: rgba(250, 249, 245, 0.92); /* 页面在最顶部：近乎不透明，没有模糊 */
   --nav-menu-ink: #333336; /* 折叠面板里菜单项的文字色：深灰，比正文的近黑柔和（按 apple.com 截图实测） */
+  /* 折叠菜单展开 / 收起的动画（2026-12-16 用户反馈原来的 (.4,0,.6,1) 太接近匀速、显得生硬）：
+     (.2,0,0,1) 起步立刻出发、再长长地减速落下，保留首页那种“轻轻落下”的质感，但没有首页曲线的慢起步，点下去马上有反应；
+     展开 0.6 秒，收起 0.5 秒（外加 80 毫秒延迟）。下面几处时间都由它们推出来，调这里就够了；
+     js/nav.js 里 700 毫秒的兜底定时要保持大于展开时长与“收起时长 + 80 毫秒”。 */
+  --nav-ease: cubic-bezier(0.2, 0, 0, 1);
+  --nav-dur-open: 0.6s;
+  --nav-dur-close: 0.5s;
   position: fixed;
   top: 0;
   left: 0;
@@ -464,7 +471,7 @@ html.is-nav-open {
 
 /* 窄屏折叠（只有 js/nav.js 给 .nav 加上 is-collapsible 才生效）。
    做法参考 apple.com：折叠后，菜单栏本身（这里是 ul）在收起时只有一行高，展开时向下长高到整屏，
-   高度和底色一起过渡（约 0.39 秒，缓动 cubic-bezier(.4,0,.6,1)；展开不延迟，收起延迟 80 毫秒）。
+   高度和底色一起过渡（缓动和时长见 .nav 里的 --nav-ease、--nav-dur-open、--nav-dur-close；展开不延迟，收起延迟 80 毫秒）。
    展开期间（is-animating）保留毛玻璃，动画结束后面板是不透明的，就不需要模糊了。
    48rem（768px）：和 apple.com 一样用一个手工定的固定断点，不是用脚本量出来的；选它是为了让平板竖屏也折叠。
    用 rem 而不是 px：浏览器默认字号变大时文字变宽，折叠也跟着提前。
@@ -501,19 +508,22 @@ html.is-nav-open {
     border-bottom: 1px solid var(--line);
     /* 收起：延迟 80 毫秒再开始 */
     transition:
-      height 0.394s cubic-bezier(0.4, 0, 0.6, 1) 80ms,
-      background-color 0.394s cubic-bezier(0.4, 0, 0.6, 1) 80ms,
-      border-color 0.394s cubic-bezier(0.4, 0, 0.6, 1) 80ms;
+      height var(--nav-dur-close) var(--nav-ease) 80ms,
+      background-color var(--nav-dur-close) var(--nav-ease) 80ms,
+      border-color var(--nav-dur-close) var(--nav-ease) 80ms;
   }
 
-  /* 展开：栏长高成整屏，底色变成不透明；展开不延迟 */
+  /* 展开：栏长高成整屏，底色变成不透明；展开不延迟，时长和收起不同，所以整条 transition 重写 */
   .nav.is-collapsible.is-open .nav__links {
     --nav-bg: var(--bg);
     height: 100vh;
     height: 100dvh;
     padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
     border-bottom-color: transparent;
-    transition-delay: 0ms;
+    transition:
+      height var(--nav-dur-open) var(--nav-ease),
+      background-color var(--nav-dur-open) var(--nav-ease),
+      border-color var(--nav-dur-open) var(--nav-ease);
   }
 
   /* 毛玻璃只在需要的时候开：页面离开顶部时（栏背后有内容），以及展开 / 收起的动画期间 */
@@ -535,11 +545,11 @@ html.is-nav-open {
   }
 
   /* 展开时 Logo 淡出并隐藏（和 apple.com 一样，展开的面板左上角没有图标，隐藏后也不会被 Tab 到）；
-     收起时等面板缩回去大半（约 0.28 秒）再淡入 */
+     收起时等面板缩回去大半（收起时长的一半再加 80 毫秒延迟，约 0.33 秒）再淡入 */
   .nav.is-collapsible .nav__logo {
     transition:
       color 0.2s ease,
-      opacity 0.2s ease 0.28s,
+      opacity 0.2s ease calc(80ms + var(--nav-dur-close) * 0.5),
       visibility 0s linear 0s;
   }
 
@@ -553,12 +563,15 @@ html.is-nav-open {
   }
 
   /* 收起时，除了 Logo 以外的项目既看不见，也不能被键盘 Tab 到。
-     和 apple.com 一样：收起过程中它们先保持可见（被缩回去的面板裁掉），等面板收完（约 0.48 秒）再隐藏 */
+     和 apple.com 一样：收起过程中它们先保持可见（被缩回去的面板裁掉），等面板收完（80 毫秒延迟 + 收起时长，约 0.58 秒）再隐藏 */
   .nav.is-collapsible .nav__links li:not(.nav__home) {
     opacity: 0;
     visibility: hidden;
     translate: 0 -4px;
-    transition: opacity 0s linear 0.48s, visibility 0s linear 0.48s, translate 0s linear 0.48s;
+    transition:
+      opacity 0s linear calc(80ms + var(--nav-dur-close)),
+      visibility 0s linear calc(80ms + var(--nav-dur-close)),
+      translate 0s linear calc(80ms + var(--nav-dur-close));
   }
 
   /* 展开时依次浮现：每一项比前一项晚 20 毫秒，整体先等 80 毫秒 */
