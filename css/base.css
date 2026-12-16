@@ -533,6 +533,24 @@ html.is-nav-open {
     height: var(--nav-h);
   }
 
+  /* 展开时 Logo 淡出并隐藏（和 apple.com 一样，展开的面板左上角没有图标，隐藏后也不会被 Tab 到）；
+     收起时等面板缩回去大半（约 0.28 秒）再淡入 */
+  .nav.is-collapsible .nav__logo {
+    transition:
+      color 0.2s ease,
+      opacity 0.2s ease 0.28s,
+      visibility 0s linear 0s;
+  }
+
+  .nav.is-collapsible.is-open .nav__logo {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      color 0.2s ease,
+      opacity 0.15s ease 0s,
+      visibility 0s linear 0.15s;
+  }
+
   /* 收起时，除了 Logo 以外的项目既看不见，也不能被键盘 Tab 到。
      和 apple.com 一样：收起过程中它们先保持可见（被缩回去的面板裁掉），等面板收完（约 0.48 秒）再隐藏 */
   .nav.is-collapsible .nav__links li:not(.nav__home) {
@@ -553,14 +571,15 @@ html.is-nav-open {
       visibility 0s;
   }
 
-  /* 折叠面板里的菜单项：大字号，和 apple.com 一样 28px、字重 600 */
+  /* 折叠面板里的菜单项：大字号 28px；字重 500（600 在中文里显得厚重，2026-12-16 依据用户反馈调整）；
+     每项最小行高 4rem（原 3.5rem），行与行之间留出更多空隙 */
   .nav.is-collapsible .nav__links a:not(.nav__logo) {
     display: flex;
     align-items: center;
-    min-height: 3.5rem;
+    min-height: 4rem;
     padding: 0;
     font-size: 1.75rem;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.15;
     letter-spacing: 0.007em;
     color: var(--ink);
