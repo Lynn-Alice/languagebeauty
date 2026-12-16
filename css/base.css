@@ -321,6 +321,7 @@ pre {
   --nav-pad-l: max(1rem, env(safe-area-inset-left, 0px));
   --nav-pad-r: max(1rem, env(safe-area-inset-right, 0px));
   --nav-bg: rgba(250, 249, 245, 0.92); /* 页面在最顶部：近乎不透明，没有模糊 */
+  --nav-menu-ink: #333336; /* 折叠面板里菜单项的文字色：深灰，比正文的近黑柔和（按 apple.com 截图实测） */
   position: fixed;
   top: 0;
   left: 0;
@@ -571,18 +572,20 @@ html.is-nav-open {
       visibility 0s;
   }
 
-  /* 折叠面板里的菜单项：大字号 28px；字重 500（600 在中文里显得厚重，2026-12-16 依据用户反馈调整）；
-     每项最小行高 4rem（原 3.5rem），行与行之间留出更多空隙 */
+  /* 折叠面板里的菜单项（2026-12-16，按用户给的 apple.com 截图实测调整）：
+     字号 24px（原 28px）、字重 600（和 apple.com 一样的半粗体；28px 时 600 偏厚重，24px + 深灰色后正合适）、深灰色（--nav-menu-ink）；
+     每项最小行高 3rem（48px，与 apple.com 的行距相当）；
+     左边多留 2rem 缩进（加上菜单栏本身 1rem 的内边距，文字离窗口左边约 48px），整行仍然都可以点 */
   .nav.is-collapsible .nav__links a:not(.nav__logo) {
     display: flex;
     align-items: center;
-    min-height: 4rem;
-    padding: 0;
-    font-size: 1.75rem;
-    font-weight: 500;
+    min-height: 3rem;
+    padding: 0 0 0 2rem;
+    font-size: 1.5rem;
+    font-weight: 600;
     line-height: 1.15;
     letter-spacing: 0.007em;
-    color: var(--ink);
+    color: var(--nav-menu-ink);
   }
 
   .nav.is-collapsible .nav__links a:not(.nav__logo)[aria-current="page"] {
