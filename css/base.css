@@ -306,15 +306,19 @@ pre {
 /* ---------- 4. 导航栏（所有页面共用；首页没有菜单栏） ----------
    参考 apple.com 在不同宽度下的表现：
    · 宽屏：Logo 和菜单在一个有最大宽度的区域里居中，各项等距散开；
-   · 中等宽度：这个区域随窗口收窄，间距跟着变小，仍然是一排；
-   · 窄屏（≤ 40rem，需要 js/nav.js）：只留 Logo 和右边的菜单按钮，点开后向下展开；
+   · 中等宽度：窗口比这个区域还窄时，区域随窗口收窄，各项之间的间距被一点点压小（和 apple.com 一样），仍然是一排；
+   · 窄屏（≤ 28rem，需要 js/nav.js）：间距压到下限（约 2.3rem）就折叠，只留 Logo 和右边的菜单按钮，点开后向下展开，
+     折叠后栏高由 44px 增大到 48px（方便触控，和 apple.com 一样）；
    · 没有 JS 时不折叠，菜单一直保持一排。
-   背景是半透明 + 模糊 + 提高饱和度，下面滚动的内容会隐约透出来。 */
+   毛玻璃（半透明 + 16px 模糊，不加饱和度滤镜）只在页面离开最顶部（js/nav.js 给 .nav 加上 is-scrolled）后才打开：
+   页面在最顶部时，菜单栏背后没有内容，模糊没有意义，却要在拖动窗口的每一帧里付出绘制代价；
+   apple.com 也是这样，菜单栏的 backdrop-filter 默认是关闭的，只在特定状态下才打开。
+   没有 JS 时始终是近乎不透明的底色，不会出现模糊。 */
 .nav {
   --nav-max: 40rem; /* 宽屏时菜单区域的最大宽度 */
   --nav-pad-l: max(1rem, env(safe-area-inset-left, 0px));
   --nav-pad-r: max(1rem, env(safe-area-inset-right, 0px));
-  --nav-bg: rgba(250, 249, 245, 0.62);
+  --nav-bg: rgba(250, 249, 245, 0.92); /* 页面在最顶部：近乎不透明，没有模糊 */
   position: fixed;
   top: 0;
   left: 0;
@@ -324,14 +328,21 @@ pre {
   padding: env(safe-area-inset-top, 0px) var(--nav-pad-r) 0 var(--nav-pad-l);
   font-size: 0.8125rem; /* 13px：和 apple.com 的菜单字号相当，比正文小一档 */
   background: var(--nav-bg);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
   border-bottom: 1px solid var(--line);
+  transition: background-color 0.24s ease;
+}
+
+/* 页面离开最顶部：底色变透，并打开毛玻璃，下面滚动的内容会隐约透出来 */
+.nav.is-scrolled {
+  --nav-bg: rgba(250, 249, 245, 0.62);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
 /* 不支持背景模糊的浏览器：改用几乎不透明的底色，保证文字可读 */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .nav {
+  .nav,
+  .nav.is-scrolled {
     --nav-bg: rgba(250, 249, 245, 0.96);
   }
 }
@@ -427,7 +438,16 @@ pre {
 /* 窄屏折叠（只有 js/nav.js 给 .nav 加上 is-collapsible 才生效）：
    整个 ul 变成一块向下展开的面板，收起时只露出第一行（Logo），
    展开时背后的内容依然透过毛玻璃隐约可见 */
-@media (max-width: 40rem) {
+/* 28rem 的由来：Logo 和五项菜单的文字合计约 228px，加上左右内边距 32px，再给 5 个间距各留约 2.3rem（37px，
+   接近 apple.com 折叠前的最小间距），得到约 448px。这是估算值；菜单项增减、改字号时要重新估算。
+   用 rem 而不是 px：浏览器默认字号变大时文字变宽，折叠也跟着提前。
+   这里的 28rem 要和 js/nav.js 里的 matchMedia 保持一致。 */
+@media (max-width: 28rem) {
+  /* 折叠后栏高 44px → 48px；--nav-offset、折叠面板、菜单按钮的高度都由 --nav-h 推导，会一起变 */
+  :root {
+    --nav-h: 48px;
+  }
+
   .nav.is-collapsible {
     background: none;
     -webkit-backdrop-filter: none;
@@ -451,10 +471,15 @@ pre {
     padding: env(safe-area-inset-top, 0px) var(--nav-pad-r) 0 var(--nav-pad-l);
     overflow: hidden;
     background: var(--nav-bg);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-    backdrop-filter: saturate(180%) blur(24px);
     border-bottom: 1px solid var(--line);
     transition: max-height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s ease;
+  }
+
+  /* 折叠面板的毛玻璃同样按需打开：页面离开顶部，或者菜单展开时 */
+  .nav.is-collapsible.is-scrolled .nav__links,
+  .nav.is-collapsible.is-open .nav__links {
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
   }
 
   .nav.is-collapsible.is-open .nav__links {
