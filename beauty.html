@@ -11,6 +11,7 @@
   <!-- 代码卡片（.code-card）与复制按钮（.copy-btn）的基础样式目前定义在 languages.css 里，这里复用；本页的尺寸调整见 beauty.css -->
   <link rel="stylesheet" href="css/languages.css">
   <link rel="stylesheet" href="css/beauty.css">
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="page-beauty">
 
@@ -52,7 +53,7 @@
     <!-- 01 · 简洁 -->
     <section class="bty-section section" id="simplicity">
       <div class="container bty-row">
-        <div class="bty-text">
+        <div class="bty-text reveal">
           <p class="bty-num">01</p>
           <h2>简洁</h2>
           <p class="bty-tagline">少一点规则，多一点余地。</p>
@@ -60,7 +61,7 @@
           <p class="bty-lang">代表语言 · Go</p>
         </div>
         <div class="bty-code">
-          <figure class="code-card">
+          <figure class="code-card reveal">
             <figcaption class="code-card__bar">Go</figcaption>
 <pre><code><span class="k">package</span> main
 
@@ -77,7 +78,7 @@
     <!-- 02 · 表达力 -->
     <section class="bty-section section" id="expressiveness">
       <div class="container bty-row">
-        <div class="bty-text">
+        <div class="bty-text reveal">
           <p class="bty-num">02</p>
           <h2>表达力</h2>
           <p class="bty-tagline">一句话，说清想做什么。</p>
@@ -85,7 +86,7 @@
           <p class="bty-lang">代表语言 · Ruby</p>
         </div>
         <div class="bty-code">
-          <figure class="code-card">
+          <figure class="code-card reveal">
             <figcaption class="code-card__bar">Ruby</figcaption>
 <pre><code>[<span class="s">"apple"</span>, <span class="s">"banana"</span>, <span class="s">"cherry"</span>].map(&amp;:capitalize)
 <span class="c"># =&gt; ["Apple", "Banana", "Cherry"]</span></code></pre>
@@ -97,7 +98,7 @@
     <!-- 03 · 抽象 -->
     <section class="bty-section section" id="abstraction">
       <div class="container bty-row">
-        <div class="bty-text">
+        <div class="bty-text reveal">
           <p class="bty-num">03</p>
           <h2>抽象</h2>
           <p class="bty-tagline">把变化的部分，留给调用的人。</p>
@@ -105,7 +106,7 @@
           <p class="bty-lang">代表语言 · Python</p>
         </div>
         <div class="bty-code">
-          <figure class="code-card">
+          <figure class="code-card reveal">
             <figcaption class="code-card__bar">Python</figcaption>
 <pre><code><span class="k">def</span> twice(f, x):
     <span class="k">return</span> f(f(x))
@@ -120,7 +121,7 @@ twice(<span class="k">lambda</span> s: s + <span class="s">"!"</span>, <span cla
     <!-- 04 · 一致性 -->
     <section class="bty-section section" id="consistency">
       <div class="container bty-row">
-        <div class="bty-text">
+        <div class="bty-text reveal">
           <p class="bty-num">04</p>
           <h2>一致性</h2>
           <p class="bty-tagline">一条规则，走遍整个语言。</p>
@@ -128,7 +129,7 @@ twice(<span class="k">lambda</span> s: s + <span class="s">"!"</span>, <span cla
           <p class="bty-lang">代表语言 · Lisp</p>
         </div>
         <div class="bty-code">
-          <figure class="code-card">
+          <figure class="code-card reveal">
             <figcaption class="code-card__bar">Lisp</figcaption>
 <pre><code>(+ 1 2 3)                 <span class="c">; 6</span>
 (* 2 (+ 3 4))             <span class="c">; 14</span>
@@ -141,7 +142,7 @@ twice(<span class="k">lambda</span> s: s + <span class="s">"!"</span>, <span cla
     <!-- 05 · 约束带来的自由 -->
     <section class="bty-section section" id="constraints">
       <div class="container bty-row">
-        <div class="bty-text">
+        <div class="bty-text reveal">
           <p class="bty-num">05</p>
           <h2>约束带来的自由</h2>
           <p class="bty-tagline">限制越清楚，越敢放手。</p>
@@ -149,7 +150,7 @@ twice(<span class="k">lambda</span> s: s + <span class="s">"!"</span>, <span cla
           <p class="bty-lang">代表语言 · Rust</p>
         </div>
         <div class="bty-code">
-          <figure class="code-card">
+          <figure class="code-card reveal">
             <figcaption class="code-card__bar">Rust</figcaption>
 <pre><code><span class="k">let</span> a = String::from(<span class="s">"hi"</span>);
 <span class="k">let</span> b = a;               <span class="c">// 所有权从 a 移给了 b</span>
@@ -162,7 +163,7 @@ println!(<span class="s">"{b}"</span>);           <span class="c">// 可以</spa
 
     <!-- 结语 -->
     <section class="bty-section section outro">
-      <div class="container container--narrow stack text-center">
+      <div class="container container--narrow stack text-center reveal">
         <h2>五个维度，互相拉扯</h2>
         <p class="lead">规则越少，每句话要说清楚的就越多；功能越丰富，要记住的也越多。一致性让语言好学，约束让语言可靠，抽象让代码可以长大。没有哪一个维度永远排第一，每种语言只是在它在乎的地方走得更远。</p>
         <p>
@@ -183,5 +184,6 @@ println!(<span class="s">"{b}"</span>);           <span class="c">// 可以</spa
   <script src="js/keep-position.js"></script>
   <script src="js/copy-code.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/beauty.js"></script>
 </body>
 </html>
