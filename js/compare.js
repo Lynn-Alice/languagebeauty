@@ -7,7 +7,7 @@
        2. 字符数（去掉所有空白）
        3. 词法单元数（近似）：字符串、标识符、数字、单个符号各算一个
    - 数字直接从页面上的代码数出来，不手写，所以不会和代码对不上
-   - 每项指标里最短的一条用主题色高亮；条形在滚动进入视野时从 0 长出来
+   - 每项指标里最短的一条用主题色高亮；每一项指标（一组条形）各自在滚动进入视野时才从 0 长出来
    - 没有 JS 时不显示对比面板，代码卡片照常显示
    - 这里比的是"写得多短"，不是运行速度；写得短不代表一定更好
    ========================================================= */
@@ -16,7 +16,8 @@
 
   const BAR_STAGGER_MS = 70; // 同一组里相邻条形错开多久开始生长
   const MIN_BAR = 0.04; // 条形最短占比，避免最小值的条形看不见
-  const VISIBLE_RATIO = 0.25; // 面板露出多少就开始播放生长动画
+  const VISIBLE_RATIO = 0.6; // 一组条形露出多少就开始播放生长动画
+  const VIEW_FILL = 0.9; // 屏幕比一组条形还矮、露不到 VISIBLE_RATIO 时，改为露出到占满屏幕高度的这个比例
 
   const METRICS = [
     { key: 'lines', title: '代码行数', note: '不含空行', unit: '行' },
@@ -115,7 +116,7 @@
     return panel;
   }
 
-  const panels = [];
+  const charts = []; // 每一项指标（一组条形）
 
   document.querySelectorAll('[data-compare]').forEach((section) => {
     const items = [];
@@ -129,23 +130,32 @@
 
     const panel = buildPanel(items);
     head.after(panel);
-    panels.push(panel);
+    charts.push(...panel.querySelectorAll('.cmp-metric'));
   });
 
-  // 滚动进入视野时才播放生长动画；浏览器不支持时直接显示
+  // 每一项指标各自露出到屏幕里才播放生长动画；浏览器不支持时直接显示。
+  // 窄屏下三项指标上下排列，不能整块面板一起播放，否则下面的几项还在屏幕外时动画就放完了
   if ('IntersectionObserver' in window) {
+    const steps = [];
+    for (let i = 0; i <= 20; i += 1) steps.push(i / 20); // 每 5% 通知一次，才能在“露出到足够多”的那一刻判断
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
+          // 屏幕太矮、装不下 VISIBLE_RATIO 时，按屏幕能露出的最大比例判断，避免一直不播放
+          const need = Math.min(
+            VISIBLE_RATIO,
+            (window.innerHeight * VIEW_FILL) / entry.boundingClientRect.height
+          );
+          if (entry.intersectionRatio < need - 0.01) return;
           entry.target.classList.add('is-visible');
           observer.unobserve(entry.target);
         });
       },
-      { threshold: VISIBLE_RATIO }
+      { threshold: steps }
     );
-    panels.forEach((panel) => observer.observe(panel));
+    charts.forEach((chart) => observer.observe(chart));
   } else {
-    panels.forEach((panel) => panel.classList.add('is-visible'));
+    charts.forEach((chart) => chart.classList.add('is-visible'));
   }
 })();

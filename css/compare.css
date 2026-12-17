@@ -171,7 +171,8 @@ body.page-compare {
   transition-delay: var(--delay, 0ms);
 }
 
-.js .cmp-panel.is-visible .cmp-bar__fill {
+/* 生长的触发单位是每一项指标（.cmp-metric，js/compare.js 里各自观察）：窄屏下三项上下排列，各自出现在屏幕里才播放 */
+.js .cmp-metric.is-visible .cmp-bar__fill {
   width: calc(var(--v, 0) * 100%);
 }
 
