@@ -3,18 +3,20 @@
    颜色、字号、间距一律使用 base.css 里的变量
    ========================================================= */
 
+/* 内容宽度 980px、居中，对齐 apple.com 的版心（实测 1124px 宽窗口里 Apple 的标题左缘离窗口左边约 72px）；
+   .container 的 max-width 含左右留白，所以再加上两侧的 --gutter */
 body.page-guide {
-  --container: 80rem;
+  --container: calc(61.25rem + 2 * var(--gutter));
 }
 
 /* ---------- 页首：左对齐的超大标题 ---------- */
 .guide-hero {
-  padding-top: var(--space-l);
+  padding-top: calc(var(--space-l) + 2rem); /* 标题下移：对照 Apple 的 Mac 页，标题基线约在菜单栏下方 168px */
   padding-bottom: var(--space-xl);
 }
 
 .guide-title {
-  margin: 0 0 var(--space-l);
+  margin: 0 0 calc(var(--space-l) + 1.7rem); /* 标题到图标行的距离，对照 Apple 约 148px（标题基线到名称） */
   font-size: var(--step-4);
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -26,7 +28,7 @@ body.page-guide {
   display: flex;
   flex-wrap: wrap; /* 放不下时自动换行，不写断点 */
   align-items: flex-start; /* 名称在同一条线上，小标签（有的没有）往下延伸 */
-  gap: var(--space-m) var(--space-l);
+  gap: var(--space-m) 2.625rem; /* 横向间距 42px，与 Apple 图标行一致 */
   margin: 0;
   padding: 0;
   list-style: none;
@@ -36,30 +38,30 @@ body.page-guide {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  min-width: 7rem;
-  padding: 0.25rem 0.5rem;
+  gap: 0.25rem;
+  padding: 0; /* 入口按内容收紧宽度，第一项的左缘直接对齐标题 */
   color: var(--ink);
   text-align: center;
   text-decoration: none;
 }
 
 .guide-item__icon {
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 3.5rem; /* 原 4.5rem；缩小后图形实际高约 44px，介于 Apple 笔记本（约 40px）与 iMac（约 60px）之间 */
+  height: 3.5rem;
   color: var(--accent);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .guide-item__name {
-  font-size: var(--step-0);
-  font-weight: 500;
+  font-size: clamp(0.75rem, 0.7rem + 0.12vw, 0.8125rem); /* 12 ~ 13px；Apple 中文名称实测约 12px，原先是 16 ~ 18px */
+  font-weight: 600;
   transition: color 0.2s ease;
 }
 
 /* 小标签：对应 Apple 页面里的"新款" */
 .guide-item__tag {
-  font-size: var(--step--1);
+  font-size: 0.625rem; /* 10px；Apple 的“新款”实测约 9px */
+  line-height: 1.2;
   font-weight: 600;
   color: var(--accent);
 }
