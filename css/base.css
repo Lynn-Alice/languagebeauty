@@ -336,6 +336,9 @@ pre {
         薄雾只改透明度，不加模糊，不增加绘制负担。 */
   --nav-stagger: 50ms;
   --nav-veil: 0.7;
+  /* 收起时菜单项一起淡出的时长（2026-12-17，对照 apple.com 收起过程的截图：文字不错开、一起变淡并略微上移，
+     比面板收得快——面板下边缘只收回约 22% 时文字已完全不可见）。淡出结束后才设为 hidden（所以也不会被 Tab 到） */
+  --nav-item-out: 0.2s;
   position: fixed;
   top: 0;
   left: 0;
@@ -573,11 +576,12 @@ html.is-nav-open {
   }
 
   /* 展开时 Logo 淡出并隐藏（和 apple.com 一样，展开的面板左上角没有图标，隐藏后也不会被 Tab 到）；
-     收起时等面板缩回去大半（收起时长的一半再加 80 毫秒延迟，约 0.33 秒）再淡入 */
+     收起时提前淡入：收起开始约 0.1 秒后起步、约 0.3 秒完成（2026-12-17 对照 Apple 收起截图：面板只收回一半不到时 Logo 已完全显现，
+     不是等面板收完才出现） */
   .nav.is-collapsible .nav__logo {
     transition:
       color 0.2s ease,
-      opacity 0.2s ease calc(80ms + var(--nav-dur-close) * 0.5),
+      opacity 0.2s ease 0.1s,
       visibility 0s linear 0s;
   }
 
@@ -590,16 +594,17 @@ html.is-nav-open {
       visibility 0s linear 0.15s;
   }
 
-  /* 收起时，除了 Logo 以外的项目既看不见，也不能被键盘 Tab 到。
-     和 apple.com 一样：收起过程中它们先保持可见（被缩回去的面板裁掉），等面板收完（80 毫秒延迟 + 收起时长，约 0.58 秒）再隐藏 */
+  /* 收起时，除了 Logo 以外的项目一起淡出并回到上移 4px 的位置：不错开、不延迟，时长 --nav-item-out（0.2 秒），
+     比面板收得快（对照 apple.com 的收起截图）；淡出结束后再设为 hidden，之后不再被键盘 Tab 到。
+     之前的做法是让它们一直保持可见、等面板收完再一下子隐藏（只靠被收回的面板裁掉），文字没有淡出，已替换 */
   .nav.is-collapsible .nav__links li:not(.nav__home) {
     opacity: 0;
     visibility: hidden;
     translate: 0 -4px;
     transition:
-      opacity 0s linear calc(80ms + var(--nav-dur-close)),
-      visibility 0s linear calc(80ms + var(--nav-dur-close)),
-      translate 0s linear calc(80ms + var(--nav-dur-close));
+      opacity var(--nav-item-out) ease,
+      translate var(--nav-item-out) ease,
+      visibility 0s linear var(--nav-item-out);
   }
 
   /* 展开时依次浮现：每一项比前一项晚 --nav-stagger（50 毫秒），整体先等 80 毫秒 */
