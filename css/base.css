@@ -335,6 +335,11 @@ pre {
      ② 展开期间下面的页面被一层象牙白薄雾盖住、越来越淡（深色字被盖淡后看起来发灰），--nav-veil 是薄雾最浓时的不透明度；
         薄雾只改透明度，不加模糊，不增加绘制负担。 */
   --nav-stagger: 50ms;
+  /* 展开时菜单项浮现的起点与时长（2026-12-17 用户反馈文字出现得过早、过快、有点急；对照 apple.com 展开截图：
+     面板长到约 77% 时第一行文字才约 15% 不透明，我们原来 80 毫秒就开始、同一时刻已约 60%）：
+     起点由 80 毫秒推迟到 160 毫秒（面板约长到四成时才开始），单项浮现由 0.32 秒放慢到 0.45 秒 */
+  --nav-item-in-delay: 160ms;
+  --nav-item-in-dur: 0.45s;
   --nav-veil: 0.7;
   /* 收起时菜单项一起淡出的时长（2026-12-17，对照 apple.com 收起过程的截图：文字不错开、一起变淡并略微上移，
      比面板收得快——面板下边缘只收回约 22% 时文字已完全不可见）。淡出结束后才设为 hidden（所以也不会被 Tab 到） */
@@ -607,14 +612,14 @@ html.is-nav-open {
       visibility 0s linear var(--nav-item-out);
   }
 
-  /* 展开时依次浮现：每一项比前一项晚 --nav-stagger（50 毫秒），整体先等 80 毫秒 */
+  /* 展开时依次浮现：每一项比前一项晚 --nav-stagger（50 毫秒），整体先等 --nav-item-in-delay（160 毫秒），单项浮现 --nav-item-in-dur（0.45 秒） */
   .nav.is-collapsible.is-open .nav__links li:not(.nav__home) {
     opacity: 1;
     visibility: visible;
     translate: 0 0;
     transition:
-      opacity 0.32s ease calc(80ms + var(--i, 0) * var(--nav-stagger)),
-      translate 0.32s ease calc(80ms + var(--i, 0) * var(--nav-stagger)),
+      opacity var(--nav-item-in-dur) ease calc(var(--nav-item-in-delay) + var(--i, 0) * var(--nav-stagger)),
+      translate var(--nav-item-in-dur) ease calc(var(--nav-item-in-delay) + var(--i, 0) * var(--nav-stagger)),
       visibility 0s;
   }
 
