@@ -48,9 +48,9 @@ languagebeauty/
 │   └── about.css     关于页专用样式
 ├── js/
 │   ├── home.js       首页开场动画
-│   ├── languages.js  语言长廊的滚动渐显、年表平滑滚动
+│   ├── languages.js  语言长廊：年表平滑滚动
 │   ├── compare.js    同题异写：根据页面里的代码卡片生成量化条形图
-│   ├── beauty.js     美的维度：滚动渐显（和语言长廊一样）
+│   ├── reveal.js     滚动渐显，语言长廊、美的维度共用（进页面时先等一下，文字先、代码卡片稍后）
 │   ├── nav.js        顶部菜单栏：窄屏折叠成菜单按钮（首页没有菜单栏，不引入）
 │   ├── copy-code.js  代码卡片右上角的复制按钮（带打勾动画）
 │   └── keep-position.js  窗口缩放（含切换全屏）时保持阅读位置，长页面通用
@@ -95,7 +95,7 @@ languagebeauty/
 ### 新建页面的步骤
 
 1. 复制 `_template.html`，改名为 `languages.html` 等
-2. 只引入 `css/base.css`，以及需要时的 `css/页面名.css`、`js/页面名.js`；长页面再引入 `js/keep-position.js`
+2. 只引入 `css/base.css`，以及需要时的 `css/页面名.css`、`js/页面名.js`；长页面再引入 `js/keep-position.js`；需要滚动渐显时引入 `js/reveal.js`，并用 `data-intro` 写出进页面时先显示的那一节
 3. 用积木搭页面：`.section` → `.container` → `.stack` / `.grid` / `.cluster` / `.card`
 4. 页面独有的样式写进 `css/页面名.css`，**颜色、字号、间距一律用 `base.css` 里的变量**，不要写死数字
 

@@ -1,12 +1,13 @@
 /* =========================================================
-   美的维度：滚动到哪里，哪里渐显（和语言长廊一样）
-   - 带 .reveal 的元素（每个维度的文字、代码卡片，以及结语）在滚动到时渐显一次
-   - 渐显的样式在 css/languages.css 里（.js .reveal），本页直接复用
-   - 第一个维度（紧跟在页首后面的那一节）进页面就显示，不让读者面对一片空白；
-     为了不显得操之过急：等浏览器把"隐藏的样子"画出第一帧之后再开始，
-     进页面时整体先等一小会儿再开始；文字先升起，代码卡片在文字升到约 70% 时才开始
-     （小窗口里两者上下叠放，同时开始会很乱）
-   - 浏览器不支持 IntersectionObserver 时，全部直接显示；没有 JS 时本来就全部可见
+   滚动渐显（语言长廊、美的维度共用）
+   - 带 .reveal 的元素滚动到时渐显一次；样式在 css/languages.css 里（.js .reveal）。
+     页面要在 <head> 里先给 <html> 加上 js 类，没有 JS 时内容本来就全部可见
+   - 进页面时，页首后面的那一节（用引入本脚本的 data-intro 属性给出选择器）要先出现，
+     不能让读者面对一片空白：整体先等一小会儿再开始，文字先升起，
+     代码卡片在文字升到约 70% 时跟上；并且等浏览器把"隐藏的样子"画出第一帧之后再开始，
+     过渡才会真正播放，不会直接弹出来
+   - 用法：<script src="js/reveal.js" data-intro=".xxx-hero + .xxx-section"></script>
+   - 浏览器不支持 IntersectionObserver 时，全部直接显示
    ========================================================= */
 (() => {
   'use strict';
@@ -25,9 +26,11 @@
     return;
   }
 
-  /* ---------- 1. 进页面时的第一个维度 ---------- */
-  const firstSection = document.querySelector('.bty-hero + .bty-section');
-  const intro = firstSection ? Array.from(firstSection.querySelectorAll('.reveal')) : [];
+  /* ---------- 1. 进页面时先出现的那一节 ---------- */
+  const script = document.currentScript;
+  const introSelector = script ? script.dataset.intro : '';
+  const introSection = introSelector ? document.querySelector(introSelector) : null;
+  const intro = introSection ? Array.from(introSection.querySelectorAll('.reveal')) : [];
 
   let introShown = false;
   function showIntro() {
@@ -48,7 +51,7 @@
     });
   }
 
-  // 连等两帧：第一帧把隐藏的样子画出来，第二帧再点亮，过渡才会真正播放，不会直接弹出来。
+  // 连等两帧：第一帧把隐藏的样子画出来，第二帧再点亮。
   // 万一浏览器暂停了动画帧（例如页面在后台标签里打开），1 秒后也要显示，不能一直空白
   requestAnimationFrame(() => requestAnimationFrame(showIntro));
   setTimeout(showIntro, 1000);
