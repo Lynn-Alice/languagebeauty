@@ -322,13 +322,20 @@ pre {
   --nav-pad-r: max(1rem, env(safe-area-inset-right, 0px));
   --nav-bg: rgba(250, 249, 245, 0.92); /* 页面在最顶部：近乎不透明，没有模糊 */
   --nav-menu-ink: #333336; /* 折叠面板里菜单项的文字色：深灰，比正文的近黑柔和（按 apple.com 截图实测） */
-  /* 折叠菜单展开 / 收起的动画（2026-12-16 用户反馈原来的 (.4,0,.6,1) 太接近匀速、显得生硬）：
-     (.2,0,0,1) 起步立刻出发、再长长地减速落下，保留首页那种“轻轻落下”的质感，但没有首页曲线的慢起步，点下去马上有反应；
-     展开 0.6 秒，收起 0.5 秒（外加 80 毫秒延迟）。下面几处时间都由它们推出来，调这里就够了；
+  /* 折叠菜单展开 / 收起的动画（2026-12-17 改回 f538ea5 时的数值：(.4,0,.6,1)、展开和收起都是 0.394 秒；
+     2026-12-16 试过 (.2,0,0,1)、0.6 秒 / 0.5 秒，用户反馈更不对劲、展开太快，已撤回）。
+     收起时有 80 毫秒延迟。下面几处时间都由这三个变量推出来，调这里就够了；
      js/nav.js 里 700 毫秒的兜底定时要保持大于展开时长与“收起时长 + 80 毫秒”。 */
-  --nav-ease: cubic-bezier(0.2, 0, 0, 1);
-  --nav-dur-open: 0.6s;
-  --nav-dur-close: 0.5s;
+  --nav-ease: cubic-bezier(0.4, 0, 0.6, 1);
+  --nav-dur-open: 0.394s;
+  --nav-dur-close: 0.394s;
+  /* 参考 apple.com 的两处细节（2026-12-17，用户对照截图提出，量过颜色）：
+     ① 菜单项一行一行浮现：每一项比前一项晚 --nav-stagger（原来是 20 毫秒，只有 5 项几乎同时出现；Apple 有 10 项，
+        估算每项晚几十毫秒，这里项数少，取 50 毫秒）；
+     ② 展开期间下面的页面被一层象牙白薄雾盖住、越来越淡（深色字被盖淡后看起来发灰），--nav-veil 是薄雾最浓时的不透明度；
+        薄雾只改透明度，不加模糊，不增加绘制负担。 */
+  --nav-stagger: 50ms;
+  --nav-veil: 0.7;
   position: fixed;
   top: 0;
   left: 0;
@@ -544,6 +551,27 @@ html.is-nav-open {
     height: var(--nav-h);
   }
 
+  /* 页面薄雾：铺满整个窗口、放在折叠面板的下面（z-index: -1 在 .nav 自己的层叠上下文里），
+     展开时和面板用同一条曲线、同样的时长淡入，所以面板往下长的过程中，下面的页面被一点点盖淡；
+     收起时同样延迟 80 毫秒再淡出。面板长满以后它被面板盖住，看不见。
+     pointer-events: none：不拦截点击（动画期间点页面仍然会收起菜单）。
+     依赖 .nav 在折叠状态下没有 backdrop-filter（上面 .nav.is-collapsible 已设为 none），否则 fixed 会相对 .nav 定位。 */
+  .nav.is-collapsible::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--bg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--nav-dur-close) var(--nav-ease) 80ms;
+  }
+
+  .nav.is-collapsible.is-open::before {
+    opacity: var(--nav-veil);
+    transition: opacity var(--nav-dur-open) var(--nav-ease);
+  }
+
   /* 展开时 Logo 淡出并隐藏（和 apple.com 一样，展开的面板左上角没有图标，隐藏后也不会被 Tab 到）；
      收起时等面板缩回去大半（收起时长的一半再加 80 毫秒延迟，约 0.33 秒）再淡入 */
   .nav.is-collapsible .nav__logo {
@@ -574,14 +602,14 @@ html.is-nav-open {
       translate 0s linear calc(80ms + var(--nav-dur-close));
   }
 
-  /* 展开时依次浮现：每一项比前一项晚 20 毫秒，整体先等 80 毫秒 */
+  /* 展开时依次浮现：每一项比前一项晚 --nav-stagger（50 毫秒），整体先等 80 毫秒 */
   .nav.is-collapsible.is-open .nav__links li:not(.nav__home) {
     opacity: 1;
     visibility: visible;
     translate: 0 0;
     transition:
-      opacity 0.32s ease calc(80ms + var(--i, 0) * 20ms),
-      translate 0.32s ease calc(80ms + var(--i, 0) * 20ms),
+      opacity 0.32s ease calc(80ms + var(--i, 0) * var(--nav-stagger)),
+      translate 0.32s ease calc(80ms + var(--i, 0) * var(--nav-stagger)),
       visibility 0s;
   }
 
