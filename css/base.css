@@ -477,12 +477,15 @@ html.is-nav-open {
   overflow: hidden;
 }
 
-/* 折叠菜单里各项依次浮现的序号（li 的第 1 个是 Logo，菜单项从第 2 个开始，序号从 0 起） */
+/* 折叠菜单里各项依次浮现的序号（li 的第 1 个是 Logo，菜单项从第 2 个开始，序号从 0 起；
+   目前有 7 项菜单，写到第 8 个，菜单项增减时要同步这里） */
 .nav__links li:nth-child(2) { --i: 0; }
 .nav__links li:nth-child(3) { --i: 1; }
 .nav__links li:nth-child(4) { --i: 2; }
 .nav__links li:nth-child(5) { --i: 3; }
 .nav__links li:nth-child(6) { --i: 4; }
+.nav__links li:nth-child(7) { --i: 5; }
+.nav__links li:nth-child(8) { --i: 6; }
 
 /* 窄屏折叠（只有 js/nav.js 给 .nav 加上 is-collapsible 才生效）。
    做法参考 apple.com：折叠后，菜单栏本身（这里是 ul）在收起时只有一行高，展开时向下长高到整屏，
