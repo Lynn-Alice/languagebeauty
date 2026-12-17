@@ -624,15 +624,17 @@ html.is-nav-open {
   }
 
   /* 折叠面板里的菜单项（2026-12-16，按用户给的 apple.com 截图实测调整）：
-     字号 24px（原 28px）、字重 600（和 apple.com 一样的半粗体；28px 时 600 偏厚重，24px + 深灰色后正合适）、深灰色（--nav-menu-ink）；
-     每项最小行高 3rem（48px，与 apple.com 的行距相当）；
+     字号 25px（2026-12-17 起；此前 24px，更早 28px）、字重 600（和 apple.com 一样的半粗体；28px 时 600 偏厚重，24px + 深灰色后正合适）、深灰色（--nav-menu-ink）；
+     每项最小行高 2.875rem（46px）；
+     （2026-12-17 用户上传 Apple 与本站折叠菜单的同窗口截图，实测：Apple 行距 46px、中文字号约 25px，本站原来 48px、24px，字略小、行距略大，
+      已改成与 Apple 一致；左缩进两边完全相同、第一行位置只差约 1px，没有改。触屏点击区域仍不小于 44px）；
      左边多留 2rem 缩进（加上菜单栏本身 1rem 的内边距，文字离窗口左边约 48px），整行仍然都可以点 */
   .nav.is-collapsible .nav__links a:not(.nav__logo) {
     display: flex;
     align-items: center;
-    min-height: 3rem;
+    min-height: 2.875rem;
     padding: 0 0 0 2rem;
-    font-size: 1.5rem;
+    font-size: 1.5625rem;
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: 0.007em;
