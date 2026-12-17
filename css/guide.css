@@ -3,24 +3,49 @@
    颜色、字号、间距一律使用 base.css 里的变量
    ========================================================= */
 
-/* 内容宽度 980px、居中，对齐 apple.com 的版心（实测 1124px 宽窗口里 Apple 的标题左缘离窗口左边约 72px）；
-   .container 的 max-width 含左右留白，所以再加上两侧的 --gutter */
-body.page-guide {
-  --container: calc(61.25rem + 2 * var(--gutter));
+/* 左缘：对照 Apple 的 Mac 页，左留白约占窗口宽度的 6.3%（1031px 宽时约 65px，1124px 宽时约 71px）。
+   窗口宽于 1440px 之后不再加宽（上限 5.67rem ≈ 91px，是按 Apple 的做法推测的，没有对照过更宽的窗口） */
+.guide-hero .container {
+  --_max: 90rem;
+  padding-left: max(var(--gutter), min(6.3vw, 5.67rem), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), min(6.3vw, 5.67rem), env(safe-area-inset-right, 0px));
 }
 
 /* ---------- 页首：左对齐的超大标题 ---------- */
 .guide-hero {
-  padding-top: calc(var(--space-l) + 2rem); /* 标题下移：对照 Apple 的 Mac 页，标题基线约在菜单栏下方 168px */
+  padding-top: calc(var(--space-l) + 2rem); /* 窄窗口的默认值；宽一些的窗口见下面两档 */
   padding-bottom: var(--space-xl);
 }
 
 .guide-title {
-  margin: 0 0 calc(var(--space-l) + 1.7rem); /* 标题到图标行的距离，对照 Apple 约 148px（标题基线到名称） */
+  margin: 0 0 calc(var(--space-l) + 1.7rem); /* 窄窗口的默认值；宽一些的窗口见下面两档 */
   font-size: var(--step-4);
   line-height: 1.05;
   letter-spacing: -0.03em;
   text-align: left;
+}
+
+/* 标题的上下位置和标题到图标行的距离：Apple 的 Mac 页在约 1069px 处换档，而不是随宽度渐变，
+   所以这里也按它的两档各写一个固定值（实测：1031px 宽时标题字形顶部离页面顶部 128.5px、标题底到名称顶 129px；
+   1124px 宽时 155.5px、148px）。标题用顶部对齐，因为中文字形比 Apple 的英文大写字母高 */
+@media (min-width: 735px) {
+  .guide-hero {
+    padding-top: 4.85rem;
+  }
+
+  .guide-title {
+    margin-bottom: 3.5rem;
+  }
+}
+
+@media (min-width: 1069px) {
+  .guide-hero {
+    padding-top: 6.5rem;
+  }
+
+  .guide-title {
+    margin-bottom: 4.7rem;
+  }
 }
 
 /* ---------- 一排图标入口 ---------- */
@@ -46,8 +71,8 @@ body.page-guide {
 }
 
 .guide-item__icon {
-  width: 3.5rem; /* 原 4.5rem；缩小后图形实际高约 44px，介于 Apple 笔记本（约 40px）与 iMac（约 60px）之间 */
-  height: 3.5rem;
+  width: 4rem; /* 64px，图形实际高约 50px；4.5rem 时约 56px（偏大），3.5rem 时约 44px（偏小）；Apple 的图形高约 40～60px */
+  height: 4rem;
   color: var(--accent);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
