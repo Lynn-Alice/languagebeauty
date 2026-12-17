@@ -149,11 +149,15 @@
   --showcase-pad: max(var(--gutter), min(6.3vw, 5.67rem), env(safe-area-inset-left, 0px));
   --showcase-inset: max(var(--showcase-pad), calc((100% - 90rem) / 2 + var(--showcase-pad)));
   --showcase-gap: clamp(0.75rem, 0.5rem + 1vw, 1.25rem); /* 相邻卡片的间距，也决定左右"露边"露出多少 */
-  --showcase-dur: 5s; /* 每张停留时间，由 js/guide.js 的 AUTOPLAY_MS 写入 */
+  /* 以下三个由 js/guide.js 的 AUTOPLAY_MS、MOVE_MS、MOVE_EASE 写入，这里的值只是没有脚本时的兜底 */
+  --showcase-dur: 7s; /* 每张停留时间 */
+  --showcase-move: 900ms; /* 切换一张的动画时长（圆点变形用；卡片滑动由脚本按同一时长驱动） */
+  --showcase-ease: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* 卡片配色：想换底色只改这里（暖灰卡片：--card-bg 改成 var(--bg-soft)，--card-ink 改成 var(--ink)） */
-  --card-bg: var(--ink);
-  --card-ink: var(--bg);
+  /* 卡片配色：浅色页面用白卡片（对照 Apple 的 iPad Air 页）；
+     白色是这块卡片自己的占位色，不放进 base.css；想换底色只改这里（例如暖灰卡片：--card-bg 改成 var(--bg-soft)） */
+  --card-bg: #fff;
+  --card-ink: var(--ink);
 }
 
 /* 轨道：一行卡片，每张宽度等于轨道内容区宽度，左右两边自然露出相邻卡片的一小条 */
@@ -220,9 +224,14 @@
   align-items: center;
   gap: 0.75rem;
   transform: translateX(-50%);
-  --_ctl-bg: color-mix(in srgb, var(--card-ink) 18%, transparent); /* 半透明纯色，不开毛玻璃（避免拖动窗口卡顿） */
-  --_ctl-bg-hover: color-mix(in srgb, var(--card-ink) 28%, transparent);
-  --_dot: color-mix(in srgb, var(--card-ink) 45%, transparent);
+  --_ctl-bg: color-mix(in srgb, var(--card-ink) 7%, transparent); /* 浅灰半透明纯色，不开毛玻璃（避免拖动窗口卡顿） */
+  --_ctl-bg-hover: color-mix(in srgb, var(--card-ink) 12%, transparent);
+  --_dot: color-mix(in srgb, var(--card-ink) 55%, transparent);
+
+  /* 胶囊尺寸固定：永远是 1 个长条 + 6 个点，不随播放状态变化。
+     --_slot 是一个小圆点占的宽度，窄屏（360px 以下）略微收紧，保证胶囊 + 按钮放得进卡片；--_pad 是胶囊两端的内边距 */
+  --_slot: clamp(1.25rem, 10vw - 0.75rem, 1.5rem);
+  --_pad: clamp(1rem, 5.5vw - 0.5rem, 1.375rem);
 }
 
 .showcase__pill,
@@ -235,20 +244,31 @@
 .showcase__pill {
   display: flex;
   align-items: center;
-  padding: 0 0.5rem;
+  padding: 0 var(--_pad);
+
+  /* 总宽 = 两端内边距 + 6 个点 + 1 个长条；长条占 7/3 个点的宽度（见下面 .showcase__dot 的 flex 比例 3 : 7） */
+  width: calc(2 * var(--_pad) + var(--_slot) * 25 / 3);
 }
 
-/* 圆点：点击区域高 44px、宽 24px（窄屏放不下七个 44px 宽的点击区域，宽度取 WCAG 2.2 的最小值 24px） */
+/* 圆点：点击区域高 44px、宽约 24px（窄屏放不下七个 44px 宽的点击区域，宽度取 WCAG 2.2 的最小值 24px）。
+   七个点按 flex 比例瓜分胶囊的固定宽度：普通点 3 份、当前点 7 份。切换时旧的从 7 渐变到 3、新的从 3 渐变到 7，
+   两者用同一条曲线，总和始终不变，所以胶囊大小不会抖动；连点几下被打断时总宽也仍然固定 */
 .showcase__dot {
+  flex: 3 1 0;
   display: grid;
   place-items: center;
-  min-width: 1.5rem;
+  min-width: 0;
   height: 2.75rem;
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
   cursor: pointer;
+  transition: flex-grow var(--showcase-move) var(--showcase-ease);
+}
+
+.showcase__dot.is-active {
+  flex-grow: 7;
 }
 
 .showcase__dot-mark {
@@ -259,7 +279,7 @@
   border-radius: 999px;
   background: var(--_dot);
   overflow: hidden;
-  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: width var(--showcase-move) var(--showcase-ease);
 }
 
 /* 当前圆点拉长成短条；条里的填充在自动播放时从左到右走完一张的停留时间，走完就切到下一张 */
@@ -314,7 +334,8 @@
 }
 
 /* 自动播放中显示"暂停"图标，已暂停时显示"播放"图标 */
-.showcase__icon-play {
+.showcase__icon-play,
+.showcase__icon-replay {
   display: none;
 }
 
@@ -324,6 +345,23 @@
 
 .showcase.is-paused .showcase__icon-pause {
   display: none;
+}
+
+/* 播完一轮：停在最后一张，按钮变成"重播"（线条箭头，不填充；选择器写重一级，才能盖过上面 .showcase__toggle svg 的 fill） */
+.showcase__toggle .showcase__icon-replay {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.showcase.is-finished .showcase__icon-play {
+  display: none;
+}
+
+.showcase.is-finished .showcase__icon-replay {
+  display: block;
 }
 
 .showcase__dot:focus-visible,
@@ -339,12 +377,13 @@
   }
 
   .showcase__dot:hover .showcase__dot-mark {
-    background: color-mix(in srgb, var(--card-ink) 70%, transparent);
+    background: color-mix(in srgb, var(--card-ink) 75%, transparent);
   }
 }
 
 /* 系统开启"减少动态效果"时圆点不做拉长动画（脚本也不会自动播放） */
 @media (prefers-reduced-motion: reduce) {
+  .showcase__dot,
   .showcase__dot-mark {
     transition: none;
   }
