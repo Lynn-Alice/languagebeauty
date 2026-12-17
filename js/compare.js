@@ -7,7 +7,7 @@
        2. 字符数（去掉所有空白）
        3. 词法单元数（近似）：字符串、标识符、数字、单个符号各算一个
    - 数字直接从页面上的代码数出来，不手写，所以不会和代码对不上
-   - 每项指标里最短的一条用主题色高亮；每一项指标（一组条形）各自在滚动进入视野时才从 0 长出来
+   - 每项指标里的条形按排名从浅到深着色（最短最浅，最长最深，数值相同的同色），最短的一条另外加粗；每一项指标（一组条形）各自在滚动进入视野时才从 0 长出来
    - 没有 JS 时不显示对比面板，代码卡片照常显示
    - 这里比的是"写得多短"，不是运行速度；写得短不代表一定更好
    ========================================================= */
@@ -52,6 +52,8 @@
       .map((entry) => entry.item);
     const min = sorted[0].m[metric.key];
     const max = sorted[sorted.length - 1].m[metric.key];
+    // 不同的数值从小到大排名，换算成 0（最短）到 1（最长）；数值相同的并列同一档，颜色按它从浅到深
+    const distinct = [...new Set(sorted.map((item) => item.m[metric.key]))];
 
     const group = el('div', 'cmp-metric');
     const title = el('h3', 'cmp-metric__title', metric.title);
@@ -63,6 +65,7 @@
       const row = el('li', 'cmp-bar');
       if (value === min) row.classList.add('is-best');
       row.style.setProperty('--v', Math.max(value / max, MIN_BAR).toFixed(4));
+      row.style.setProperty('--rank', (distinct.length > 1 ? distinct.indexOf(value) / (distinct.length - 1) : 0).toFixed(4));
       row.style.setProperty('--delay', `${i * BAR_STAGGER_MS}ms`);
 
       const track = el('span', 'cmp-bar__track');

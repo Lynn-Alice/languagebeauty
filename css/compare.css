@@ -47,6 +47,11 @@ body.page-compare {
   padding: var(--space-l) var(--space-m);
   background: var(--bg-soft);
   border-radius: 1.75rem;
+
+  /* 条形的色阶：最短（最浅）到最长（最深），同一色相，在 OKLCH 里混合，浅色不会发灰 */
+  --cmp-tone-light: #e89b81;
+  --cmp-tone-deep: #c1552c;
+  --cmp-tone-mid: #d5785a; /* 不支持 OKLCH 混色的浏览器：所有条形统一用这个中间色 */
 }
 
 /* 大字亮点 */
@@ -141,8 +146,8 @@ body.page-compare {
   display: block;
   width: calc(var(--v, 0) * 100%);
   height: 100%;
-  background: var(--line);
-  background: color-mix(in srgb, var(--accent) 30%, var(--bg-soft));
+  background: var(--cmp-tone-mid);
+  background: color-mix(in oklch, var(--cmp-tone-deep) calc(var(--rank, 0) * 100%), var(--cmp-tone-light)); /* --rank 由 js/compare.js 设置：0 最短，1 最长 */
   border-radius: 999px;
 }
 
@@ -153,15 +158,11 @@ body.page-compare {
   color: var(--ink-soft);
 }
 
-/* 每项指标里最短的那条：主题色 + 加粗 */
-.cmp-bar.is-best .cmp-bar__fill {
-  background: var(--accent);
-}
-
+/* 每项指标里最短的那条：条形是色阶里最浅的一档，名字和数值用深色加粗，仍然一眼可见 */
 .cmp-bar.is-best .cmp-bar__name,
 .cmp-bar.is-best .cmp-bar__val {
   font-weight: 600;
-  color: var(--accent);
+  color: var(--cmp-tone-deep);
 }
 
 /* 进入视野时才生长（只在有 JS 时生效；没有 JS 本来就没有这块面板） */
