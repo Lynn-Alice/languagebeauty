@@ -5,7 +5,8 @@
 
 /* 左缘：对照 Apple 的 Mac 页，左留白约占窗口宽度的 6.3%（1031px 宽时约 65px，1124px 宽时约 71px）。
    窗口宽于 1440px 之后不再加宽（上限 5.67rem ≈ 91px，是按 Apple 的做法推测的，没有对照过更宽的窗口） */
-.guide-hero .container {
+.guide-hero .container,
+.guide-showcase .container {
   --_max: 90rem;
   padding-left: max(var(--gutter), min(6.3vw, 5.67rem), env(safe-area-inset-left, 0px));
   padding-right: max(var(--gutter), min(6.3vw, 5.67rem), env(safe-area-inset-right, 0px));
@@ -120,6 +121,231 @@
 /* 系统开启"减少动态效果"时关闭图标的位移动画 */
 @media (prefers-reduced-motion: reduce) {
   .guide-item__icon {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   展示轮播：七张大卡片（对照 apple.com 的"先刷重点"；只展示，不跳转；内容待做）
+   结构：.showcase > .showcase__track > .showcase__card ×7，
+   圆点胶囊与播放 / 暂停按钮（.showcase__controls）由 js/guide.js 生成
+   ========================================================= */
+.guide-showcase {
+  padding-top: 0; /* 与上面图标行之间的留白已由 .guide-hero 的下边距提供 */
+}
+
+.showcase-title {
+  margin: 0 0 var(--space-m);
+  font-size: var(--step-3);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+.showcase {
+  position: relative;
+
+  /* 卡片左缘与标题、图标行对齐；窗口宽于 90rem 时两侧留白随之加大（与 .guide-hero .container 一致） */
+  --showcase-pad: max(var(--gutter), min(6.3vw, 5.67rem), env(safe-area-inset-left, 0px));
+  --showcase-inset: max(var(--showcase-pad), calc((100% - 90rem) / 2 + var(--showcase-pad)));
+  --showcase-gap: clamp(0.75rem, 0.5rem + 1vw, 1.25rem); /* 相邻卡片的间距，也决定左右"露边"露出多少 */
+  --showcase-dur: 5s; /* 每张停留时间，由 js/guide.js 的 AUTOPLAY_MS 写入 */
+
+  /* 卡片配色：想换底色只改这里（暖灰卡片：--card-bg 改成 var(--bg-soft)，--card-ink 改成 var(--ink)） */
+  --card-bg: var(--ink);
+  --card-ink: var(--bg);
+}
+
+/* 轨道：一行卡片，每张宽度等于轨道内容区宽度，左右两边自然露出相邻卡片的一小条 */
+.showcase__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  gap: var(--showcase-gap);
+  margin: 0;
+  padding: 0 var(--showcase-inset);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--showcase-inset);
+}
+
+/* 有脚本时用圆点切换，隐藏滚动条；没有脚本时保留滚动条，鼠标用户也能滑动 */
+.js .showcase__track {
+  scrollbar-width: none;
+}
+
+.js .showcase__track::-webkit-scrollbar {
+  display: none;
+}
+
+.showcase__track:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.showcase__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 28rem; /* 窄屏下卡片自动变高，不写断点 */
+  aspect-ratio: 16 / 10; /* 宽屏接近 Apple 的比例（约 1.57:1） */
+  padding: clamp(2rem, 1.5rem + 2vw, 3.5rem) var(--space-s) 6rem; /* 下方留出给圆点胶囊的位置 */
+  border: 1px solid var(--line);
+  border-radius: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  background: var(--card-bg);
+  color: var(--card-ink);
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always; /* 快速滑动时每次只翻一张 */
+}
+
+.showcase__title {
+  margin: 0;
+  font-size: var(--step-2);
+  line-height: 1.25;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---------- 底部控件：圆点胶囊 + 播放 / 暂停按钮 ---------- */
+.showcase__controls {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  transform: translateX(-50%);
+  --_ctl-bg: color-mix(in srgb, var(--card-ink) 18%, transparent); /* 半透明纯色，不开毛玻璃（避免拖动窗口卡顿） */
+  --_ctl-bg-hover: color-mix(in srgb, var(--card-ink) 28%, transparent);
+  --_dot: color-mix(in srgb, var(--card-ink) 45%, transparent);
+}
+
+.showcase__pill,
+.showcase__toggle {
+  height: 3.125rem; /* 50px，对照 Apple 实测约 50px */
+  border-radius: 999px;
+  background: var(--_ctl-bg);
+}
+
+.showcase__pill {
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem;
+}
+
+/* 圆点：点击区域高 44px、宽 24px（窄屏放不下七个 44px 宽的点击区域，宽度取 WCAG 2.2 的最小值 24px） */
+.showcase__dot {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.showcase__dot-mark {
+  position: relative;
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--_dot);
+  overflow: hidden;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 当前圆点拉长成短条；条里的填充在自动播放时从左到右走完一张的停留时间，走完就切到下一张 */
+.showcase__dot.is-active .showcase__dot-mark {
+  width: 2.7rem;
+}
+
+.showcase__dot-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.showcase__dot.is-active .showcase__dot-fill {
+  animation: showcase-fill var(--showcase-dur) linear forwards;
+  animation-play-state: paused; /* 页面滚出屏幕、切到别的标签页时保持暂停，回来接着走 */
+}
+
+.showcase.is-running .showcase__dot.is-active .showcase__dot-fill {
+  animation-play-state: running;
+}
+
+/* 用户暂停了自动播放：当前条保持走满的样子 */
+.showcase.is-paused .showcase__dot.is-active .showcase__dot-fill {
+  animation: none;
+  transform: none;
+}
+
+@keyframes showcase-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* 播放 / 暂停按钮 */
+.showcase__toggle {
+  display: grid;
+  place-items: center;
+  width: 3.125rem;
+  padding: 0;
+  border: 0;
+  color: var(--card-ink);
+  cursor: pointer;
+}
+
+.showcase__toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+
+/* 自动播放中显示"暂停"图标，已暂停时显示"播放"图标 */
+.showcase__icon-play {
+  display: none;
+}
+
+.showcase.is-paused .showcase__icon-play {
+  display: block;
+}
+
+.showcase.is-paused .showcase__icon-pause {
+  display: none;
+}
+
+.showcase__dot:focus-visible,
+.showcase__toggle:focus-visible {
+  outline: 2px solid var(--card-ink);
+  outline-offset: 2px;
+}
+
+/* 悬停效果只给有鼠标的设备 */
+@media (hover: hover) {
+  .showcase__toggle:hover {
+    background: var(--_ctl-bg-hover);
+  }
+
+  .showcase__dot:hover .showcase__dot-mark {
+    background: color-mix(in srgb, var(--card-ink) 70%, transparent);
+  }
+}
+
+/* 系统开启"减少动态效果"时圆点不做拉长动画（脚本也不会自动播放） */
+@media (prefers-reduced-motion: reduce) {
+  .showcase__dot-mark {
     transition: none;
   }
 }
