@@ -1,6 +1,6 @@
 /* =========================================================
    语言长廊：
-   1. 滚动到哪里，哪里渐显（第一章进页面就直接显示）
+   1. 滚动到哪里，哪里渐显（第一章进页面时整体先等一小会儿，文字先、代码卡片稍后）
    2. 点击年表胶囊时，平滑地滚动到对应章节
    ========================================================= */
 (() => {
@@ -27,18 +27,46 @@
   }
 
   /* ---------- 1. 滚动渐显 ---------- */
-  const items = Array.from(document.querySelectorAll('.reveal'));
+  // 进页面时的节奏（单位：秒），想调只改这里：
+  // INTRO_DELAY    整体先等一小会儿再开始（只等一点点）
+  // INTRO_CARD_LAG 第一章里代码卡片比文字晚多久开始。文字的上移约 0.21 秒走完 70%（此时透明度因为起步慢，约 38%），
+  //                取 0.21 秒，大约就是文字升到七成的时候
+  const INTRO_DELAY = 0.15;
+  const INTRO_CARD_LAG = 0.21;
 
-  // 进页面时第一章（紧跟在页首后面的那一章）就要完整出现，不能让读者面对一片空白
-  const firstChapter = document.querySelector('.lang-hero + .chapter');
-  if (firstChapter) {
-    firstChapter.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
-  }
+  const items = Array.from(document.querySelectorAll('.reveal'));
 
   if (!('IntersectionObserver' in window)) {
     // 浏览器太老、不支持 IntersectionObserver：直接全部显示
     items.forEach((el) => el.classList.add('is-visible'));
   } else {
+    // 进页面时第一章（紧跟在页首后面的那一章）就要出现，不能让读者面对一片空白；
+    // 等浏览器把"隐藏的样子"画出第一帧之后再开始，过渡才会真正播放，不会直接弹出来
+    const firstChapter = document.querySelector('.lang-hero + .chapter');
+    const intro = firstChapter ? Array.from(firstChapter.querySelectorAll('.reveal')) : [];
+
+    let introShown = false;
+    const showIntro = () => {
+      if (introShown) return;
+      introShown = true;
+      intro.forEach((el) => {
+        const isCard = el.classList.contains('code-card');
+        el.style.transitionDelay = `${INTRO_DELAY + (isCard ? INTRO_CARD_LAG : 0)}s`;
+        // 只在进页面这一次延迟，播完就还给样式表
+        el.addEventListener(
+          'transitionend',
+          () => {
+            el.style.transitionDelay = '';
+          },
+          { once: true }
+        );
+        el.classList.add('is-visible');
+      });
+    };
+    // 连等两帧；万一浏览器暂停了动画帧（例如页面在后台标签里打开），1 秒后也要显示
+    requestAnimationFrame(() => requestAnimationFrame(showIntro));
+    setTimeout(showIntro, 1000);
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -51,7 +79,7 @@
       { threshold: 0, rootMargin: '0px 0px -4% 0px' }
     );
     items.forEach((el) => {
-      if (!el.classList.contains('is-visible')) observer.observe(el);
+      if (!intro.includes(el)) observer.observe(el);
     });
   }
 

@@ -4,14 +4,19 @@
    - 渐显的样式在 css/languages.css 里（.js .reveal），本页直接复用
    - 第一个维度（紧跟在页首后面的那一节）进页面就显示，不让读者面对一片空白；
      为了不显得操之过急：等浏览器把"隐藏的样子"画出第一帧之后再开始，
-     并且文字先升起，代码卡片再等一小会儿（小窗口里两者上下叠放，同时开始会很乱）
+     进页面时整体先等一小会儿再开始；文字先升起，代码卡片在文字升到约 70% 时才开始
+     （小窗口里两者上下叠放，同时开始会很乱）
    - 浏览器不支持 IntersectionObserver 时，全部直接显示；没有 JS 时本来就全部可见
    ========================================================= */
 (() => {
   'use strict';
 
-  // 刚进页面时，代码卡片比文字晚多少秒开始升起；想调节奏只改这里
-  const INTRO_CARD_DELAY = 0.4;
+  // 进页面时的节奏（单位：秒），想调只改这里：
+  // INTRO_DELAY    整体先等一小会儿再开始（只等一点点）
+  // INTRO_CARD_LAG 代码卡片比文字晚多久开始。文字的上移约 0.21 秒走完 70%（此时透明度因为起步慢，约 38%），
+  //                取 0.21 秒，大约就是文字升到七成的时候
+  const INTRO_DELAY = 0.15;
+  const INTRO_CARD_LAG = 0.21;
 
   const items = Array.from(document.querySelectorAll('.reveal'));
 
@@ -29,17 +34,16 @@
     if (introShown) return;
     introShown = true;
     intro.forEach((el) => {
-      if (el.classList.contains('code-card')) {
-        el.style.transitionDelay = `${INTRO_CARD_DELAY}s`;
-        // 只在进页面这一次延迟，播完就还给样式表
-        el.addEventListener(
-          'transitionend',
-          () => {
-            el.style.transitionDelay = '';
-          },
-          { once: true }
-        );
-      }
+      const isCard = el.classList.contains('code-card');
+      el.style.transitionDelay = `${INTRO_DELAY + (isCard ? INTRO_CARD_LAG : 0)}s`;
+      // 只在进页面这一次延迟，播完就还给样式表
+      el.addEventListener(
+        'transitionend',
+        () => {
+          el.style.transitionDelay = '';
+        },
+        { once: true }
+      );
       el.classList.add('is-visible');
     });
   }
