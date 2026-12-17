@@ -676,6 +676,11 @@ html.is-nav-open {
   border-top: 1px solid var(--line);
 }
 
+/* 页脚里的“关于”链接：颜色跟随页脚文字，不用全站的陶土色，悬停时才变色 */
+.site-footer a {
+  color: inherit;
+}
+
 /* ---------- 5. 只在"流式解决不了"的地方写媒体查询 ---------- */
 
 /* 悬停效果只给有鼠标的设备，触屏上不会出现"点完还卡在悬停态" */
@@ -686,6 +691,10 @@ html.is-nav-open {
 
   .nav__links .nav__logo:hover {
     color: color-mix(in srgb, var(--accent) 78%, #000);
+  }
+
+  .site-footer a:hover {
+    color: var(--accent);
   }
 
   .link-arrow:hover {
