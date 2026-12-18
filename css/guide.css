@@ -233,10 +233,12 @@
   gap: 0.9rem; /* 胶囊与圆形按钮的间距，对照 Apple 实测约 14.5px */
   width: max-content;
   margin: var(--showcase-ctl-gap) auto 0; /* 左右 auto：整体（胶囊 + 按钮）相对卡片水平居中 */
-  /* 浅灰不透明纯色：吸附时指示器会浮在卡片内容上面，半透明会让下面的内容透出来；Apple 这里用的是毛玻璃，
-     我们暂不开（拖动窗口时 backdrop-filter 容易卡顿，见 PDCH 6.6） */
-  --_ctl-bg: color-mix(in srgb, var(--card-ink) 7%, var(--card-bg));
-  --_ctl-bg-hover: color-mix(in srgb, var(--card-ink) 12%, var(--card-bg));
+  /* 毛玻璃（2026-12-18 起，数值取自 Apple 官网 iPad Air 页的样式表，见 PDCH 6.5）：半透明浅灰 + 7px 背景模糊 + 一圈很淡的内发光；
+     胶囊与按钮是各自独立的两块。作用面积只是一个 56px 高的小块，模糊半径也只有 7px，
+     与此前拖动窗口卡顿的整条菜单栏（见 PDCH 6.6）不是一个量级；若仍觉得卡，把 --_ctl-blur 改成 0px 即可去掉模糊 */
+  --_ctl-blur: 7px;
+  --_ctl-bg: rgb(232 232 237 / 70%);
+  --_ctl-bg-hover: rgb(223 223 227 / 69.8%);
   --_dot: color-mix(in srgb, var(--card-ink) 55%, transparent);
 
   /* 胶囊尺寸固定：永远是 1 个长条 + 6 个点，不随播放状态变化。
@@ -276,6 +278,17 @@
   height: var(--_ctl-h);
   border-radius: 999px;
   background: var(--_ctl-bg);
+  -webkit-backdrop-filter: blur(var(--_ctl-blur));
+  backdrop-filter: blur(var(--_ctl-blur));
+  box-shadow: inset 0 0 1px rgb(0 0 0 / 11%);
+}
+
+/* 浏览器不支持背景模糊时，底色改成几乎不透明，避免下面的卡片内容直接透出来 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .showcase__controls {
+    --_ctl-bg: rgb(232 232 237 / 96%);
+    --_ctl-bg-hover: rgb(223 223 227 / 96%);
+  }
 }
 
 .showcase__pill {
