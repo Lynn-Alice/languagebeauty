@@ -149,6 +149,10 @@
   --showcase-pad: max(var(--gutter), min(6.3vw, 5.67rem), env(safe-area-inset-left, 0px));
   --showcase-inset: max(var(--showcase-pad), calc((100% - 90rem) / 2 + var(--showcase-pad)));
   --showcase-gap: clamp(0.75rem, 0.5rem + 1vw, 1.25rem); /* 相邻卡片的间距，也决定左右"露边"露出多少 */
+  /* 卡片最大宽度（只在窗口宽于 48rem 时用到，见下面的媒体查询）：
+     卡片比例固定为 16:10，所以“宽度 = 可用高度 × 1.6”，高度不会超过窗口可见高度（减去菜单栏和一点留白）；
+     再封顶 90rem，并且不窄于 40rem（窗口又宽又矮时，宁可略高一点，也不让卡片缩成一条） */
+  --showcase-card-max: max(40rem, min(90rem, calc((100svh - var(--nav-h, 44px) - 6rem) * 1.6)));
   /* 以下三个由 js/guide.js 的 AUTOPLAY_MS、MOVE_MS、MOVE_EASE 写入，这里的值只是没有脚本时的兜底 */
   --showcase-dur: 7s; /* 每张停留时间 */
   --showcase-move: 900ms; /* 切换一张的动画时长（圆点变形用；卡片滑动由脚本按同一时长驱动） */
@@ -167,6 +171,14 @@
   --_ctl-h: 3.5rem;
   --showcase-ctl-gap: 3.375rem; /* 54px：卡片下缘到指示器的自然间距 */
   --showcase-ctl-stick: 1.875rem; /* 30px：吸附时指示器下缘到窗口底部的距离 */
+}
+
+/* 窗口宽于 48rem（768px，与折叠菜单同一个分界）：优先维持卡片比例 16:10，大小随窗口高度走，到顶就不再变；
+   卡片比轨道窄时，两侧多出的留白由轨道的内边距吃掉（卡片居中，左右仍露出相邻卡片的一小条） */
+@media (min-width: 48rem) {
+  .showcase {
+    --showcase-inset: max(var(--showcase-pad), calc((100% - var(--showcase-card-max)) / 2));
+  }
 }
 
 /* 轨道：一行卡片，每张宽度等于轨道内容区宽度，左右两边自然露出相邻卡片的一小条 */
@@ -203,8 +215,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 28rem; /* 窄屏下卡片自动变高，不写断点 */
-  aspect-ratio: 16 / 10; /* 宽屏接近 Apple 的比例（约 1.57:1） */
+  /* 窗口窄于 48rem：优先保证卡片在屏幕里的占比，不再强行保持比例。
+     宽度铺满轨道；高度随窗口宽度走（约宽度的 1.15 倍），下限 28rem（保证标题、图样不挤到一起），上限不超过窗口可见高度 */
+  min-height: 28rem;
+  height: clamp(28rem, 115vw, 100svh - var(--nav-h, 44px) - 4rem);
   padding: clamp(2rem, 1.5rem + 2vw, 3.5rem) var(--space-s); /* 上下对称；吸附时指示器会浮在卡片内容上面，这是 Apple 的做法，不用为它留位置 */
   border: 1px solid var(--line);
   border-radius: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
@@ -213,6 +227,15 @@
   overflow: hidden;
   scroll-snap-align: start;
   scroll-snap-stop: always; /* 快速滑动时每次只翻一张 */
+}
+
+/* 窗口宽于 48rem：卡片比例固定 16:10（写在基础规则之后，才能盖过上面窄屏的高度） */
+@media (min-width: 48rem) {
+  .showcase__card {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
 }
 
 .showcase__title {
