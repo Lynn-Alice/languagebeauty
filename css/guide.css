@@ -152,7 +152,7 @@
   /* 以下三个由 js/guide.js 的 AUTOPLAY_MS、MOVE_MS、MOVE_EASE 写入，这里的值只是没有脚本时的兜底 */
   --showcase-dur: 7s; /* 每张停留时间 */
   --showcase-move: 900ms; /* 切换一张的动画时长（圆点变形用；卡片滑动由脚本按同一时长驱动） */
-  --showcase-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --showcase-ease: cubic-bezier(0.22, 1, 0.36, 1); /* 与 js/guide.js 的 MOVE_EASE 保持一致（脚本加载后会用脚本里的值覆盖） */
 
   /* 卡片配色：浅色页面用白卡片（对照 Apple 的 iPad Air 页）；
      白色是这块卡片自己的占位色，不放进 base.css；想换底色只改这里（例如暖灰卡片：--card-bg 改成 var(--bg-soft)） */

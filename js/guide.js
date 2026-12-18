@@ -1,8 +1,8 @@
 /* =========================================================
    探索页：展示轮播（只展示，不跳转）
    - 手滑、触控板、键盘切换时，吸附到整张卡片由浏览器的 scroll-snap 负责
-   - 点圆点、自动播放、方向键触发的切换，由本脚本用贝塞尔曲线驱动滚动
-     （浏览器自带的平滑滚动无法自定义曲线，手感偏快偏硬）
+   - 点圆点、自动播放、方向键触发的切换，由本脚本驱动滚动：缓动用 easeInOutQuad、时长 1 秒（对照 Apple iPad Air 页重点轮播的脚本，见 PDCH 6.5）
+      （浏览器自带的平滑滚动无法自定义曲线，手感偏快偏硬）
    - 本脚本还负责：生成圆点与播放 / 暂停 / 重播按钮、自动播放、圆点与滚动位置同步
    - 自动播放播完一轮（第 7 张走完）后停在最后一张，按钮变成"重播"
    - 没有本脚本时，卡片仍可横向滑动，只是没有圆点和按钮
@@ -13,8 +13,16 @@
 
   /* ---------- 手感参数 ---------- */
   const AUTOPLAY_MS = 7000;         // 每张卡片的停留时间（会写进 CSS 变量，圆点填充动画与它同步）
-  const MOVE_MS = 900;              // 切换一张的动画时长：卡片滑动与圆点变形共用
-  const MOVE_EASE = [0.4, 0, 0.2, 1]; // 切换动画的贝塞尔曲线（先缓后快再缓）；同样写进 CSS 变量
+  const MOVE_MS = 900;              // 圆点变形的时长（写进 CSS 变量）；卡片滑动另用 SLIDE_MS
+  const MOVE_EASE = [0.4, 0, 0.2, 1]; // 圆点变形的贝塞尔曲线（先缓后快再缓）；同样写进 CSS 变量
+  const SLIDE_MS = 1000;            // 卡片滑动一张的时长：Apple 重点轮播的 --hlts-autoplay-transition-duration: 1s
+  // 卡片滑动的缓动：easeInOutQuad，公式与 Apple 脚本里的完全一致（前半段 2t²，后半段对称）。
+  // 它是对称的缓入缓出，峰值速度只有平均速度的 2 倍，比 [0.4, 0, 0.2, 1]（2.7 倍、偏前冲）更慢更匀
+  function slideEase(e) {
+    if (e <= 0) return 0;
+    if (e >= 1) return 1;
+    return e < 0.5 ? 2 * e * e : (4 - 2 * e) * e - 1;
+  }
   const SETTLE_MS = 150;            // 程序触发的滚动停下后，等多久再恢复"按滚动位置判断当前张"
 
   const root = document.querySelector('[data-showcase]');
@@ -200,8 +208,8 @@
     track.style.scrollSnapType = 'none';
     const t0 = performance.now();
     function frame(now) {
-      const p = Math.max(0, Math.min(1, (now - t0) / MOVE_MS));
-      track.scrollLeft = from + dist * ease(p);
+      const p = Math.max(0, Math.min(1, (now - t0) / SLIDE_MS));
+      track.scrollLeft = from + dist * slideEase(p);
       if (p < 1) {
         slideFrame = requestAnimationFrame(frame);
       } else {
