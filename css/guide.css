@@ -158,6 +158,15 @@
      白色是这块卡片自己的占位色，不放进 base.css；想换底色只改这里（例如暖灰卡片：--card-bg 改成 var(--bg-soft)） */
   --card-bg: #fff;
   --card-ink: var(--ink);
+
+  /* 指示器（圆点胶囊 + 播放按钮）的位置：对照 Apple 官网 iPad Air 页用 3 张不同滚动位置的截图实测（2 倍屏，已换算成 css 像素）。
+     它不是固定挂在卡片上，而是 position: sticky：
+     ① 窗口够高、整张卡片都看得见时，它在卡片下方 54px 处（--showcase-ctl-gap）；
+     ② 窗口不够高、卡片下缘在窗口外时，它吸在窗口底部上方 30px 处（--showcase-ctl-stick），浮在卡片内容上面；
+     ③ 一直滚到轮播区块结束时，它停回卡片下方的自然位置，不会超出区块 */
+  --_ctl-h: 3.5rem;
+  --showcase-ctl-gap: 3.375rem; /* 54px：卡片下缘到指示器的自然间距 */
+  --showcase-ctl-stick: 1.875rem; /* 30px：吸附时指示器下缘到窗口底部的距离 */
 }
 
 /* 轨道：一行卡片，每张宽度等于轨道内容区宽度，左右两边自然露出相邻卡片的一小条 */
@@ -196,7 +205,7 @@
   align-items: center;
   min-height: 28rem; /* 窄屏下卡片自动变高，不写断点 */
   aspect-ratio: 16 / 10; /* 宽屏接近 Apple 的比例（约 1.57:1） */
-  padding: clamp(2rem, 1.5rem + 2vw, 3.5rem) var(--space-s) 6rem; /* 下方留出给圆点胶囊的位置 */
+  padding: clamp(2rem, 1.5rem + 2vw, 3.5rem) var(--space-s); /* 上下对称；吸附时指示器会浮在卡片内容上面，这是 Apple 的做法，不用为它留位置 */
   border: 1px solid var(--line);
   border-radius: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
   background: var(--card-bg);
@@ -216,23 +225,47 @@
 
 /* ---------- 底部控件：圆点胶囊 + 播放 / 暂停按钮 ---------- */
 .showcase__controls {
-  position: absolute;
-  left: 50%;
-  bottom: 1.5rem;
+  position: sticky;
+  bottom: calc(var(--showcase-ctl-stick) + env(safe-area-inset-bottom, 0px));
   z-index: 1;
   display: flex;
   align-items: center;
   gap: 0.9rem; /* 胶囊与圆形按钮的间距，对照 Apple 实测约 14.5px */
-  transform: translateX(-50%);
-  --_ctl-h: 3.5rem; /* 胶囊与圆形按钮同高，56px：对照 Apple 官网实测约 55.5px（原先 50px 偏小） */
-  --_ctl-bg: color-mix(in srgb, var(--card-ink) 7%, transparent); /* 浅灰半透明纯色，不开毛玻璃（避免拖动窗口卡顿） */
-  --_ctl-bg-hover: color-mix(in srgb, var(--card-ink) 12%, transparent);
+  width: max-content;
+  margin: var(--showcase-ctl-gap) auto 0; /* 左右 auto：整体（胶囊 + 按钮）相对卡片水平居中 */
+  /* 浅灰不透明纯色：吸附时指示器会浮在卡片内容上面，半透明会让下面的内容透出来；Apple 这里用的是毛玻璃，
+     我们暂不开（拖动窗口时 backdrop-filter 容易卡顿，见 PDCH 6.6） */
+  --_ctl-bg: color-mix(in srgb, var(--card-ink) 7%, var(--card-bg));
+  --_ctl-bg-hover: color-mix(in srgb, var(--card-ink) 12%, var(--card-bg));
   --_dot: color-mix(in srgb, var(--card-ink) 55%, transparent);
 
   /* 胶囊尺寸固定：永远是 1 个长条 + 6 个点，不随播放状态变化。
      --_slot 是一个小圆点占的宽度，窄屏（360px 以下）略微收紧，保证胶囊 + 按钮放得进卡片；--_pad 是胶囊两端的内边距 */
   --_slot: clamp(1.25rem, 10vw - 0.75rem, 1.5rem);
   --_pad: clamp(1rem, 5.5vw - 0.5rem, 1.375rem);
+}
+
+/* 指示器出现 / 消失（js/guide.js 的 setupIndicatorMotion 按滚动范围驱动）：
+   不在场时整个藏起来，同时 Tab 不到里面的圆点和按钮（visibility: hidden）；占位不变，所以不会引起页面跳动 */
+.showcase.is-ctl-away .showcase__controls {
+  visibility: hidden;
+}
+
+/* 提示光环：出现时在指示器中心由小放大、再收掉（对照 Apple 的“提示光环”，颜色换成主题陶土色）。
+   平时不可见；放大与透明度由脚本用 Web Animations 驱动，想改粗细只改 border-width */
+.showcase__halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: var(--_ctl-h);
+  height: var(--_ctl-h);
+  margin: calc(var(--_ctl-h) / -2) 0 0 calc(var(--_ctl-h) / -2);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  scale: 0;
+  pointer-events: none;
 }
 
 .showcase__pill,
@@ -306,8 +339,10 @@
   animation-play-state: running;
 }
 
-/* 用户暂停了自动播放：当前条保持走满的样子 */
-.showcase.is-paused .showcase__dot.is-active .showcase__dot-fill {
+/* 暂停时当前条停在当前进度（靠上面的 animation-play-state: paused），按播放从这里接着走；
+   只有两种情况显示走满：播完一轮（.is-finished），以及自动播放从没开始过（.is-idle，例如系统要求减少动态效果） */
+.showcase.is-finished .showcase__dot.is-active .showcase__dot-fill,
+.showcase.is-idle .showcase__dot.is-active .showcase__dot-fill {
   animation: none;
   transform: none;
 }

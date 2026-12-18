@@ -6,6 +6,7 @@
    - 本脚本还负责：生成圆点与播放 / 暂停 / 重播按钮、自动播放、圆点与滚动位置同步
    - 自动播放播完一轮（第 7 张走完）后停在最后一张，按钮变成"重播"
    - 没有本脚本时，卡片仍可横向滑动，只是没有圆点和按钮
+   - 指示器（圆点胶囊 + 按钮）只在轮播区块进入滚动范围时出现，出现 / 消失带动画（含陶土色提示光环），见 setupIndicatorMotion
    ========================================================= */
 (function () {
   'use strict';
@@ -32,6 +33,7 @@
   let index = 0;            // 当前第几张（从 0 数起）
   let playing = !reduced(); // 自动播放是否开着；系统要求减少动态效果时默认关闭
   let finished = false;     // 是否已经播完一轮（停在最后一张，按钮显示"重播"）
+  let everPlayed = playing; // 自动播放是否开始过；从没开始过（例如系统要求减少动态效果）时，当前条显示走满，不显示成空条
   let visible = true;       // 轮播是否在屏幕里
   let navigating = false;   // 正在由脚本滚动：这期间不根据滚动位置改当前张，避免 7 → 1 时圆点一路闪过
   let settleTimer = 0;
@@ -113,11 +115,13 @@
     if (finished) { // 重播：回到第一张，重新开始自动播放
       finished = false;
       playing = true;
+      everPlayed = true;
       goTo(0, true);
       sync();
       return;
     }
     playing = !playing;
+    if (playing) everPlayed = true;
     sync();
   });
 
@@ -147,6 +151,7 @@
     root.classList.toggle('is-running', running);
     root.classList.toggle('is-paused', !playing);
     root.classList.toggle('is-finished', finished);
+    root.classList.toggle('is-idle', !playing && !everPlayed);
     toggle.setAttribute('aria-label', finished ? '重新播放' : playing ? '暂停自动播放' : '开始自动播放');
   }
 
@@ -208,12 +213,17 @@
     slideFrame = requestAnimationFrame(frame);
   }
 
-  function goTo(i, smooth) {
-    i = clamp(i);
-    if (finished && i !== COUNT - 1) { // 播完后读者翻去了别的卡片：按钮从"重播"变回"播放"
+  // 播完之后读者翻去了别的卡片（点圆点、方向键、手滑、触控板都算）：按钮从"重播"变回"播放"
+  function leaveFinished(i) {
+    if (finished && i !== COUNT - 1) {
       finished = false;
       sync();
     }
+  }
+
+  function goTo(i, smooth) {
+    i = clamp(i);
+    leaveFinished(i);
     setActive(i);
     navigating = true;
     armSettle(); // 目标位置就是当前位置时不会有滚动事件，靠这个定时器解除标记
@@ -246,7 +256,10 @@
     scrollFrame = requestAnimationFrame(function () {
       scrollFrame = 0;
       const i = clamp(Math.round(track.scrollLeft / step()));
-      if (i !== index) setActive(i);
+      if (i !== index) {
+        leaveFinished(i);
+        setActive(i);
+      }
     });
   }, { passive: true });
 
@@ -299,6 +312,172 @@
       }
     });
   }
+
+  /* ---------- 指示器的出现 / 消失（对照 Apple iPad Air 页，研究结论见 PDCH 6.5） ----------
+     触发是单一滚动范围：区块上缘升到"窗口底边往上 60% 区块高度"处进场，区块下缘升到窗口 75% 处退场；
+     动画没播完范围又变了，就等播完再补播相反的一段。区块不在场时控件 visibility: hidden，所以 Tab 不到。
+     动画用 Web Animations API 分段编排（浏览器不支持时指示器一直显示）；弹簧曲线按阻尼弹簧公式采样成关键帧。
+     进场约 1.5 秒：整体从窗口底边外升起 + 放大（0–0.8 秒，弹簧）→ 陶土色光环放大再收掉（0.1–0.8 秒）
+     → 圆分裂成胶囊和按钮（0.7–1.3 秒）→ 圆点与图标淡入（1.0–1.5 秒）；退场 1 秒：圆点淡出 → 合并成一个圆 → 缩小消失。
+     系统开启"减少动态效果"时只做淡入淡出。毛玻璃暂不开（见 PDCH 6.6 的卡顿记录，等用户决定） */
+  function setupIndicatorMotion() {
+    if (!controls.animate) return;
+
+    const RANGE_START = 0.6;  // 进场：区块上缘升到窗口底边往上"这个比例 × 区块高度"处
+    const RANGE_END = 0.75;   // 退场：区块下缘升到窗口高度的这个比例处
+    const FRAMES = 28;        // 弹簧曲线的采样帧数
+    const OUT_CURVE = 'cubic-bezier(0.8, 0, 0.4, 1)';
+    const outEase = cubicBezier(0.8, 0, 0.4, 1);
+
+    const section = root.closest('.guide-showcase') || root;
+
+    // 提示光环：以指示器中心为圆心、与按钮同大的圆环，用主题陶土色（不是 Apple 的蓝色）
+    const halo = document.createElement('span');
+    halo.className = 'showcase__halo';
+    halo.setAttribute('aria-hidden', 'true');
+    controls.appendChild(halo);
+
+    const fadeTargets = dots.concat(Array.prototype.slice.call(toggle.querySelectorAll('svg')));
+
+    let shown = false; // 指示器当前（或最近一次播完后）是否在场
+    let busy = false;  // 正在播进场 / 退场
+    let anims = [];
+    let rafId = 0;
+
+    root.classList.add('is-ctl-away'); // 没有进入范围之前先藏起来
+
+    // 阻尼弹簧（质量 1、初速度 0）：进度 p（0～1）→ 位移比例。p 按弹簧"几乎停稳"的时间折算，保证 p = 1 时落在终点
+    function spring(stiffness, damping) {
+      const w0 = Math.sqrt(stiffness);
+      const zeta = damping / (2 * w0);
+      const settle = 7 / (Math.min(zeta, 1) * w0);
+      return function (p) {
+        if (p >= 1) return 1;
+        if (p <= 0) return 0;
+        const t = p * settle;
+        if (zeta >= 1) return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+        const wd = w0 * Math.sqrt(1 - zeta * zeta);
+        return 1 - Math.exp(-zeta * w0 * t) * (Math.cos(wd * t) + (zeta * w0 / wd) * Math.sin(wd * t));
+      };
+    }
+    const rise = spring(100, 15); // 升起、放大、分裂共用（Apple 的 spring(100, 1, 15, 0)；分裂那段它没写，暂用同一条）
+    const hint = spring(100, 20); // 光环放大（Apple 的 spring(100, 1, 20, 0)）
+
+    // 把"进度 → 一帧属性"的函数采样成关键帧
+    function frames(make) {
+      const list = [];
+      for (let i = 0; i <= FRAMES; i++) {
+        const f = make(i / FRAMES);
+        f.offset = i / FRAMES;
+        list.push(f);
+      }
+      return list;
+    }
+
+    function add(el, keyframes, delay, duration, easing) {
+      const a = el.animate(keyframes, { delay: delay, duration: duration, fill: 'both', easing: easing || 'linear' });
+      anims.push(a);
+      return a;
+    }
+
+    // 胶囊收成圆时的几何：圆与按钮同大、同在整个指示器的中心
+    function geometry() {
+      const h = toggle.offsetWidth;
+      const gap = parseFloat(getComputedStyle(controls).columnGap) || 0;
+      const half = (pill.offsetWidth + gap) / 2; // 圆心到胶囊最终中心的距离，也是按钮要挪的距离
+      return { h: h, half: half, right: pill.offsetWidth - half - h };
+    }
+
+    function clip(g, s) { // s = 1 是收成圆，0 是完整胶囊
+      s = Math.max(0, s);
+      return 'inset(0px ' + g.right * s + 'px 0px ' + g.half * s + 'px round ' + g.h / 2 + 'px)';
+    }
+
+    function buildIn() {
+      if (reduced()) return add(controls, [{ opacity: 0 }, { opacity: 1 }], 0, 300, 'ease-out');
+
+      const g = geometry();
+      const dy = window.innerHeight - controls.getBoundingClientRect().top + 24; // 从窗口底边外升起
+
+      add(controls, frames(function (p) { return { translate: '0px ' + dy * (1 - rise(p)) + 'px' }; }), 0, 800);
+      add(controls, frames(function (p) { return { scale: String(0.01 + 0.99 * rise(p)) }; }), 0, 800);
+
+      // 光环：0.1–0.5 秒放大到 1.75 倍，0.5–0.8 秒缩回（合成一段，避免两段动画互相覆盖）
+      add(halo, frames(function (p) {
+        const t = p * 700;
+        if (t <= 400) return { opacity: String(t / 400), scale: String(1.75 * hint(t / 400)) };
+        return { opacity: '1', scale: String(1.75 * (1 - outEase((t - 400) / 300))) };
+      }), 100, 700);
+
+      // 圆分裂：胶囊向左展开，按钮向右移到位
+      add(toggle, frames(function (p) { return { translate: -g.half * (1 - rise(p)) + 'px 0px' }; }), 700, 600);
+      add(pill, frames(function (p) { return { clipPath: clip(g, 1 - rise(p)) }; }), 700, 600);
+
+      let last = null;
+      fadeTargets.forEach(function (el) {
+        last = add(el, [{ opacity: 0 }, { opacity: 1 }], 1000, 500, 'ease-out');
+      });
+      return last;
+    }
+
+    function buildOut() {
+      if (reduced()) return add(controls, [{ opacity: 1 }, { opacity: 0 }], 0, 200, 'ease-in');
+
+      const g = geometry();
+      fadeTargets.forEach(function (el) {
+        add(el, [{ opacity: 1 }, { opacity: 0 }], 0, 250);
+      });
+      // 0–0.5 秒：胶囊收窄、按钮靠拢，合并成一个圆；0.5–1.0 秒：缩小到 0.01 倍消失
+      add(pill, [{ clipPath: clip(g, 0) }, { clipPath: clip(g, 1) }], 0, 500, OUT_CURVE);
+      add(toggle, [{ translate: '0px 0px' }, { translate: -g.half + 'px 0px' }], 0, 500, OUT_CURVE);
+      return add(controls, [{ scale: '1' }, { scale: '0.01' }], 500, 500, OUT_CURVE);
+    }
+
+    function inRange() {
+      const r = section.getBoundingClientRect();
+      const vh = window.innerHeight;
+      return r.top <= vh - RANGE_START * r.height && r.bottom >= RANGE_END * vh;
+    }
+
+    function play(show) {
+      busy = true;
+      anims.forEach(function (a) { a.cancel(); });
+      anims = [];
+      root.classList.remove('is-ctl-away');
+      const last = show ? buildIn() : buildOut();
+      const done = function () {
+        anims.forEach(function (a) { a.cancel(); }); // 终点状态就是样式表里的原样，不需要再保留动画效果
+        anims = [];
+        root.classList.toggle('is-ctl-away', !show);
+        shown = show;
+        busy = false;
+        update(); // 播放期间范围又变了：补播相反的一段
+      };
+      if (last.finished) last.finished.then(done, function () {});
+      else last.onfinish = done;
+    }
+
+    function update() {
+      if (busy) return;
+      const want = inRange();
+      if (want !== shown) play(want);
+    }
+
+    function schedule() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(function () {
+        rafId = 0;
+        update();
+      });
+    }
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('load', schedule);
+    update();
+  }
+
+  setupIndicatorMotion();
 
   setActive(0);
   sync();
