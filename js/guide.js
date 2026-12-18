@@ -317,8 +317,10 @@
      触发是单一滚动范围：区块上缘升到"窗口底边往上 60% 区块高度"处进场，区块下缘升到窗口 75% 处退场；
      动画没播完范围又变了，就等播完再补播相反的一段。区块不在场时控件 visibility: hidden，所以 Tab 不到。
      动画用 Web Animations API 分段编排（浏览器不支持时指示器一直显示）；弹簧曲线按阻尼弹簧公式采样成关键帧。
-     进场约 1.5 秒：整体从窗口底边外升起 + 放大（0–0.8 秒，弹簧）→ 陶土色光环放大再收掉（0.1–0.8 秒）
-     → 圆分裂成胶囊和按钮（0.7–1.3 秒）→ 圆点与图标淡入（1.0–1.5 秒）；退场 1 秒：圆点淡出 → 合并成一个圆 → 缩小消失。
+     进场约 2 秒：整体从窗口底边外升起 + 放大（0–0.8 秒，弹簧）→ 陶土色光环放大再收掉（0.1–0.8 秒）
+     → 圆分裂成胶囊和按钮（0.7–1.6 秒，弹簧带过冲：像有一股力把胶囊撑开，按钮冲过终点一点、胶囊被撑大一点，再一起回落到正常大小，
+       幅度见 SPLIT_DAMPING 与 STRETCH）→ 圆点与图标淡入（1.0–1.5 秒）；
+     退场 1 秒：圆点淡出 → 合并成一个圆 → 缩小消失。
      系统开启"减少动态效果"时只做淡入淡出。胶囊与按钮是毛玻璃（blur 7px，样式在 css/guide.css，数值取自 Apple，见 PDCH 6.5） */
   function setupIndicatorMotion() {
     if (!controls.animate) return;
@@ -326,6 +328,9 @@
     const RANGE_START = 0.6;  // 进场：区块上缘升到窗口底边往上"这个比例 × 区块高度"处
     const RANGE_END = 0.75;   // 退场：区块下缘升到窗口高度的这个比例处
     const FRAMES = 28;        // 弹簧曲线的采样帧数
+    const SPLIT_DURATION = 900; // 圆分裂（撑开并回落）的总时长，毫秒
+    const SPLIT_DAMPING = 12;   // 分裂弹簧的阻尼：越小过冲越大、晃得越久（12 约过冲 9.5%，15 约 2.8%，几乎看不出）
+    const STRETCH = 0.5;        // 胶囊与按钮被撑大的程度：过冲量 × 这个系数 = 额外放大比例（0 = 不撑大，只有按钮冲出去）
     const OUT_CURVE = 'cubic-bezier(0.8, 0, 0.4, 1)';
     const outEase = cubicBezier(0.8, 0, 0.4, 1);
 
@@ -362,6 +367,7 @@
     }
     const rise = spring(100, 15); // 升起、放大、分裂共用（Apple 的 spring(100, 1, 15, 0)；分裂那段它没写，暂用同一条）
     const hint = spring(100, 20); // 光环放大（Apple 的 spring(100, 1, 20, 0)）
+    const split = spring(100, SPLIT_DAMPING); // 圆分裂：阻尼比升起那条小，终点处有可见的过冲（超过 1 再回落）
 
     // 把"进度 → 一帧属性"的函数采样成关键帧
     function frames(make) {
@@ -409,15 +415,27 @@
         return { opacity: '1', scale: String(1.75 * (1 - outEase((t - 400) / 300))) };
       }), 100, 700);
 
-      // 圆分裂：胶囊向左展开，按钮向右移到位
-      add(toggle, frames(function (p) { return { translate: -g.half * (1 - rise(p)) + 'px 0px' }; }), 700, 600);
-      add(pill, frames(function (p) { return { clipPath: clip(g, 1 - rise(p)) }; }), 700, 600);
+      // 圆分裂：胶囊向左展开，按钮向右移到位，并且带着一股劲：
+      // 弹簧值 e 在终点处会冲到 1 以上再回落。按钮的位移直接用 e，所以会冲过终点一点再回来；
+      // 裁剪只能把形状开到 100%，开不过头，所以胶囊多出来的那一点用整体放大表现（放大 = 1 + STRETCH × 过冲量），
+      // 按钮同样放大，两者一起被撑大、再一起回到正常大小。
+      add(toggle, frames(function (p) {
+        const e = split(p);
+        const grow = 1 + STRETCH * Math.max(0, e - 1);
+        return { translate: -g.half * (1 - e) + 'px 0px', scale: String(grow) };
+      }), 700, SPLIT_DURATION);
+      const splitAnim = add(pill, frames(function (p) {
+        const e = split(p);
+        const grow = 1 + STRETCH * Math.max(0, e - 1);
+        return { clipPath: clip(g, Math.min(1, Math.max(0, 1 - e))), scale: String(grow) };
+      }), 700, SPLIT_DURATION);
 
-      let last = null;
       fadeTargets.forEach(function (el) {
-        last = add(el, [{ opacity: 0 }, { opacity: 1 }], 1000, 500, 'ease-out');
+        add(el, [{ opacity: 0 }, { opacity: 1 }], 1000, 500, 'ease-out');
       });
-      return last;
+
+      // 分裂（0.7–1.6 秒）是最晚结束的一段，作为"整个进场的结束"返回
+      return splitAnim;
     }
 
     function buildOut() {
