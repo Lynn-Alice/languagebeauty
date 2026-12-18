@@ -100,12 +100,15 @@
   toggle.type = 'button';
   toggle.className = 'showcase__toggle';
   toggle.innerHTML =
-    '<svg class="showcase__icon-pause" viewBox="0 0 20 20" aria-hidden="true">' +
-      '<rect x="4" y="3" width="4" height="14" rx="1"/><rect x="12" y="3" width="4" height="14" rx="1"/></svg>' +
-    '<svg class="showcase__icon-play" viewBox="0 0 20 20" aria-hidden="true">' +
-      '<path d="M6 3.6v12.8a.8.8 0 0 0 1.2.7l10.2-6.4a.8.8 0 0 0 0-1.4L7.2 2.9A.8.8 0 0 0 6 3.6z"/></svg>' +
-    '<svg class="showcase__icon-replay" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<path d="M18.9 10.8A7 7 0 1 1 15.5 5.9"/><path d="M15.2 2.8L16.5 6.5L12.6 7.2"/></svg>';
+    // 三个图标都画在 32×32 的画布上（显示尺寸 2rem，1 个单位 = 1px），尺寸、粗细、圆角按 Apple 官网实测重绘：
+    // 暂停 = 两根 7.4×20.6 的圆角竖条；播放 = 约 19×21 的圆角三角形（重心对准圆心）；重播 = 半径 10、线宽 3.4 的弧线加箭头
+    '<svg class="showcase__icon-pause" viewBox="0 0 32 32" aria-hidden="true">' +
+      '<rect x="7.2" y="5.7" width="7.4" height="20.6" rx="2.2"/><rect x="17.4" y="5.7" width="7.4" height="20.6" rx="2.2"/></svg>' +
+    // 播放：三角形顶点已向内缩 2.6，再用 2×2.6 的描边加圆角连接，得到圆角半径 2.6 的外轮廓（样式见 css/guide.css）
+    '<svg class="showcase__icon-play" viewBox="0 0 32 32" aria-hidden="true">' +
+      '<path d="M12.27 9.91V22.09L23.29 16Z"/></svg>' +
+    '<svg class="showcase__icon-replay" viewBox="0 0 32 32" aria-hidden="true">' +
+      '<path d="M25.96 16.87A10 10 0 1 1 18.59 6.34"/><path d="M18.9 2.3L21.7 7.2L16.8 10"/></svg>';
   toggle.addEventListener('click', function () {
     if (finished) { // 重播：回到第一张，重新开始自动播放
       finished = false;
