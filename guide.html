@@ -97,7 +97,134 @@
       <div class="showcase" data-showcase role="region" aria-roledescription="carousel" aria-label="页面展示">
         <ul class="showcase__track" tabindex="0" aria-label="展示卡片，可用左右方向键切换">
           <li class="showcase__card" role="group" aria-roledescription="slide" aria-label="第 1 张，共 7 张">
-            <h3 class="showcase__title">语言长廊</h3><!-- 标题是占位，内容待做 -->
+            <h3 class="showcase__title">语言长廊</h3><!-- 标题是占位 -->
+            <!-- 展示图样容器 .showcase__art：其余六张卡照这个结构放各自的图样（内联 SVG，外层 .art__zoom / .art__pan 两层供镜头动画使用）。
+                 播放时镜头推近、从左扫到右、再拉远回到全景；暂停时停在当前位置；没在播放时是完整的静止画面。样式与动画见 css/guide.css 的“展示图样” -->
+            <div class="showcase__art" data-art="lang-gallery">
+              <svg class="art" viewBox="0 0 1000 360" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="art-lang-thread" gradientUnits="userSpaceOnUse" x1="80" y1="0" x2="920" y2="0">
+                    <stop offset="0" style="stop-color: var(--art-light)"/>
+                    <stop offset=".5" style="stop-color: var(--accent)"/>
+                    <stop offset="1" style="stop-color: var(--art-deep)"/>
+                  </linearGradient>
+                </defs>
+                <!-- 远景层：背景里的小点，镜头移动时跟得慢一些，制造纵深 -->
+                <g class="art__zoom art__zoom--far"><g class="art__pan art__pan--far"><g class="art__far">
+                  <circle cx="232.2" cy="61.3" r="1.3"/>
+                  <circle cx="-149.9" cy="192.2" r="2.0"/>
+                  <circle cx="625.8" cy="319.3" r="1.6"/>
+                  <circle cx="-203" cy="157.4" r="1.3"/>
+                  <circle cx="105.8" cy="197.4" r="1.3"/>
+                  <circle cx="996.8" cy="52.1" r="1.6"/>
+                  <circle cx="698.6" cy="208.2" r="1.3"/>
+                  <circle cx="617.2" cy="144.9" r="1.6"/>
+                  <circle cx="-189.2" cy="301.9" r="2.0"/>
+                  <circle cx="377.1" cy="193.8" r="2.0"/>
+                  <circle cx="591.6" cy="241.9" r="1.3"/>
+                  <circle cx="624" cy="227.2" r="2.0"/>
+                  <circle cx="-111.9" cy="252.1" r="1.3"/>
+                  <circle cx="680.9" cy="178.8" r="2.4"/>
+                  <circle cx="921.4" cy="168.3" r="2.4"/>
+                  <circle cx="289.6" cy="94.5" r="1.6"/>
+                  <circle cx="802.5" cy="93" r="2.0"/>
+                  <circle cx="538.3" cy="307.5" r="2.4"/>
+                  <circle cx="177.7" cy="343.3" r="1.3"/>
+                  <circle cx="518.1" cy="66.1" r="2.0"/>
+                  <circle cx="-29" cy="176.2" r="1.3"/>
+                  <circle cx="1202.3" cy="36.4" r="2.0"/>
+                  <circle cx="257" cy="129.1" r="2.4"/>
+                  <circle cx="621.4" cy="165.1" r="1.3"/>
+                  <circle cx="1175.9" cy="171.2" r="1.3"/>
+                  <circle cx="-167.8" cy="248.5" r="2.4"/>
+                  <circle cx="172.6" cy="141.2" r="2.0"/>
+                  <circle cx="-225.7" cy="167" r="1.6"/>
+                  <circle cx="668.6" cy="177.9" r="1.6"/>
+                  <circle cx="907.7" cy="54" r="1.6"/>
+                  <circle cx="344.8" cy="321.7" r="2.4"/>
+                  <circle cx="-137.5" cy="162.7" r="2.0"/>
+                  <circle cx="1082.7" cy="288.6" r="2.0"/>
+                  <circle cx="813.7" cy="345.4" r="2.4"/>
+                  <circle cx="1195.8" cy="61.3" r="1.6"/>
+                  <circle cx="-30" cy="233.9" r="1.3"/>
+                  <circle cx="477.1" cy="210.3" r="2.0"/>
+                  <circle cx="168.5" cy="59.5" r="2.0"/>
+                  <circle cx="666.9" cy="118.3" r="1.6"/>
+                  <circle cx="789.6" cy="185.3" r="1.3"/>
+                  <circle cx="434.1" cy="306.1" r="2.4"/>
+                  <circle cx="345.1" cy="144" r="2.4"/>
+                  <circle cx="704.1" cy="31.2" r="1.3"/>
+                  <circle cx="1236.7" cy="159.8" r="1.3"/>
+                  <circle cx="256.9" cy="27.9" r="1.3"/>
+                  <circle cx="601.5" cy="192.5" r="2.0"/>
+                </g></g></g>
+                <!-- 主体：横轴 = 诞生年份（1958 → 2015，等比例），一根线按年代把 16 种语言串起来；点的颜色随年代由浅到深。
+                     1995 年 Java、JavaScript、PHP、Ruby 同年诞生，竖着叠在同一列。数据取自语言长廊页（languages.html） -->
+                <g class="art__zoom"><g class="art__pan">
+                  <line class="art__axis" x1="80" y1="180" x2="920" y2="180"/>
+                  <circle class="art__tick" cx="109.5" cy="180" r="2.6"/>
+                  <circle class="art__tick" cx="256.8" cy="180" r="2.6"/>
+                  <circle class="art__tick" cx="404.2" cy="180" r="2.6"/>
+                  <circle class="art__tick" cx="551.6" cy="180" r="2.6"/>
+                  <circle class="art__tick" cx="698.9" cy="180" r="2.6"/>
+                  <circle class="art__tick" cx="846.3" cy="180" r="2.6"/>
+                  <line class="art__leader" x1="80" y1="196" x2="80" y2="272"/>
+                  <line class="art__leader" x1="920" y1="192" x2="920" y2="272"/>
+                  <path class="art__thread" stroke="url(#art-lang-thread)" d="M80 180C183.2 180 183.2 130 286.3 130C301.1 130 301.1 176 315.8 176C389.5 176 389.5 146 463.2 146C470.5 146 470.5 184 477.9 184C522.1 184 522.1 140 566.3 140C595.8 140 595.8 111 625.3 111L625.3 157L625.3 203L625.3 249C662.1 249 662.1 214 698.9 214C765.3 214 765.3 134 831.6 134C846.3 134 846.3 212 861.1 212C868.4 212 868.4 160 875.8 160C890.5 160 890.5 194 905.3 194C912.6 194 912.6 176 920 176"/>
+                  <!-- 节点：--a / --b 决定颜色的深浅（0 → 1 = 1958 → 2015），--u 是镜头扫到它的时刻（占扫描时长的比例，已按扫描曲线折算） -->
+                  <g class="art__node" style="--a: 0; --b: 0; --u: 0"><!-- Lisp 1958 -->
+                    <circle class="art__halo" cx="80" cy="180" r="8.5"/><circle class="art__ripple" cx="80" cy="180" r="8.5"/><circle class="art__dot" cx="80" cy="180" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 0.491; --b: 0; --u: 0.35"><!-- C 1972 -->
+                    <circle class="art__halo" cx="286.3" cy="130" r="8.5"/><circle class="art__ripple" cx="286.3" cy="130" r="8.5"/><circle class="art__dot" cx="286.3" cy="130" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 0.561; --b: 0; --u: 0.373"><!-- SQL 1974 -->
+                    <circle class="art__halo" cx="315.8" cy="176" r="8.5"/><circle class="art__ripple" cx="315.8" cy="176" r="8.5"/><circle class="art__dot" cx="315.8" cy="176" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 0.912; --b: 0; --u: 0.476"><!-- Objective-C 1984 -->
+                    <circle class="art__halo" cx="463.2" cy="146" r="8.5"/><circle class="art__ripple" cx="463.2" cy="146" r="8.5"/><circle class="art__dot" cx="463.2" cy="146" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 0.947; --b: 0; --u: 0.486"><!-- C++ 1985 -->
+                    <circle class="art__halo" cx="477.9" cy="184" r="8.5"/><circle class="art__ripple" cx="477.9" cy="184" r="8.5"/><circle class="art__dot" cx="477.9" cy="184" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 1; --b: 0.158; --u: 0.544"><!-- Python 1991 -->
+                    <circle class="art__halo" cx="566.3" cy="140" r="8.5"/><circle class="art__ripple" cx="566.3" cy="140" r="8.5"/><circle class="art__dot" cx="566.3" cy="140" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 1; --b: 0.298; --u: 0.584"><!-- Java 1995 -->
+                    <circle class="art__halo" cx="625.3" cy="111" r="8.5"/><circle class="art__ripple" cx="625.3" cy="111" r="8.5"/><circle class="art__dot" cx="625.3" cy="111" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 1; --b: 0.298; --u: 0.596"><!-- JavaScript 1995 -->
+                    <circle class="art__halo" cx="625.3" cy="157" r="8.5"/><circle class="art__ripple" cx="625.3" cy="157" r="8.5"/><circle class="art__dot" cx="625.3" cy="157" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 1; --b: 0.298; --u: 0.608"><!-- PHP 1995 -->
+                    <circle class="art__halo" cx="625.3" cy="203" r="8.5"/><circle class="art__ripple" cx="625.3" cy="203" r="8.5"/><circle class="art__dot" cx="625.3" cy="203" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 1; --b: 0.298; --u: 0.62"><!-- Ruby 1995 -->
+                    <circle class="art__halo" cx="625.3" cy="249" r="8.5"/><circle class="art__ripple" cx="625.3" cy="249" r="8.5"/><circle class="art__dot" cx="625.3" cy="249" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 1; --b: 0.474; --u: 0.638"><!-- C# 2000 -->
+                    <circle class="art__halo" cx="698.9" cy="214" r="8.5"/><circle class="art__ripple" cx="698.9" cy="214" r="8.5"/><circle class="art__dot" cx="698.9" cy="214" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 1; --b: 0.789; --u: 0.765"><!-- Go 2009 -->
+                    <circle class="art__halo" cx="831.6" cy="134" r="8.5"/><circle class="art__ripple" cx="831.6" cy="134" r="8.5"/><circle class="art__dot" cx="831.6" cy="134" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 1; --b: 0.86; --u: 0.806"><!-- Kotlin 2011 -->
+                    <circle class="art__halo" cx="861.1" cy="212" r="8.5"/><circle class="art__ripple" cx="861.1" cy="212" r="8.5"/><circle class="art__dot" cx="861.1" cy="212" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 1; --b: 0.895; --u: 0.831"><!-- TypeScript 2012 -->
+                    <circle class="art__halo" cx="875.8" cy="160" r="8.5"/><circle class="art__ripple" cx="875.8" cy="160" r="8.5"/><circle class="art__dot" cx="875.8" cy="160" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 1; --b: 0.965; --u: 0.9"><!-- Swift 2014 -->
+                    <circle class="art__halo" cx="905.3" cy="194" r="8.5"/><circle class="art__ripple" cx="905.3" cy="194" r="8.5"/><circle class="art__dot" cx="905.3" cy="194" r="6.5"/>
+                  </g>
+                  <g class="art__node" style="--a: 1; --b: 1; --u: 1"><!-- Rust 2015 -->
+                    <circle class="art__halo" cx="920" cy="176" r="8.5"/><circle class="art__ripple" cx="920" cy="176" r="8.5"/><circle class="art__dot" cx="920" cy="176" r="6.5"/>
+                  </g>
+                  <text class="art__label" x="80" y="292" text-anchor="middle">1958</text>
+                  <text class="art__label" x="920" y="292" text-anchor="middle">2015</text>
+                </g></g>
+              </svg>
+            </div>
           </li>
           <li class="showcase__card" role="group" aria-roledescription="slide" aria-label="第 2 张，共 7 张">
             <h3 class="showcase__title">语言家谱</h3>

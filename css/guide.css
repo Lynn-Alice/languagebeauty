@@ -152,7 +152,7 @@
   /* 以下三个由 js/guide.js 的 AUTOPLAY_MS、MOVE_MS、MOVE_EASE 写入，这里的值只是没有脚本时的兜底 */
   --showcase-dur: 7s; /* 每张停留时间 */
   --showcase-move: 900ms; /* 切换一张的动画时长（圆点变形用；卡片滑动由脚本按同一时长驱动） */
-  --showcase-ease: cubic-bezier(0.22, 1, 0.36, 1); /* 与 js/guide.js 的 MOVE_EASE 保持一致（脚本加载后会用脚本里的值覆盖） */
+  --showcase-ease: cubic-bezier(0.4, 0, 0.2, 1); /* 与 js/guide.js 的 MOVE_EASE 保持一致（脚本加载后会用脚本里的值覆盖） */
 
   /* 卡片配色：浅色页面用白卡片（对照 Apple 的 iPad Air 页）；
      白色是这块卡片自己的占位色，不放进 base.css；想换底色只改这里（例如暖灰卡片：--card-bg 改成 var(--bg-soft)） */
@@ -223,6 +223,181 @@
   text-align: center;
 }
 
+/* ---------- 展示图样（卡片里的点线图） ----------
+   结构：.showcase__art > svg.art > 两层 g（外层 .art__zoom 管缩放，里层 .art__pan 管水平平移），图形都放在里层。
+   没在播放时是完整的全景静止画面。轮播在播放、且这张卡是当前卡（脚本给它加 .is-current）时，镜头：
+   推近到左端 → 从左扫到右 → 拉远回到全景，首尾相接，总时长 = 每张停留时间 − 滑入等待（--art-delay）。
+   暂停时镜头停在当前位置（靠 --art-play，与圆点的填充条同一套暂停逻辑）；.is-idle（自动播放从没开始）与 .is-finished（播完）时是静止画面。
+   其余卡片的图样沿用这套结构，只需在自己的 svg 上改这几个变量：
+   --art-cx / --art-cy 镜头中心（= viewBox 的中心），--art-zoom 推近倍数，
+   --art-pan-a / --art-pan-b 扫描起点 / 终点处画面的水平偏移（单位是 SVG 用户单位，= 镜头中心 x − 起点或终点的 x）。
+   节点脉冲的时刻用 --u（0–1，镜头扫到它的时刻占扫描时长的比例）；它是按 art-pan 中间那一段的缓动折算的，改那条曲线要重算 --u。 */
+.showcase__art {
+  --art-light: color-mix(in srgb, var(--accent) 35%, #fff); /* 最浅的陶土色 */
+  --art-deep: color-mix(in srgb, var(--accent) 72%, #000); /* 最深的陶土色 */
+  --art-delay: 0.8s; /* 卡片滑入后再开始动：滑动 1 秒，0.8 秒时已走完约 92% */
+  --_art-d: calc(var(--showcase-dur) - var(--art-delay)); /* 镜头一圈的时长：刚好在这张停留结束、下一张开始滑动时回到全景 */
+  --art-play: paused;
+  position: relative;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-height: 12rem;
+  margin: var(--space-s) calc(var(--space-s) * -1) 0;
+  overflow: hidden;
+  /* 左右边缘羽化：镜头推近时图形不会被硬生生切断 */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
+.showcase.is-running .showcase__art {
+  --art-play: running;
+}
+
+.showcase__art .art {
+  --art-cx: 500px;
+  --art-cy: 180px;
+  --art-zoom: 2;
+  --art-pan-a: 420px;
+  --art-pan-b: -420px;
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.art__zoom,
+.art__pan {
+  transform-box: view-box;
+  transform-origin: var(--art-cx) var(--art-cy);
+}
+
+/* 远景层：缩放与平移都只有主体的一半左右，镜头移动时它走得慢，显出纵深 */
+.art__zoom--far {
+  --art-zoom: 1.45;
+}
+
+.art__pan--far {
+  --art-pan-a: 210px;
+  --art-pan-b: -210px;
+}
+
+.art__far circle {
+  fill: var(--art-light);
+  fill-opacity: 0.35;
+}
+
+.art__axis {
+  stroke: var(--art-light);
+  stroke-opacity: 0.55;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0 9; /* 长度 0 + 圆头 = 一串圆点 */
+}
+
+.art__tick {
+  fill: var(--art-light);
+  fill-opacity: 0.8;
+}
+
+.art__leader {
+  stroke: var(--art-light);
+  stroke-opacity: 0.6;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 7;
+}
+
+.art__thread {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art__label {
+  fill: var(--ink-soft);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* 节点：颜色由 --a（浅 → 中）和 --b（中 → 深）两段混出，随年代由浅到深陶土色 */
+.art__node {
+  --_c: color-mix(in srgb, var(--art-deep) calc(var(--b) * 100%), color-mix(in srgb, var(--accent) calc(var(--a) * 100%), var(--art-light)));
+  /* 镜头扫到这个点的时刻（提前 0.15 秒起势）：延迟 + 起点 20% + 比例 × 扫描占的 56% */
+  --_at: calc(var(--art-delay) + (0.2 + var(--u) * 0.56) * var(--_art-d) - 0.15s);
+}
+
+.art__dot {
+  fill: var(--_c);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.art__halo {
+  fill: none;
+  stroke: var(--_c);
+  stroke-opacity: 0.35;
+  stroke-width: 1.5;
+}
+
+.art__ripple {
+  fill: none;
+  stroke: var(--_c);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* 动画只在"自动播放开着或暂停在中途 + 这张是当前卡"时挂上；backwards：等待期间停在第一帧（= 静止画面） */
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .art__zoom {
+  animation: art-zoom var(--_art-d) var(--art-delay) backwards;
+}
+
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .art__pan {
+  animation: art-pan var(--_art-d) var(--art-delay) backwards;
+}
+
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .art__dot {
+  animation: art-dot 0.9s var(--_at) ease-in-out backwards;
+}
+
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .art__ripple {
+  animation: art-ripple 1.4s var(--_at) ease-out backwards;
+}
+
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current :is(.art__zoom, .art__pan, .art__dot, .art__ripple) {
+  animation-play-state: var(--art-play);
+}
+
+/* 缩放：推近 → 停留 → 拉远，两头用对称的缓入缓出 */
+@keyframes art-zoom {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  24% { transform: scale(var(--art-zoom)); animation-timing-function: linear; }
+  74% { transform: scale(var(--art-zoom)); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  100% { transform: scale(1); }
+}
+
+/* 平移：先滑向起点（边推近边落到第一个点上）→ 从左扫到右（中间这段 cubic-bezier(0.45, 0, 0.55, 1)，--u 按它折算）→ 回到中心 */
+@keyframes art-pan {
+  0% { transform: translateX(0); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  20% { transform: translateX(var(--art-pan-a)); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  76% { transform: translateX(var(--art-pan-b)); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  100% { transform: translateX(0); }
+}
+
+/* 镜头扫到某个点时：点轻轻鼓一下，外圈涟漪扩散淡出 */
+@keyframes art-dot {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.5); }
+}
+
+@keyframes art-ripple {
+  0% { opacity: 0.55; transform: scale(1); }
+  100% { opacity: 0; transform: scale(3.2); }
+}
+
 /* ---------- 底部控件：圆点胶囊 + 播放 / 暂停按钮 ---------- */
 .showcase__controls {
   position: sticky;
@@ -233,9 +408,9 @@
   gap: 0.9rem; /* 胶囊与圆形按钮的间距，对照 Apple 实测约 14.5px */
   width: max-content;
   margin: var(--showcase-ctl-gap) auto 0; /* 左右 auto：整体（胶囊 + 按钮）相对卡片水平居中 */
-  /* 毛玻璃（2026-12-18 起，数值取自 Apple 官网 iPad Air 页的样式表，见 PDCH 6.5）：半透明浅灰 + 7px 背景模糊 + 一圈很淡的内发光；
+  /* 毛玻璃（2026-12-18 起，数值取自 Apple 官网 iPad Air 页的样式表）：半透明浅灰 + 7px 背景模糊 + 一圈很淡的内发光；
      胶囊与按钮是各自独立的两块。作用面积只是一个 56px 高的小块，模糊半径也只有 7px，
-     与此前拖动窗口卡顿的整条菜单栏（见 PDCH 6.6）不是一个量级；若仍觉得卡，把 --_ctl-blur 改成 0px 即可去掉模糊 */
+     与此前拖动窗口卡顿的整条菜单栏不是一个量级；若仍觉得卡，把 --_ctl-blur 改成 0px 即可去掉模糊 */
   --_ctl-blur: 7px;
   --_ctl-bg: rgb(232 232 237 / 70%);
   --_ctl-bg-hover: rgb(223 223 227 / 69.8%);
@@ -440,10 +615,17 @@
   }
 }
 
-/* 系统开启"减少动态效果"时圆点不做拉长动画（脚本也不会自动播放） */
+/* 系统开启"减少动态效果"时圆点不做拉长动画，图样不做镜头动画（脚本也不会自动播放） */
 @media (prefers-reduced-motion: reduce) {
   .showcase__dot,
   .showcase__dot-mark {
     transition: none;
+  }
+
+  .art__zoom,
+  .art__pan,
+  .art__dot,
+  .art__ripple {
+    animation: none !important;
   }
 }

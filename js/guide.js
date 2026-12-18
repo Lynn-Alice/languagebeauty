@@ -1,8 +1,9 @@
 /* =========================================================
    探索页：展示轮播（只展示，不跳转）
    - 手滑、触控板、键盘切换时，吸附到整张卡片由浏览器的 scroll-snap 负责
-   - 点圆点、自动播放、方向键触发的切换，由本脚本驱动滚动：缓动用 easeInOutQuad、时长 1 秒（对照 Apple iPad Air 页重点轮播的脚本，见 PDCH 6.5）
+   - 点圆点、自动播放、方向键触发的切换，由本脚本驱动滚动：缓动用 easeInOutQuad、时长 1 秒（对照 Apple iPad Air 页重点轮播的脚本）
       （浏览器自带的平滑滚动无法自定义曲线，手感偏快偏硬）
+   - 给当前卡加 .is-current：卡片里展示图样的镜头动画靠它触发（见 css/guide.css 的"展示图样"）
    - 本脚本还负责：生成圆点与播放 / 暂停 / 重播按钮、自动播放、圆点与滚动位置同步
    - 自动播放播完一轮（第 7 张走完）后停在最后一张，按钮变成"重播"
    - 没有本脚本时，卡片仍可横向滑动，只是没有圆点和按钮
@@ -142,6 +143,9 @@
   // 当前张的圆点拉长，其余收成小圆点
   function setActive(i) {
     index = i;
+    cards.forEach(function (card, k) {
+      card.classList.toggle('is-current', k === i);
+    });
     dots.forEach(function (dot, k) {
       const on = k === i;
       dot.classList.toggle('is-active', on);
@@ -321,7 +325,7 @@
     });
   }
 
-  /* ---------- 指示器的出现 / 消失（对照 Apple iPad Air 页，研究结论见 PDCH 6.5） ----------
+  /* ---------- 指示器的出现 / 消失（对照 Apple iPad Air 页） ----------
      触发是单一滚动范围：区块上缘升到"窗口底边往上 60% 区块高度"处进场，区块下缘升到窗口 75% 处退场；
      动画没播完范围又变了，就等播完再补播相反的一段。区块不在场时控件 visibility: hidden，所以 Tab 不到。
      动画用 Web Animations API 分段编排（浏览器不支持时指示器一直显示）；弹簧曲线按阻尼弹簧公式采样成关键帧。
@@ -329,7 +333,7 @@
      → 圆分裂成胶囊和按钮（0.7–1.6 秒，弹簧带过冲：像有一股力把胶囊撑开，按钮冲过终点一点、胶囊被撑大一点，再一起回落到正常大小，
        幅度见 SPLIT_DAMPING 与 STRETCH）→ 圆点与图标淡入（1.0–1.5 秒）；
      退场 1 秒：圆点淡出 → 合并成一个圆 → 缩小消失。
-     系统开启"减少动态效果"时只做淡入淡出。胶囊与按钮是毛玻璃（blur 7px，样式在 css/guide.css，数值取自 Apple，见 PDCH 6.5） */
+     系统开启"减少动态效果"时只做淡入淡出。胶囊与按钮是毛玻璃（blur 7px，样式在 css/guide.css，数值取自 Apple） */
   function setupIndicatorMotion() {
     if (!controls.animate) return;
 
