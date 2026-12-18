@@ -255,10 +255,10 @@
 
 .showcase__art .art {
   --art-cx: 500px;
-  --art-cy: 180px;
+  --art-cy: 150px;
   --art-zoom: 2;
-  --art-pan-a: 420px;
-  --art-pan-b: -420px;
+  --art-pan-a: 430px;
+  --art-pan-b: -430px;
   position: absolute;
   inset: 0;
   display: block;
@@ -272,53 +272,28 @@
   transform-origin: var(--art-cx) var(--art-cy);
 }
 
-/* 远景层：缩放与平移都只有主体的一半左右，镜头移动时它走得慢，显出纵深 */
-.art__zoom--far {
-  --art-zoom: 1.45;
-}
-
-.art__pan--far {
-  --art-pan-a: 210px;
-  --art-pan-b: -210px;
-}
-
-.art__far circle {
-  fill: var(--art-light);
-  fill-opacity: 0.35;
-}
-
+/* 横轴：颜色由 svg 里的渐变（浅 → 中 → 深陶土色）给出 */
 .art__axis {
-  stroke: var(--art-light);
-  stroke-opacity: 0.55;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 0 9; /* 长度 0 + 圆头 = 一串圆点 */
-}
-
-.art__tick {
-  fill: var(--art-light);
-  fill-opacity: 0.8;
-}
-
-.art__leader {
-  stroke: var(--art-light);
-  stroke-opacity: 0.6;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-dasharray: 0 7;
-}
-
-.art__thread {
-  fill: none;
   stroke-width: 2.4;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
-.art__label {
+/* 语言名：与语言长廊页里“Lisp”这类标题同一套字体（--font-display，字重 600）；同年多个就一行一个 */
+.art__name {
+  fill: var(--ink);
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-anchor: middle;
+}
+
+.art__year {
   fill: var(--ink-soft);
-  font-size: 11px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
+  text-anchor: middle;
 }
 
 /* 节点：颜色由 --a（浅 → 中）和 --b（中 → 深）两段混出，随年代由浅到深陶土色 */
