@@ -252,7 +252,9 @@
 }
 
 /* 提示光环：出现时在指示器中心由小放大、再收掉（对照 Apple 的“提示光环”，颜色换成主题陶土色）。
-   平时不可见；放大与透明度由脚本用 Web Animations 驱动，想改粗细只改 border-width */
+   它是一个实心圆垫在胶囊和按钮后面（z-index: -1，指示器自己是层叠上下文），只露出比按钮大出来的那一圈，
+   所以看起来是一个粗圆环，而不是细线（第一版画成了 2px 描边，用户指出与 Apple 不同，已改）。
+   平时不可见；放大与透明度由脚本用 Web Animations 驱动 */
 .showcase__halo {
   position: absolute;
   top: 50%;
@@ -261,7 +263,8 @@
   width: var(--_ctl-h);
   height: var(--_ctl-h);
   margin: calc(var(--_ctl-h) / -2) 0 0 calc(var(--_ctl-h) / -2);
-  border: 2px solid var(--accent);
+  z-index: -1;
+  background: var(--accent);
   border-radius: 50%;
   opacity: 0;
   scale: 0;
