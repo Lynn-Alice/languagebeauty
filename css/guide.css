@@ -276,9 +276,10 @@
    所有条目字号一样；每行比图样框宽，居中后两端被截断，各行再有一点横向错位（--shift）。
    播放时（卡片是当前卡，且自动播放不在 idle / finished）：
    ① 镜头拉远：整面字墙从放大 2.4 倍缩回 1 倍（wall-zoom，4.4 秒，缓入缓出）。放大时只看得到中心附近，越拉越多的字露出来；
-   ② 每条在自己的时刻飞入（wall-fly 1.2 秒，先快后慢；wall-fade 0.45 秒更短，飞行途中就已看得见）：
-      起点是放大 1.7 倍并偏离落位（--fx / --fy，单位 em，大致朝外），时刻 --d 越靠近中心越早，所以出现节奏由疏到密、由里向外；
-   ③ 最晚一条约 5.2 秒落位，之后静止约 1.8 秒再切到下一张。
+   ② 每条在自己的时刻飞入（wall-fly 每条自己的时长 --t，约 0.75～1.1 秒，先快后慢；wall-fade 0.2 秒更短，飞行途中就已看得见）：
+      起点朝外偏离落位（--fx / --fy，单位 em，约 4～18em），并按深度放大（--s，约 1.3～3.6 倍，落位时都回到 1 倍）；
+      近的又大又远又快，远的小而近，所以有远近的速度差；时刻 --d 越靠近中心越早，并分成一批一批的爆发，节奏由疏到密、由里向外；
+   ③ 最晚一条约 5 秒落位，之后静止约 2 秒再切到下一张。
    暂停靠 --art-play。景深模糊与飞行拖影还没做（第二步）。没在播放时是排满的完整字墙。 */
 .showcase__art--wall {
   container-type: inline-size; /* 字号按图样框的宽度算（cqw） */
@@ -359,8 +360,8 @@
 
 .showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall.is-built .wall__item {
   animation:
-    wall-fly 1.2s calc(var(--art-delay) + var(--d, 0s)) cubic-bezier(0.16, 1, 0.3, 1) backwards,
-    wall-fade 0.45s calc(var(--art-delay) + var(--d, 0s)) ease-out backwards;
+    wall-fly var(--t, 0.7s) calc(var(--art-delay) + var(--d, 0s)) cubic-bezier(0.2, 0.85, 0.15, 1) backwards,
+    wall-fade 0.2s calc(var(--art-delay) + var(--d, 0s)) ease-out backwards;
   animation-play-state: var(--art-play);
 }
 
@@ -370,7 +371,7 @@
 }
 
 @keyframes wall-fly {
-  from { transform: translate(calc(var(--fx, 0) * 1em), calc(var(--fy, 0) * 1em)) scale(1.7); }
+  from { transform: translate(calc(var(--fx, 0) * 1em), calc(var(--fy, 0) * 1em)) scale(var(--s, 1.7)); }
   to { transform: none; }
 }
 
