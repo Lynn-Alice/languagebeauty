@@ -298,11 +298,12 @@
   border-radius: inherit; /* 与卡片圆角一致，自己裁切：字墙在做缩放动画，只靠卡片的 overflow 裁切时圆角处可能漏出字 */
   isolation: isolate;
   /* 字墙的颜色（2026-12-19，用户选定方案 A）：标题是近黑（--ink），字墙调淡，二者深浅差拉开，标题自然浮在上面。
-     语言名约 40% 近黑混卡片底色（对白底约 2.6:1，与标题的深浅比约 7:1），年份更淡，间隔点用淡陶土色；
+     语言名直接用 --ink-soft（深灰 #5e5d59，对白底约 6.6:1，与近黑标题的深浅比约 2.8:1），年份是它 70% 混卡片底色，间隔点用 65% 陶土色；
+     演变：40% / 30% / 40%（太淡）→ 50% / 40% / 50%（加了四边模糊后背景显得太远）→ 深灰（用户再要求深一点，指定深灰）；标题所在一带的层次主要靠四边模糊带和字号；
      字墙只是氛围背景，不承担阅读，变淡不影响可读性。想更淡就降百分比，想更清楚就升。 */
-  --wall-name: color-mix(in srgb, var(--ink) 40%, var(--card-bg));
-  --wall-year: color-mix(in srgb, var(--ink-soft) 30%, var(--card-bg));
-  --wall-dot: color-mix(in srgb, var(--accent) 40%, var(--card-bg));
+  --wall-name: var(--ink-soft);
+  --wall-year: color-mix(in srgb, var(--ink-soft) 70%, var(--card-bg));
+  --wall-dot: color-mix(in srgb, var(--accent) 65%, var(--card-bg));
   -webkit-mask-image: none;
   mask-image: none;
 }
