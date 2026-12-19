@@ -362,17 +362,25 @@
 
 /* 播放时四边模糊晚一点才淡入（2026-12-19，用户提出，为了和镜头后移、字飞入错开高负载）：
    镜头后移（wall-zoom）0.8～6.8 秒，飞入的字约 1.4～7 秒落位，这段时间字墙每帧都在变，backdrop-filter 要每帧重算；
-   所以前面不要，等镜头快停稳（缓动在末段已很慢）再淡入：从 --art-delay + 5.2 秒（约 6 秒）起，淡 1.2 秒，之后字墙静止，模糊层几乎不花钱。
+   所以前面不要，等镜头后段（缓动在末段已很慢）再让模糊慢慢长出来：从 --art-delay + 2.9 秒（约 3.7 秒）起，历时 2.8 秒（约 6.5 秒完成），之后字墙静止，模糊层几乎不花钱。
+   长出来的方式是模糊半径从 0 涨到各层的 --b，而不是透明度淡入：透明度淡入等于清晰的字和糊好的字叠在一起交叉渐变，有重影感、显得突兀；
+   半径从 0 起步时一开始几乎不花钱，也像对焦一样自然（2026-12-19，用户反馈“出现得太突兀，行程拉长，慢慢变糊”）。
    只在“正在播放的当前卡”上挂；其余状态（没在播放、播完停住、别的卡）仍是一直都在的完整模糊。
    backwards：等待期间停在透明的第一帧；暂停时与字墙同步停住。 */
 .showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall-vignette {
-  animation: wall-vignette-in 1.2s calc(var(--art-delay) + 5.2s) ease-out backwards;
+  animation: wall-vignette-in 2.8s calc(var(--art-delay) + 2.9s) cubic-bezier(0.45, 0, 0.55, 1) backwards;
   animation-play-state: var(--art-play);
 }
 
 @keyframes wall-vignette-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
+  }
+  to {
+    -webkit-backdrop-filter: blur(var(--b));
+    backdrop-filter: blur(var(--b));
+  }
 }
 
 .wall {
