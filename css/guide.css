@@ -219,7 +219,7 @@
      宽度铺满轨道；高度随窗口宽度走（约宽度的 1.15 倍），下限 28rem（保证标题、图样不挤到一起），上限不超过窗口可见高度 */
   min-height: 28rem;
   height: clamp(28rem, 115vw, 100svh - var(--nav-h, 44px) - 4rem);
-  --card-pad-y: clamp(2rem, 1.5rem + 2vw, 3.5rem); /* 卡片上下内边距（字墙要用它延伸到卡片底边） */
+  --card-pad-y: clamp(2rem, 1.5rem + 2vw, 3.5rem); /* 卡片上下内边距 */
   padding: var(--card-pad-y) var(--space-s); /* 上下对称；吸附时指示器会浮在卡片内容上面，这是 Apple 的做法，不用为它留位置 */
   border: 1px solid var(--line);
   border-radius: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
@@ -240,6 +240,8 @@
 }
 
 .showcase__title {
+  position: relative;
+  z-index: 2; /* 浮在铺满整张卡片的图样上面（语言长廊那张的字墙） */
   margin: 0;
   font-size: var(--step-2);
   line-height: 1.25;
@@ -251,7 +253,7 @@
    .showcase__art 是卡片里放图样的框：撑满标题下面的空间，左右边缘羽化。
    --art-delay 是卡片滑入后再开始动的等待时间；--art-play 控制动画走不走（自动播放开着、轮播在屏幕里且这张是当前卡时才 running，
    暂停时停在当前帧，与圆点的填充条同一套暂停逻辑）。
-   语言长廊这张卡用的是下面的“字墙”，其余六张卡的图样还没做。
+   语言长廊这张卡用的是下面的“字墙”（它盖满整张卡片，不占标题下面的空间；见“字墙”一节），其余六张卡的图样还没做。
    原来的横轴时间线图样（点线 + 推近扫过拉远的镜头）已在 2026-12-19 被字墙取代，旧版见提交 14f61bf。 */
 .showcase__art {
   --art-delay: 0.8s; /* 卡片滑入后再开始动：滑动 1 秒，0.8 秒时已走完约 92% */
@@ -282,16 +284,73 @@
       起点朝外偏离落位（--fx / --fy，单位 em，约 8～32em），并按深度放大（--s，约 1.3～3.6 倍，落位时都回到 1 倍）；
       近的又大又远又快，远的小而近，所以有远近的速度差；时刻 --d 越靠近中心越早，并分成一批一批的爆发，节奏由疏到密、由里向外；
    ④ 最晚一条约 7 秒落位，之后静止约 1.5 秒再切到下一张（每张停留 8.5 秒）；
-   ⑤ 字墙延伸到卡片底边（吃掉卡片的下内边距），字在卡片底边自然渐隐，不再在底部留一条空白（2026-12-19，用户选的方案 A）。
+   ⑤ 字墙框盖满整张卡片（2026-12-19，用户要求；取代上一版的“延伸到卡片底边”），标题浮在它上面，字一直铺到卡片边；
+   ⑥ 标题后面有渐进模糊与渐隐（见下面“标题后的渐进模糊”）。
    暂停靠 --art-play。景深模糊与飞行拖影还没做（第二步）。没在播放时是排满的完整字墙。 */
 .showcase__art--wall {
-  container-type: inline-size; /* 字号按图样框的宽度算（cqw） */
-  margin-bottom: calc(var(--card-pad-y) * -1); /* 延伸到卡片底边，抵消卡片的下内边距 */
-  /* 四边羽化：左右各 7%、上 9%、下 12%（两层渐变取交集），镜头放大时字不会被硬生生切断 */
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 88%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 88%, transparent);
-  mask-composite: intersect;
+  container-type: size; /* 字号按图样框的宽（cqw）和高（cqh）算；框盖满整张卡片，尺寸与内容无关，可以用 size 容器 */
+  /* 盖满整张卡片（2026-12-19，用户要求）：标题浮在上面，字一直铺到卡片边，由卡片圆角裁切；
+     不再做边缘羽化，顶部由下面的“标题后的渐进模糊”和渐隐接手 */
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  margin: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* ---------- 标题后的渐进模糊（2026-12-19，用户要求，照首页 css/home.css 的 .pblur）----------
+   标题压在字墙上会很难读。在卡片上半部叠 3 层高斯模糊（backdrop-filter）：越靠近顶部（标题所在）越模糊，
+   向下逐渐过渡到清晰；再配一层从卡片底色到透明的顶部渐隐（::after），字墙就退成了标题后面柔和的背景。
+   与首页的区别：方向反过来（首页在底部、这里在顶部）；模糊半径 3 / 7 / 14px 沿用首页。
+   只覆盖卡片上面 55% 的区域：backdrop-filter 的计算量和面积成正比。
+   每层的 --a 是“完全模糊”到哪里为止，--c 是“逐渐过渡到清晰”在哪里结束（都从该层的顶边起算）。
+   字墙在动，模糊层每一帧都要重算，若实测掉帧，可以只留 2 层，或缩小覆盖面积。不支持 backdrop-filter 的浏览器只有渐隐。 */
+.wall-blur {
+  --b: 0px;
+  --a: 0%;
+  --c: 30%;
+  position: absolute;
+  inset: 0 0 45% 0;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--b));
+  backdrop-filter: blur(var(--b));
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--a), transparent var(--c));
+  mask-image: linear-gradient(to bottom, #000 var(--a), transparent var(--c));
+}
+
+.wall-blur--1 {
+  --b: 3px;
+  --a: 36%;
+  --c: 90%;
+}
+
+.wall-blur--2 {
+  --b: 7px;
+  --a: 18%;
+  --c: 66%;
+}
+
+.wall-blur--3 {
+  --b: 14px;
+  --a: 0%;
+  --c: 44%;
+}
+
+.showcase__art--wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* 与模糊层同层，DOM 顺序在它们后面，所以盖在模糊之上 */
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--card-bg) 3%,
+    color-mix(in srgb, var(--card-bg) 78%, transparent) 14%,
+    color-mix(in srgb, var(--card-bg) 38%, transparent) 26%,
+    transparent 42%
+  );
 }
 
 .wall {
@@ -301,7 +360,9 @@
   flex-direction: column;
   justify-content: center; /* 行数比图样框高，居中后上下被截断 */
   font-size: clamp(0.75rem, 0.95vw + 0.3rem, 1.125rem); /* 不支持 cqw 的浏览器用这一行 */
-  font-size: clamp(0.75rem, 1.7cqw, 1.125rem); /* 所有条目同一个字号：比之前小一档（原 2.2cqw、封顶 24px），宽屏封顶 18px */
+  /* 所有条目同一个字号：比之前小一档（原 2.2cqw、封顶 24px），宽屏封顶 18px；
+     卡片又高又窄时（平板竖屏等）再按高度放大一点（2.3cqh 起），保证 19 行（× 2.3em）铺得满整张卡片，最大 22px */
+  font-size: min(max(clamp(0.75rem, 1.7cqw, 1.125rem), 2.3cqh), 1.375rem);
   line-height: 1.2;
 }
 
