@@ -98,91 +98,31 @@
         <ul class="showcase__track" tabindex="0" aria-label="展示卡片，可用左右方向键切换">
           <li class="showcase__card" role="group" aria-roledescription="slide" aria-label="第 1 张，共 7 张">
             <h3 class="showcase__title">语言长廊</h3><!-- 标题是占位 -->
-            <!-- 展示图样容器 .showcase__art：其余六张卡照这个结构放各自的图样（内联 SVG，外层 .art__zoom / .art__pan 两层供镜头动画使用）。
-                 播放时镜头推近、从左扫到右、再拉远回到全景；暂停时停在当前位置；没在播放时是完整的静止画面。样式与动画见 css/guide.css 的“展示图样” -->
-            <div class="showcase__art" data-art="lang-gallery">
-              <svg class="art" viewBox="0 0 1000 300" aria-hidden="true" focusable="false">
-                <defs>
-                  <linearGradient id="art-lang-axis" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="930" y2="0">
-                    <stop offset="0" style="stop-color: var(--art-light)"/>
-                    <stop offset=".5" style="stop-color: var(--accent)"/>
-                    <stop offset="1" style="stop-color: var(--art-deep)"/>
-                  </linearGradient>
-                </defs>
-                <!-- 一条横轴：每个出现过语言的年份占一格，等间距排开（1958 → 2015，共 13 个年份）；点的颜色随年代由浅到深。
-                     点上方写语言名（同年多个就一行一个，页面里的先后顺序），点下方写年份。数据取自语言长廊页（languages.html） -->
-                <g class="art__zoom"><g class="art__pan">
-                  <line class="art__axis" stroke="url(#art-lang-axis)" x1="70" y1="165" x2="930" y2="165"/>
-                  <g class="art__node" style="--a: 0; --b: 0; --u: 0">
-                    <circle class="art__halo" cx="70" cy="165" r="8.5"/><circle class="art__ripple" cx="70" cy="165" r="8.5"/><circle class="art__dot" cx="70" cy="165" r="6.5"/>
-                    <text class="art__name" x="70" y="144">Lisp</text>
-                    <text class="art__year" x="70" y="196">1958</text>
-                  </g>
-                  <g class="art__node" style="--a: 0.491; --b: 0; --u: 0.21">
-                    <circle class="art__halo" cx="141.7" cy="165" r="8.5"/><circle class="art__ripple" cx="141.7" cy="165" r="8.5"/><circle class="art__dot" cx="141.7" cy="165" r="6.5"/>
-                    <text class="art__name" x="141.7" y="144">C</text>
-                    <text class="art__year" x="141.7" y="196">1972</text>
-                  </g>
-                  <g class="art__node" style="--a: 0.561; --b: 0; --u: 0.292">
-                    <circle class="art__halo" cx="213.3" cy="165" r="8.5"/><circle class="art__ripple" cx="213.3" cy="165" r="8.5"/><circle class="art__dot" cx="213.3" cy="165" r="6.5"/>
-                    <text class="art__name" x="213.3" y="144">SQL</text>
-                    <text class="art__year" x="213.3" y="196">1974</text>
-                  </g>
-                  <g class="art__node" style="--a: 0.912; --b: 0; --u: 0.353">
-                    <circle class="art__halo" cx="285" cy="165" r="8.5"/><circle class="art__ripple" cx="285" cy="165" r="8.5"/><circle class="art__dot" cx="285" cy="165" r="6.5"/>
-                    <text class="art__name" x="285" y="144">Objective-C</text>
-                    <text class="art__year" x="285" y="196">1984</text>
-                  </g>
-                  <g class="art__node" style="--a: 0.947; --b: 0; --u: 0.406">
-                    <circle class="art__halo" cx="356.7" cy="165" r="8.5"/><circle class="art__ripple" cx="356.7" cy="165" r="8.5"/><circle class="art__dot" cx="356.7" cy="165" r="6.5"/>
-                    <text class="art__name" x="356.7" y="144">C++</text>
-                    <text class="art__year" x="356.7" y="196">1985</text>
-                  </g>
-                  <g class="art__node" style="--a: 1; --b: 0.158; --u: 0.454">
-                    <circle class="art__halo" cx="428.3" cy="165" r="8.5"/><circle class="art__ripple" cx="428.3" cy="165" r="8.5"/><circle class="art__dot" cx="428.3" cy="165" r="6.5"/>
-                    <text class="art__name" x="428.3" y="144">Python</text>
-                    <text class="art__year" x="428.3" y="196">1991</text>
-                  </g>
-                  <g class="art__node" style="--a: 1; --b: 0.298; --u: 0.5">
-                    <circle class="art__halo" cx="500" cy="165" r="8.5"/><circle class="art__ripple" cx="500" cy="165" r="8.5"/><circle class="art__dot" cx="500" cy="165" r="6.5"/>
-                    <text class="art__name" x="500" y="87">Java</text>
-                    <text class="art__name" x="500" y="106">JavaScript</text>
-                    <text class="art__name" x="500" y="125">PHP</text>
-                    <text class="art__name" x="500" y="144">Ruby</text>
-                    <text class="art__year" x="500" y="196">1995</text>
-                  </g>
-                  <g class="art__node" style="--a: 1; --b: 0.474; --u: 0.546">
-                    <circle class="art__halo" cx="571.7" cy="165" r="8.5"/><circle class="art__ripple" cx="571.7" cy="165" r="8.5"/><circle class="art__dot" cx="571.7" cy="165" r="6.5"/>
-                    <text class="art__name" x="571.7" y="144">C#</text>
-                    <text class="art__year" x="571.7" y="196">2000</text>
-                  </g>
-                  <g class="art__node" style="--a: 1; --b: 0.789; --u: 0.594">
-                    <circle class="art__halo" cx="643.3" cy="165" r="8.5"/><circle class="art__ripple" cx="643.3" cy="165" r="8.5"/><circle class="art__dot" cx="643.3" cy="165" r="6.5"/>
-                    <text class="art__name" x="643.3" y="144">Go</text>
-                    <text class="art__year" x="643.3" y="196">2009</text>
-                  </g>
-                  <g class="art__node" style="--a: 1; --b: 0.86; --u: 0.647">
-                    <circle class="art__halo" cx="715" cy="165" r="8.5"/><circle class="art__ripple" cx="715" cy="165" r="8.5"/><circle class="art__dot" cx="715" cy="165" r="6.5"/>
-                    <text class="art__name" x="715" y="144">Kotlin</text>
-                    <text class="art__year" x="715" y="196">2011</text>
-                  </g>
-                  <g class="art__node" style="--a: 1; --b: 0.895; --u: 0.708">
-                    <circle class="art__halo" cx="786.7" cy="165" r="8.5"/><circle class="art__ripple" cx="786.7" cy="165" r="8.5"/><circle class="art__dot" cx="786.7" cy="165" r="6.5"/>
-                    <text class="art__name" x="786.7" y="144">TypeScript</text>
-                    <text class="art__year" x="786.7" y="196">2012</text>
-                  </g>
-                  <g class="art__node" style="--a: 1; --b: 0.965; --u: 0.79">
-                    <circle class="art__halo" cx="858.3" cy="165" r="8.5"/><circle class="art__ripple" cx="858.3" cy="165" r="8.5"/><circle class="art__dot" cx="858.3" cy="165" r="6.5"/>
-                    <text class="art__name" x="858.3" y="144">Swift</text>
-                    <text class="art__year" x="858.3" y="196">2014</text>
-                  </g>
-                  <g class="art__node" style="--a: 1; --b: 1; --u: 1">
-                    <circle class="art__halo" cx="930" cy="165" r="8.5"/><circle class="art__ripple" cx="930" cy="165" r="8.5"/><circle class="art__dot" cx="930" cy="165" r="6.5"/>
-                    <text class="art__name" x="930" y="144">Rust</text>
-                    <text class="art__year" x="930" y="196">2015</text>
-                  </g>
-                </g></g>
-              </svg>
+            <!-- 展示图样 .showcase__art：其余六张卡照这个结构放各自的图样。
+                 语言长廊这张是“字墙”（2026-12-19 起取代了原来的横轴时间线，旧版见提交 14f61bf）：
+                 下面 16 条“年份·语言名”（按诞生年份，与语言长廊页 languages.html 一致）是数据源，
+                 js/guide.js 的 buildWall 会用固定随机序把它们重复排成 15 行 × 10 列（共 150 条，字号一样）；
+                 播放时镜头从放大状态拉远，每条在自己的时刻飞入；没有脚本时只显示这 16 条（4×4 静态）。
+                 样式与动画见 css/guide.css 的“字墙” -->
+            <div class="showcase__art showcase__art--wall" data-art="lang-wall" role="img" aria-label="语言长廊：从 1958 年的 Lisp 到 2015 年的 Rust，十六种语言按诞生年份排开">
+              <div class="wall" data-wall>
+                <span class="wall__item"><span class="wall__y">1958</span><span class="wall__d">·</span><span class="wall__n">Lisp</span></span>
+                <span class="wall__item"><span class="wall__y">1972</span><span class="wall__d">·</span><span class="wall__n">C</span></span>
+                <span class="wall__item"><span class="wall__y">1974</span><span class="wall__d">·</span><span class="wall__n">SQL</span></span>
+                <span class="wall__item"><span class="wall__y">1984</span><span class="wall__d">·</span><span class="wall__n">Objective-C</span></span>
+                <span class="wall__item"><span class="wall__y">1985</span><span class="wall__d">·</span><span class="wall__n">C++</span></span>
+                <span class="wall__item"><span class="wall__y">1991</span><span class="wall__d">·</span><span class="wall__n">Python</span></span>
+                <span class="wall__item"><span class="wall__y">1995</span><span class="wall__d">·</span><span class="wall__n">Java</span></span>
+                <span class="wall__item"><span class="wall__y">1995</span><span class="wall__d">·</span><span class="wall__n">JavaScript</span></span>
+                <span class="wall__item"><span class="wall__y">1995</span><span class="wall__d">·</span><span class="wall__n">PHP</span></span>
+                <span class="wall__item"><span class="wall__y">1995</span><span class="wall__d">·</span><span class="wall__n">Ruby</span></span>
+                <span class="wall__item"><span class="wall__y">2000</span><span class="wall__d">·</span><span class="wall__n">C#</span></span>
+                <span class="wall__item"><span class="wall__y">2009</span><span class="wall__d">·</span><span class="wall__n">Go</span></span>
+                <span class="wall__item"><span class="wall__y">2011</span><span class="wall__d">·</span><span class="wall__n">Kotlin</span></span>
+                <span class="wall__item"><span class="wall__y">2012</span><span class="wall__d">·</span><span class="wall__n">TypeScript</span></span>
+                <span class="wall__item"><span class="wall__y">2014</span><span class="wall__d">·</span><span class="wall__n">Swift</span></span>
+                <span class="wall__item"><span class="wall__y">2015</span><span class="wall__d">·</span><span class="wall__n">Rust</span></span>
+              </div>
             </div>
           </li>
           <li class="showcase__card" role="group" aria-roledescription="slide" aria-label="第 2 张，共 7 张">

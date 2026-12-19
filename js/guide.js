@@ -8,6 +8,7 @@
    - 自动播放播完一轮（第 7 张走完）后停在最后一张，按钮变成"重播"
    - 没有本脚本时，卡片仍可横向滑动，只是没有圆点和按钮
    - 指示器（圆点胶囊 + 按钮）只在轮播区块进入滚动范围时出现，出现 / 消失带动画（含陶土色提示光环），见 setupIndicatorMotion
+   - 语言长廊卡片的“字墙”由本脚本开头的 buildWall 生成：把 16 条“年份·语言名”用固定随机序重复排成 15 行 × 10 列，动画见 css/guide.css 的“字墙”
    ========================================================= */
 (function () {
   'use strict';
@@ -25,6 +26,111 @@
     return e < 0.5 ? 2 * e * e : (4 - 2 * e) * e - 1;
   }
   const SETTLE_MS = 150;            // 程序触发的滚动停下后，等多久再恢复"按滚动位置判断当前张"
+
+  /* ---------- 语言长廊卡片的字墙（2026-12-19，用户要求，取代原来的横轴图样） ----------
+     数据源是 guide.html 里 [data-wall] 下的 16 条“年份·语言名”。这里用固定随机序把它们重复排成 ROWS 行 × PER_ROW 列（共 150 条），
+     字号一样；每行有一点横向错位，两端被图样框截断。随机用固定种子（SEED），每次打开页面排列都一样，方便对照调整。
+     每条带三个变量交给 css/guide.css 的动画：--d 飞入的错开延迟（秒，越靠近中心越早，镜头拉远时由里向外铺开），
+     --fx / --fy 飞行起点相对落位的偏移（单位 em，大致朝外并带一点随机）。没有本脚本时，HTML 里的 16 条按 4×4 静态显示。 */
+  (function buildWall() {
+    const ROWS = 15;       // 行数：多出来的被图样框截掉，保证大窗口和手机竖屏都铺得满
+    const PER_ROW = 10;    // 每行条数：保证每行都比图样框宽
+    const SEED = 20261219; // 固定随机种子（改它就换一种排列）
+    const SPREAD = 3.2;    // 最晚一条的错开延迟（秒）：镜头拉远 4.4 秒、飞行 1.2 秒，最后一条约 4 + 1.2 秒后落位，之后静止
+    // 下面四个是估算值（单位 em），只用来算“这一条离中心多远”，不影响排版
+    const HALF_W = 30;     // 画面半宽
+    const HALF_H = 12.5;   // 画面半高
+    const COL_EM = 8.7;    // 每列宽度
+    const ROW_EM = 2.3;    // 每行高度
+
+    const wall = document.querySelector('[data-wall]');
+    if (!wall) return;
+    const src = Array.prototype.slice.call(wall.querySelectorAll('.wall__item')).map(function (el) {
+      return { y: el.querySelector('.wall__y').textContent, n: el.querySelector('.wall__n').textContent };
+    });
+    const N = src.length;
+    if (N < 2) return;
+
+    // 固定种子的随机数（mulberry32）
+    let state = SEED >>> 0;
+    function rand() {
+      state = (state + 0x6D2B79F5) >>> 0;
+      let t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    // 洗牌袋：16 条各出现一次再洗下一袋，所以每条出现的次数几乎相同；
+    // 挑的时候避开左边两个和正上方那个，袋里没有合适的就取第一个
+    const picks = [];
+    let bag = [];
+    for (let k = 0; k < ROWS * PER_ROW; k++) {
+      if (!bag.length) {
+        for (let i = 0; i < N; i++) bag.push(i);
+        for (let i = N - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = bag[i];
+          bag[i] = bag[j];
+          bag[j] = tmp;
+        }
+      }
+      let at = 0;
+      for (let b = 0; b < bag.length; b++) {
+        const c = bag[b];
+        if (c !== picks[k - 1] && c !== picks[k - 2] && c !== picks[k - PER_ROW]) {
+          at = b;
+          break;
+        }
+      }
+      picks.push(bag.splice(at, 1)[0]);
+    }
+
+    function unit(v) { // 限制在 -1 到 1
+      return Math.max(-1, Math.min(1, v));
+    }
+    function span(className, text) {
+      const el = document.createElement('span');
+      el.className = className;
+      el.textContent = text;
+      return el;
+    }
+
+    const frag = document.createDocumentFragment();
+    const order = []; // 每条和它离中心的远近，下面按这个排队分配延迟
+    for (let r = 0; r < ROWS; r++) {
+      const row = document.createElement('div');
+      row.className = 'wall__row';
+      const line = document.createElement('div');
+      line.className = 'wall__line';
+      line.style.setProperty('--shift', ((rand() * 2 - 1) * 4).toFixed(2) + 'em');
+      for (let c = 0; c < PER_ROW; c++) {
+        const s = src[picks[r * PER_ROW + c]];
+        const x = (c - (PER_ROW - 1) / 2) * COL_EM; // 相对中心的位置（em）
+        const y = (r - (ROWS - 1) / 2) * ROW_EM;
+        const dist = Math.sqrt(Math.pow(x / HALF_W, 2) + Math.pow(y / HALF_H, 2));
+        const item = document.createElement('span');
+        item.className = 'wall__item';
+        item.style.setProperty('--fx', (unit(x / HALF_W) * 2.4 + (rand() - 0.5)).toFixed(2));
+        item.style.setProperty('--fy', (unit(y / HALF_H) * 1.2 + (rand() - 0.5) * 0.6).toFixed(2));
+        item.appendChild(span('wall__y', s.y));
+        item.appendChild(span('wall__d', '·'));
+        item.appendChild(span('wall__n', s.n));
+        line.appendChild(item);
+        order.push({ item: item, key: dist + rand() * 0.15 });
+      }
+      row.appendChild(line);
+      frag.appendChild(row);
+    }
+    // 按离中心的远近排队，再按排名分配延迟：越靠中心越早；指数 0.75 让越往后到得越密（出现节奏由疏到密，不会在最后挤成一团）
+    order.sort(function (p, q) { return p.key - q.key; });
+    order.forEach(function (o, i) {
+      o.item.style.setProperty('--d', (SPREAD * Math.pow(i / (order.length - 1), 0.75)).toFixed(2) + 's');
+    });
+    wall.textContent = '';
+    wall.appendChild(frag);
+    wall.classList.add('is-built');
+  })();
 
   const root = document.querySelector('[data-showcase]');
   if (!root) return;

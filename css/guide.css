@@ -246,20 +246,14 @@
   text-align: center;
 }
 
-/* ---------- 展示图样（卡片里的点线图） ----------
-   结构：.showcase__art > svg.art > 两层 g（外层 .art__zoom 管缩放，里层 .art__pan 管水平平移），图形都放在里层。
-   没在播放时是完整的全景静止画面。轮播在播放、且这张卡是当前卡（脚本给它加 .is-current）时，镜头：
-   推近到左端 → 从左扫到右 → 拉远回到全景，首尾相接，总时长 = 每张停留时间 − 滑入等待（--art-delay）。
-   暂停时镜头停在当前位置（靠 --art-play，与圆点的填充条同一套暂停逻辑）；.is-idle（自动播放从没开始）与 .is-finished（播完）时是静止画面。
-   其余卡片的图样沿用这套结构，只需在自己的 svg 上改这几个变量：
-   --art-cx / --art-cy 镜头中心（= viewBox 的中心），--art-zoom 推近倍数，
-   --art-pan-a / --art-pan-b 扫描起点 / 终点处画面的水平偏移（单位是 SVG 用户单位，= 镜头中心 x − 起点或终点的 x）。
-   节点脉冲的时刻用 --u（0–1，镜头扫到它的时刻占扫描时长的比例）；它是按 art-pan 中间那一段的缓动折算的，改那条曲线要重算 --u。 */
+/* ---------- 展示图样（卡片里的图） ----------
+   .showcase__art 是卡片里放图样的框：撑满标题下面的空间，左右边缘羽化。
+   --art-delay 是卡片滑入后再开始动的等待时间；--art-play 控制动画走不走（自动播放开着、轮播在屏幕里且这张是当前卡时才 running，
+   暂停时停在当前帧，与圆点的填充条同一套暂停逻辑）。
+   语言长廊这张卡用的是下面的“字墙”，其余六张卡的图样还没做。
+   原来的横轴时间线图样（点线 + 推近扫过拉远的镜头）已在 2026-12-19 被字墙取代，旧版见提交 14f61bf。 */
 .showcase__art {
-  --art-light: color-mix(in srgb, var(--accent) 35%, #fff); /* 最浅的陶土色 */
-  --art-deep: color-mix(in srgb, var(--accent) 72%, #000); /* 最深的陶土色 */
   --art-delay: 0.8s; /* 卡片滑入后再开始动：滑动 1 秒，0.8 秒时已走完约 92% */
-  --_art-d: calc(var(--showcase-dur) - var(--art-delay)); /* 镜头一圈的时长：刚好在这张停留结束、下一张开始滑动时回到全景 */
   --art-play: paused;
   position: relative;
   flex: 1 1 auto;
@@ -276,124 +270,113 @@
   --art-play: running;
 }
 
-.showcase__art .art {
-  --art-cx: 500px;
-  --art-cy: 150px;
-  --art-zoom: 2;
-  --art-pan-a: 430px;
-  --art-pan-b: -430px;
+/* ---------- 字墙（2026-12-19，用户要求，取代原来的横轴图样）：语言长廊卡片 ----------
+   结构：.showcase__art--wall > .wall > .wall__row ×15 > .wall__line > .wall__item ×10（js/guide.js 的 buildWall 生成，共 150 条；
+   内容是 16 条“年份·语言名”按固定随机序重复）。没有脚本时 HTML 里只有 16 条，按 4×4 静态显示。
+   所有条目字号一样；每行比图样框宽，居中后两端被截断，各行再有一点横向错位（--shift）。
+   播放时（卡片是当前卡，且自动播放不在 idle / finished）：
+   ① 镜头拉远：整面字墙从放大 2.4 倍缩回 1 倍（wall-zoom，4.4 秒，缓入缓出）。放大时只看得到中心附近，越拉越多的字露出来；
+   ② 每条在自己的时刻飞入（wall-fly 1.2 秒，先快后慢；wall-fade 0.45 秒更短，飞行途中就已看得见）：
+      起点是放大 1.7 倍并偏离落位（--fx / --fy，单位 em，大致朝外），时刻 --d 越靠近中心越早，所以出现节奏由疏到密、由里向外；
+   ③ 最晚一条约 5.2 秒落位，之后静止约 1.8 秒再切到下一张。
+   暂停靠 --art-play。景深模糊与飞行拖影还没做（第二步）。没在播放时是排满的完整字墙。 */
+.showcase__art--wall {
+  container-type: inline-size; /* 字号按图样框的宽度算（cqw） */
+  /* 四边羽化：左右各 7%、上下各 9%（两层渐变取交集），镜头放大时字不会被硬生生切断 */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+}
+
+.wall {
   position: absolute;
   inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* 行数比图样框高，居中后上下被截断 */
+  font-size: clamp(0.8125rem, 1.2vw + 0.3rem, 1.5rem); /* 不支持 cqw 的浏览器用这一行 */
+  font-size: clamp(0.8125rem, 2.2cqw, 1.5rem); /* 所有条目同一个字号：不太小，宽屏封顶 24px */
+  line-height: 1.2;
 }
 
-.art__zoom,
-.art__pan {
-  transform-box: view-box;
-  transform-origin: var(--art-cx) var(--art-cy);
+/* 没有脚本时：只有 HTML 里的 16 条，排成 4×4 */
+.wall:not(.is-built) {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-content: center;
+  justify-items: center;
+  row-gap: 1.4em;
+  padding: 0 3%;
 }
 
-/* 横轴：颜色由 svg 里的渐变（浅 → 中 → 深陶土色）给出 */
-.art__axis {
-  stroke-width: 2.4;
-  stroke-linecap: round;
+.wall__row {
+  flex: none;
+  display: flex;
+  justify-content: center; /* 一行比图样框宽时，两端等量溢出 */
+  align-items: center;
+  height: 2.3em;
 }
 
-/* 语言名：与语言长廊页里“Lisp”这类标题同一套字体（--font-display，字重 600）；同年多个就一行一个 */
-.art__name {
-  fill: var(--ink);
+.wall__line {
+  flex: none;
+  display: flex;
+  gap: 2.2em;
+  translate: var(--shift, 0em) 0; /* 每行各自一点横向错位 */
+}
+
+.wall__item {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  white-space: nowrap;
+}
+
+.wall__y {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.wall__d {
+  color: var(--accent);
+}
+
+/* 语言名：与语言长廊页里“Lisp”这类标题同一套字体与字重 */
+.wall__n {
+  color: var(--ink);
   font-family: var(--font-display);
-  font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  text-anchor: middle;
 }
 
-.art__year {
-  fill: var(--ink-soft);
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-  text-anchor: middle;
-}
-
-/* 节点：颜色由 --a（浅 → 中）和 --b（中 → 深）两段混出，随年代由浅到深陶土色 */
-.art__node {
-  --_c: color-mix(in srgb, var(--art-deep) calc(var(--b) * 100%), color-mix(in srgb, var(--accent) calc(var(--a) * 100%), var(--art-light)));
-  /* 镜头扫到这个点的时刻（提前 0.15 秒起势）：延迟 + 起点 20% + 比例 × 扫描占的 56% */
-  --_at: calc(var(--art-delay) + (0.2 + var(--u) * 0.56) * var(--_art-d) - 0.15s);
-}
-
-.art__dot {
-  fill: var(--_c);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.art__halo {
-  fill: none;
-  stroke: var(--_c);
-  stroke-opacity: 0.35;
-  stroke-width: 1.5;
-}
-
-.art__ripple {
-  fill: none;
-  stroke: var(--_c);
-  stroke-width: 1.5;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-/* 动画只在"自动播放开着或暂停在中途 + 这张是当前卡"时挂上；backwards：等待期间停在第一帧（= 静止画面） */
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .art__zoom {
-  animation: art-zoom var(--_art-d) var(--art-delay) backwards;
-}
-
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .art__pan {
-  animation: art-pan var(--_art-d) var(--art-delay) backwards;
-}
-
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .art__dot {
-  animation: art-dot 0.9s var(--_at) ease-in-out backwards;
-}
-
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .art__ripple {
-  animation: art-ripple 1.4s var(--_at) ease-out backwards;
-}
-
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current :is(.art__zoom, .art__pan, .art__dot, .art__ripple) {
+/* 动画只在“自动播放开着或暂停在中途 + 这张是当前卡”时挂上；backwards：等待期间停在第一帧 */
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall.is-built {
+  animation: wall-zoom 4.4s var(--art-delay) cubic-bezier(0.45, 0, 0.2, 1) backwards;
   animation-play-state: var(--art-play);
 }
 
-/* 缩放：推近 → 停留 → 拉远，两头用对称的缓入缓出 */
-@keyframes art-zoom {
-  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-  24% { transform: scale(var(--art-zoom)); animation-timing-function: linear; }
-  74% { transform: scale(var(--art-zoom)); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-  100% { transform: scale(1); }
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall.is-built .wall__item {
+  animation:
+    wall-fly 1.2s calc(var(--art-delay) + var(--d, 0s)) cubic-bezier(0.16, 1, 0.3, 1) backwards,
+    wall-fade 0.45s calc(var(--art-delay) + var(--d, 0s)) ease-out backwards;
+  animation-play-state: var(--art-play);
 }
 
-/* 平移：先滑向起点（边推近边落到第一个点上）→ 从左扫到右（中间这段 cubic-bezier(0.45, 0, 0.55, 1)，--u 按它折算）→ 回到中心 */
-@keyframes art-pan {
-  0% { transform: translateX(0); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
-  20% { transform: translateX(var(--art-pan-a)); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
-  76% { transform: translateX(var(--art-pan-b)); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-  100% { transform: translateX(0); }
+@keyframes wall-zoom {
+  from { transform: scale(2.4); }
+  to { transform: none; }
 }
 
-/* 镜头扫到某个点时：点轻轻鼓一下，外圈涟漪扩散淡出 */
-@keyframes art-dot {
-  0%, 100% { transform: scale(1); }
-  30% { transform: scale(1.5); }
+@keyframes wall-fly {
+  from { transform: translate(calc(var(--fx, 0) * 1em), calc(var(--fy, 0) * 1em)) scale(1.7); }
+  to { transform: none; }
 }
 
-@keyframes art-ripple {
-  0% { opacity: 0.55; transform: scale(1); }
-  100% { opacity: 0; transform: scale(3.2); }
+@keyframes wall-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* ---------- 底部控件：圆点胶囊 + 播放 / 暂停按钮 ---------- */
@@ -620,10 +603,8 @@
     transition: none;
   }
 
-  .art__zoom,
-  .art__pan,
-  .art__dot,
-  .art__ripple {
+  .wall,
+  .wall__item {
     animation: none !important;
   }
 }
