@@ -154,7 +154,7 @@
      再封顶 90rem，并且不窄于 40rem（窗口又宽又矮时，宁可略高一点，也不让卡片缩成一条） */
   --showcase-card-max: max(40rem, min(90rem, calc((100svh - var(--nav-h, 44px) - 6rem) * 1.6)));
   /* 以下三个由 js/guide.js 的 AUTOPLAY_MS、MOVE_MS、MOVE_EASE 写入，这里的值只是没有脚本时的兜底 */
-  --showcase-dur: 7s; /* 每张停留时间 */
+  --showcase-dur: 8.5s; /* 每张停留时间 */
   --showcase-move: 900ms; /* 切换一张的动画时长（圆点变形用；卡片滑动由脚本按同一时长驱动） */
   --showcase-ease: cubic-bezier(0.4, 0, 0.2, 1); /* 与 js/guide.js 的 MOVE_EASE 保持一致（脚本加载后会用脚本里的值覆盖） */
 
@@ -219,7 +219,8 @@
      宽度铺满轨道；高度随窗口宽度走（约宽度的 1.15 倍），下限 28rem（保证标题、图样不挤到一起），上限不超过窗口可见高度 */
   min-height: 28rem;
   height: clamp(28rem, 115vw, 100svh - var(--nav-h, 44px) - 4rem);
-  padding: clamp(2rem, 1.5rem + 2vw, 3.5rem) var(--space-s); /* 上下对称；吸附时指示器会浮在卡片内容上面，这是 Apple 的做法，不用为它留位置 */
+  --card-pad-y: clamp(2rem, 1.5rem + 2vw, 3.5rem); /* 卡片上下内边距（字墙要用它延伸到卡片底边） */
+  padding: var(--card-pad-y) var(--space-s); /* 上下对称；吸附时指示器会浮在卡片内容上面，这是 Apple 的做法，不用为它留位置 */
   border: 1px solid var(--line);
   border-radius: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
   background: var(--card-bg);
@@ -271,23 +272,25 @@
 }
 
 /* ---------- 字墙（2026-12-19，用户要求，取代原来的横轴图样）：语言长廊卡片 ----------
-   结构：.showcase__art--wall > .wall > .wall__row ×15 > .wall__line > .wall__item ×10（js/guide.js 的 buildWall 生成，共 150 条；
+   结构：.showcase__art--wall > .wall > .wall__row ×19 > .wall__line > .wall__item ×11（js/guide.js 的 buildWall 生成，共 209 条；
    内容是 16 条“年份·语言名”按固定随机序重复）。没有脚本时 HTML 里只有 16 条，按 4×4 静态显示。
    所有条目字号一样；每行比图样框宽，居中后两端被截断，各行再有一点横向错位（--shift）。
    播放时（卡片是当前卡，且自动播放不在 idle / finished）：
-   ① 镜头拉远：整面字墙从放大 2.4 倍缩回 1 倍（wall-zoom，4.4 秒，缓入缓出）。放大时只看得到中心附近，越拉越多的字露出来；
+   ① 镜头拉远：整面字墙从放大 2.4 倍缩回 1 倍（wall-zoom，6 秒，缓入缓出）。放大时只看得到中心附近，越拉越多的字露出来；
    ② 背景（.is-bg，约一半）开头就在：卡片滑入后整体淡入（wall-fade 0.9 秒，中心略早于边缘，--bd）；其余是空位（.is-fly），开头空着；
-   ③ 空位由飞入的字补上，每条在自己的时刻飞入（wall-fly 每条自己的时长 --t，约 0.75～1.1 秒，先快后慢；wall-fade 0.2 秒更短，飞行途中就已看得见）：
-      起点朝外偏离落位（--fx / --fy，单位 em，约 4～18em），并按深度放大（--s，约 1.3～3.6 倍，落位时都回到 1 倍）；
+   ③ 空位由飞入的字补上，每条在自己的时刻飞入（wall-fly 每条自己的时长 --t，约 1.6～2.4 秒，先快后慢，起步比之前柔和；wall-fade 0.35 秒更短，飞行途中就已看得见）：
+      起点朝外偏离落位（--fx / --fy，单位 em，约 8～32em），并按深度放大（--s，约 1.3～3.6 倍，落位时都回到 1 倍）；
       近的又大又远又快，远的小而近，所以有远近的速度差；时刻 --d 越靠近中心越早，并分成一批一批的爆发，节奏由疏到密、由里向外；
-   ④ 最晚一条约 5 秒落位，之后静止约 2 秒再切到下一张。
+   ④ 最晚一条约 7 秒落位，之后静止约 1.5 秒再切到下一张（每张停留 8.5 秒）；
+   ⑤ 字墙延伸到卡片底边（吃掉卡片的下内边距），字在卡片底边自然渐隐，不再在底部留一条空白（2026-12-19，用户选的方案 A）。
    暂停靠 --art-play。景深模糊与飞行拖影还没做（第二步）。没在播放时是排满的完整字墙。 */
 .showcase__art--wall {
   container-type: inline-size; /* 字号按图样框的宽度算（cqw） */
-  /* 四边羽化：左右各 7%、上下各 9%（两层渐变取交集），镜头放大时字不会被硬生生切断 */
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  margin-bottom: calc(var(--card-pad-y) * -1); /* 延伸到卡片底边，抵消卡片的下内边距 */
+  /* 四边羽化：左右各 7%、上 9%、下 12%（两层渐变取交集），镜头放大时字不会被硬生生切断 */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 88%, transparent);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 88%, transparent);
   mask-composite: intersect;
 }
 
@@ -297,8 +300,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center; /* 行数比图样框高，居中后上下被截断 */
-  font-size: clamp(0.8125rem, 1.2vw + 0.3rem, 1.5rem); /* 不支持 cqw 的浏览器用这一行 */
-  font-size: clamp(0.8125rem, 2.2cqw, 1.5rem); /* 所有条目同一个字号：不太小，宽屏封顶 24px */
+  font-size: clamp(0.75rem, 0.95vw + 0.3rem, 1.125rem); /* 不支持 cqw 的浏览器用这一行 */
+  font-size: clamp(0.75rem, 1.7cqw, 1.125rem); /* 所有条目同一个字号：比之前小一档（原 2.2cqw、封顶 24px），宽屏封顶 18px */
   line-height: 1.2;
 }
 
@@ -355,7 +358,7 @@
 
 /* 动画只在“自动播放开着或暂停在中途 + 这张是当前卡”时挂上；backwards：等待期间停在第一帧 */
 .showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall.is-built {
-  animation: wall-zoom 4.4s var(--art-delay) cubic-bezier(0.45, 0, 0.2, 1) backwards;
+  animation: wall-zoom 6s var(--art-delay) cubic-bezier(0.45, 0, 0.2, 1) backwards;
   animation-play-state: var(--art-play);
 }
 
@@ -368,8 +371,8 @@
 /* 空位：开头是空的（backwards 让等待期间停在透明的第一帧），由飞入的字补上 */
 .showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall.is-built .wall__item.is-fly {
   animation:
-    wall-fly var(--t, 0.7s) calc(var(--art-delay) + var(--d, 0s)) cubic-bezier(0.2, 0.85, 0.15, 1) backwards,
-    wall-fade 0.2s calc(var(--art-delay) + var(--d, 0s)) ease-out backwards;
+    wall-fly var(--t, 0.7s) calc(var(--art-delay) + var(--d, 0s)) cubic-bezier(0.25, 0.6, 0.2, 1) backwards,
+    wall-fade 0.35s calc(var(--art-delay) + var(--d, 0s)) ease-out backwards;
   animation-play-state: var(--art-play);
 }
 
