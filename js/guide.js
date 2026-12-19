@@ -30,14 +30,20 @@
   /* ---------- 语言长廊卡片的字墙（2026-12-19，用户要求，取代原来的横轴图样） ----------
      数据源是 guide.html 里 [data-wall] 下的 16 条“年份·语言名”。这里用固定随机序把它们重复排成 ROWS 行 × PER_ROW 列（共 150 条），
      字号一样；每行有一点横向错位，两端被图样框截断。随机用固定种子（SEED），每次打开页面排列都一样，方便对照调整。
-     每条带三个变量交给 css/guide.css 的动画：--d 飞入的错开延迟（秒，越靠近中心越早，镜头拉远时由里向外铺开），
-     --fx / --fy 飞行起点相对落位的偏移（单位 em，朝外，距离随深度变化）；--s 起点放大倍数、--t 单条飞行时长（都随深度变化：近的又大又快）。
+     150 个位置分两类（2026-12-19，用户提出）：约一半是“背景”（.is-bg），开头就在，卡片滑入后整体淡入；其余是“空位”（.is-fly），
+     开头是空的，之后由飞入的字补上。这样飞入的字有背景作参照，看得出速度。空位撒得开：同一行最多连着 2 个，也没有 2×2 的大块空白。
+     每条空位带变量交给 css/guide.css 的动画：--d 飞入的错开延迟（秒，越靠近中心越早，镜头拉远时由里向外铺开），
+     --fx / --fy 飞行起点相对落位的偏移（单位 em，朝外，距离随深度变化）；--s 起点放大倍数、--t 单条飞行时长（都随深度变化：近的又大又快）；
+     每条背景带 --bd（淡入的错开延迟，中心略早于边缘）。
      没有本脚本时，HTML 里的 16 条按 4×4 静态显示。 */
   (function buildWall() {
     const ROWS = 15;       // 行数：多出来的被图样框截掉，保证大窗口和手机竖屏都铺得满
     const PER_ROW = 10;    // 每行条数：保证每行都比图样框宽
     const SEED = 20261219; // 固定随机种子（改它就换一种排列）
-    const SPREAD = 3.1;    // 最晚一条的错开延迟（秒）：最后一条约 0.8 + 3.1 + 1.1 ≈ 5 秒落位，与镜头拉远（4.4 秒，从 0.8 秒起）基本同时停稳，之后静止
+    const SPREAD = 2.5;    // 飞入这批字的错开范围（秒）：最后一条约 0.8 + 0.6 + 2.5 + 1.1 ≈ 5 秒落位，与镜头拉远（4.4 秒，从 0.8 秒起）基本同时停稳，之后静止
+    const FLY_START = 0.6; // 第一批飞入的延迟（秒，从卡片滑入后的 0.8 秒起算）：先让背景淡入一会儿，再开始有字飞来补空位
+    const BG_RATIO = 0.35; // 先按这个概率随机定背景；“避免大块空白”的规则会把一部分空位改回背景，所以最终大约一半一半（模拟：74 条空位 / 76 条背景）
+    const BG_STAGGER = 0.5; // 背景淡入时，边缘比中心晚多少秒（0 = 完全同时）
     const WAVE = 0.3;      // 出场分批的间隔（秒）：同一批几乎同时飞进来，形成一阵一阵的爆发，而不是均匀地一条条出现
     const NEAR = 18;       // 最近一条（深度 1）飞行起点离落位的距离（em）；最远一条（深度 0）约 4em
     const FAR = 4;
@@ -103,6 +109,7 @@
 
     const frag = document.createDocumentFragment();
     const order = []; // 每条和它离中心的远近，下面按这个排队分配延迟
+    const gaps = [];  // 每个位置是不是空位（true = 空位，由飞入的字补上；false = 背景）
     for (let r = 0; r < ROWS; r++) {
       const row = document.createElement('div');
       row.className = 'wall__row';
@@ -115,40 +122,53 @@
         const y = (r - (ROWS - 1) / 2) * ROW_EM;
         const dist = Math.sqrt(Math.pow(x / HALF_W, 2) + Math.pow(y / HALF_H, 2));
         const item = document.createElement('span');
-        item.className = 'wall__item';
-        // 深度：0 最远，1 最近（取幂让近的少一些，更显得“偶尔有一个擦着眼睛飞过”）
-        const z = Math.pow(rand(), 1.5);
-        // 飞行方向：从画面中心指向这一条（正中间的没有方向，随机取一个），再加一点角度的随机
-        let nx;
-        let ny;
-        if (dist < 0.08) {
-          const a = rand() * Math.PI * 2;
-          nx = Math.cos(a);
-          ny = Math.sin(a);
+        // 背景还是空位：大约一半是背景；同一行已经连着 2 个空位、或左边与正上方都是空位时，这一个改成背景，避免大块空白
+        const k = r * PER_ROW + c;
+        let gap = rand() >= BG_RATIO;
+        const leftGap = c > 0 && gaps[k - 1];
+        const left2Gap = c > 1 && gaps[k - 2];
+        const aboveGap = r > 0 && gaps[k - PER_ROW];
+        if (gap && ((leftGap && left2Gap) || (leftGap && aboveGap))) gap = false;
+        gaps[k] = gap;
+        if (gap) {
+          item.className = 'wall__item is-fly';
+          // 深度：0 最远，1 最近（取幂让近的少一些，更显得“偶尔有一个擦着眼睛飞过”）
+          const z = Math.pow(rand(), 1.5);
+          // 飞行方向：从画面中心指向这一条（正中间的没有方向，随机取一个），再加一点角度的随机
+          let nx;
+          let ny;
+          if (dist < 0.08) {
+            const a = rand() * Math.PI * 2;
+            nx = Math.cos(a);
+            ny = Math.sin(a);
+          } else {
+            nx = x / HALF_W / dist;
+            ny = y / HALF_H / dist;
+          }
+          const reach = FAR + (NEAR - FAR) * z * z; // 距离随深度加速变大：近的一条飞得很远
+          item.style.setProperty('--fx', ((nx + (rand() - 0.5) * 0.5) * reach).toFixed(2));
+          item.style.setProperty('--fy', ((ny + (rand() - 0.5) * 0.5) * reach * 0.6).toFixed(2)); // 画面比较扁，纵向少飞一点
+          item.style.setProperty('--s', (SCALE_FAR + (SCALE_NEAR - SCALE_FAR) * z).toFixed(2));
+          item.style.setProperty('--t', (DUR_FAR - (DUR_FAR - DUR_NEAR) * z).toFixed(2) + 's');
         } else {
-          nx = x / HALF_W / dist;
-          ny = y / HALF_H / dist;
+          item.className = 'wall__item is-bg';
+          item.style.setProperty('--bd', (BG_STAGGER * Math.min(1, dist)).toFixed(2) + 's');
         }
-        const reach = FAR + (NEAR - FAR) * z * z; // 距离随深度加速变大：近的一条飞得很远
-        item.style.setProperty('--fx', ((nx + (rand() - 0.5) * 0.5) * reach).toFixed(2));
-        item.style.setProperty('--fy', ((ny + (rand() - 0.5) * 0.5) * reach * 0.6).toFixed(2)); // 画面比较扁，纵向少飞一点
-        item.style.setProperty('--s', (SCALE_FAR + (SCALE_NEAR - SCALE_FAR) * z).toFixed(2));
-        item.style.setProperty('--t', (DUR_FAR - (DUR_FAR - DUR_NEAR) * z).toFixed(2) + 's');
         item.appendChild(span('wall__y', s.y));
         item.appendChild(span('wall__d', '·'));
         item.appendChild(span('wall__n', s.n));
         line.appendChild(item);
-        order.push({ item: item, key: dist + rand() * 0.15 });
+        if (gap) order.push({ item: item, key: dist + rand() * 0.3 }); // 只给空位排队；随机量加大一点，免得飞入的顺序一圈一圈太规整
       }
       row.appendChild(line);
       frag.appendChild(row);
     }
-    // 按离中心的远近排队，再按排名分配延迟：越靠中心越早；指数 0.6 让越往后到得越密（出现节奏由疏到密），
+    // 空位按离中心的远近排队，再按排名分配延迟：越靠中心越早；指数 0.6 让越往后到得越密（出现节奏由疏到密），
     // 再把延迟吸附到最近的一“批”（WAVE），同批的几乎同时飞进来
     order.sort(function (p, q) { return p.key - q.key; });
     order.forEach(function (o, i) {
       const t = SPREAD * Math.pow(i / (order.length - 1), 0.6);
-      const d = Math.round(t / WAVE) * WAVE + rand() * 0.12;
+      const d = FLY_START + Math.round(t / WAVE) * WAVE + rand() * 0.12;
       o.item.style.setProperty('--d', d.toFixed(2) + 's');
     });
     wall.textContent = '';
