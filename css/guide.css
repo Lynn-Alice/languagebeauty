@@ -285,72 +285,75 @@
       近的又大又远又快，远的小而近，所以有远近的速度差；时刻 --d 越靠近中心越早，并分成一批一批的爆发，节奏由疏到密、由里向外；
    ④ 最晚一条约 7 秒落位，之后静止约 1.5 秒再切到下一张（每张停留 8.5 秒）；
    ⑤ 字墙框盖满整张卡片（2026-12-19，用户要求；取代上一版的“延伸到卡片底边”），标题浮在它上面，字一直铺到卡片边；
-   ⑥ 标题后面有渐进模糊与渐隐（见下面“标题后的渐进模糊”）。
+   ⑥ 标题与字墙的层次靠两件事：字墙整体调淡（见下面三个 --wall-* 变量）；四边加一圈淡淡的渐进模糊，像相机暗角，越往中间越清晰，标题在上边缘的模糊带里（见“四边的渐进模糊”）。
    暂停靠 --art-play。景深模糊与飞行拖影还没做（第二步）。没在播放时是排满的完整字墙。 */
 .showcase__art--wall {
   container-type: size; /* 字号按图样框的宽（cqw）和高（cqh）算；框盖满整张卡片，尺寸与内容无关，可以用 size 容器 */
   /* 盖满整张卡片（2026-12-19，用户要求）：标题浮在上面，字一直铺到卡片边，由卡片圆角裁切；
-     不再做边缘羽化，顶部由下面的“标题后的渐进模糊”和渐隐接手 */
+     不再做边缘羽化；标题和字墙之间的层次靠颜色（下面三个 --wall-* 变量）加四边的淡模糊 */
   position: absolute;
   inset: 0;
   min-height: 0;
   margin: 0;
+  border-radius: inherit; /* 与卡片圆角一致，自己裁切：字墙在做缩放动画，只靠卡片的 overflow 裁切时圆角处可能漏出字 */
+  isolation: isolate;
+  /* 字墙的颜色（2026-12-19，用户选定方案 A）：标题是近黑（--ink），字墙调淡，二者深浅差拉开，标题自然浮在上面。
+     语言名约 40% 近黑混卡片底色（对白底约 2.6:1，与标题的深浅比约 7:1），年份更淡，间隔点用淡陶土色；
+     字墙只是氛围背景，不承担阅读，变淡不影响可读性。想更淡就降百分比，想更清楚就升。 */
+  --wall-name: color-mix(in srgb, var(--ink) 40%, var(--card-bg));
+  --wall-year: color-mix(in srgb, var(--ink-soft) 30%, var(--card-bg));
+  --wall-dot: color-mix(in srgb, var(--accent) 40%, var(--card-bg));
   -webkit-mask-image: none;
   mask-image: none;
 }
 
-/* ---------- 标题后的渐进模糊（2026-12-19，用户要求，照首页 css/home.css 的 .pblur）----------
-   标题压在字墙上会很难读。在卡片上半部叠 3 层高斯模糊（backdrop-filter）：越靠近顶部（标题所在）越模糊，
-   向下逐渐过渡到清晰；再配一层从卡片底色到透明的顶部渐隐（::after），字墙就退成了标题后面柔和的背景。
-   与首页的区别：方向反过来（首页在底部、这里在顶部）；模糊半径 3 / 7 / 14px 沿用首页。
-   只覆盖卡片上面 55% 的区域：backdrop-filter 的计算量和面积成正比。
-   每层的 --a 是“完全模糊”到哪里为止，--c 是“逐渐过渡到清晰”在哪里结束（都从该层的顶边起算）。
-   字墙在动，模糊层每一帧都要重算，若实测掉帧，可以只留 2 层，或缩小覆盖面积。不支持 backdrop-filter 的浏览器只有渐隐。 */
-.wall-blur {
+/* ---------- 四边的渐进模糊（2026-12-19，用户提出，效仿首页的 .pblur，像相机暗角）----------
+   3 层 backdrop-filter 叠加，每层只出现在卡片四边的一圈里：最靠边缘最模糊，往中间逐层淡出，中间区域保持清晰；
+   标题在上边缘的模糊带里，背后的字被糊成淡淡的一团，对比度就出来了；背景整体观感不变。
+   每层的遮罩是上、下、左、右四条线性渐变的并集（mask-image 多层默认是叠加），各边深度都用 cqh 计量，所以四边离边缘的距离一致；
+   --b 是这一层的模糊半径，--a 是“完全模糊”到离边缘多远（cqh），--c 是“逐渐过渡到清晰”在离边缘多远结束（cqh）。
+   三层叠起来，最边缘的等效模糊约 11px，往中间逐渐减弱；想更淡就减小 --b，想让标题那一带更糊就加大 --c。
+   字墙在动，模糊层每帧都要重算，若实测掉帧，可只留 2 层。不支持 backdrop-filter 的浏览器没有这一圈模糊，只剩颜色的层次。 */
+.wall-vignette {
   --b: 0px;
-  --a: 0%;
-  --c: 30%;
+  --a: 0;
+  --c: 16;
+  --_a: calc(var(--a) * 1cqh);
+  --_c: calc(var(--c) * 1cqh);
   position: absolute;
-  inset: 0 0 45% 0;
+  inset: 0;
   z-index: 1;
   pointer-events: none;
   -webkit-backdrop-filter: blur(var(--b));
   backdrop-filter: blur(var(--b));
-  -webkit-mask-image: linear-gradient(to bottom, #000 var(--a), transparent var(--c));
-  mask-image: linear-gradient(to bottom, #000 var(--a), transparent var(--c));
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 var(--_a), transparent var(--_c)),
+    linear-gradient(to top, #000 var(--_a), transparent var(--_c)),
+    linear-gradient(to right, #000 var(--_a), transparent var(--_c)),
+    linear-gradient(to left, #000 var(--_a), transparent var(--_c));
+  mask-image:
+    linear-gradient(to bottom, #000 var(--_a), transparent var(--_c)),
+    linear-gradient(to top, #000 var(--_a), transparent var(--_c)),
+    linear-gradient(to right, #000 var(--_a), transparent var(--_c)),
+    linear-gradient(to left, #000 var(--_a), transparent var(--_c));
 }
 
-.wall-blur--1 {
-  --b: 3px;
-  --a: 36%;
-  --c: 90%;
+.wall-vignette--1 {
+  --b: 2.5px;
+  --a: 12;
+  --c: 38;
 }
 
-.wall-blur--2 {
-  --b: 7px;
-  --a: 18%;
-  --c: 66%;
+.wall-vignette--2 {
+  --b: 5px;
+  --a: 6;
+  --c: 26;
 }
 
-.wall-blur--3 {
-  --b: 14px;
-  --a: 0%;
-  --c: 44%;
-}
-
-.showcase__art--wall::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1; /* 与模糊层同层，DOM 顺序在它们后面，所以盖在模糊之上 */
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    var(--card-bg) 3%,
-    color-mix(in srgb, var(--card-bg) 78%, transparent) 14%,
-    color-mix(in srgb, var(--card-bg) 38%, transparent) 26%,
-    transparent 42%
-  );
+.wall-vignette--3 {
+  --b: 10px;
+  --a: 0;
+  --c: 16;
 }
 
 .wall {
@@ -400,18 +403,18 @@
 }
 
 .wall__y {
-  color: var(--ink-soft);
+  color: var(--wall-year);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
 
 .wall__d {
-  color: var(--accent);
+  color: var(--wall-dot);
 }
 
 /* 语言名：与语言长廊页里“Lisp”这类标题同一套字体与字重 */
 .wall__n {
-  color: var(--ink);
+  color: var(--wall-name);
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -0.02em;

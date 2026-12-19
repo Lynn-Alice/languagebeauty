@@ -123,10 +123,10 @@
                 <span class="wall__item"><span class="wall__y">2014</span><span class="wall__d">·</span><span class="wall__n">Swift</span></span>
                 <span class="wall__item"><span class="wall__y">2015</span><span class="wall__d">·</span><span class="wall__n">Rust</span></span>
               </div>
-              <!-- 标题后面的渐进模糊（照首页的 .pblur）：3 层从卡片顶部向下，越靠近标题越模糊；见 css/guide.css 的“标题后的渐进模糊” -->
-              <div class="wall-blur wall-blur--1" aria-hidden="true"></div>
-              <div class="wall-blur wall-blur--2" aria-hidden="true"></div>
-              <div class="wall-blur wall-blur--3" aria-hidden="true"></div>
+              <!-- 四边的渐进模糊（像相机暗角，3 层，越靠边缘越模糊、中间清晰），标题在上边缘的模糊带里；字墙颜色见 css/guide.css 的 --wall-*，模糊见“四边的渐进模糊” -->
+              <div class="wall-vignette wall-vignette--1" aria-hidden="true"></div>
+              <div class="wall-vignette wall-vignette--2" aria-hidden="true"></div>
+              <div class="wall-vignette wall-vignette--3" aria-hidden="true"></div>
             </div>
           </li>
           <li class="showcase__card" role="group" aria-roledescription="slide" aria-label="第 2 张，共 7 张">
