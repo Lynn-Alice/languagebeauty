@@ -286,7 +286,10 @@
    ④ 最晚一条约 7 秒落位，之后静止约 1.5 秒再切到下一张（每张停留 8.5 秒）；
    ⑤ 字墙框盖满整张卡片（2026-12-19，用户要求；取代上一版的“延伸到卡片底边”），标题浮在它上面，字一直铺到卡片边；
    ⑥ 标题与字墙的层次靠两件事：字墙整体调淡（见下面三个 --wall-* 变量）；四边加一圈淡淡的渐进模糊，像相机暗角，越往中间越清晰，标题在上边缘的模糊带里（见“四边的渐进模糊”）。
-   暂停靠 --art-play。景深模糊与飞行拖影还没做（第二步）。没在播放时是排满的完整字墙。 */
+   ⑦ 飞入的字带模糊与沿飞行方向的拉伸（2026-12-19，用户要求）：起点的模糊半径 --bl 随深度（近的更糊），拉伸倍数 --st 随这一条离镜头中心的远近
+      （越远越大，中心附近几乎不变），拉伸方向 --ang 就是飞行方向；二者都随飞行回到 0 与 1，且和位移用同一条缓动，
+      所以模糊始终和“离落位还剩多远”成正比，落位时模糊消失、跟背景一起动（wall-fly 管位移与拉伸，wall-focus 管模糊）；
+   暂停靠 --art-play。没在播放时是排满的完整字墙。 */
 .showcase__art--wall {
   container-type: size; /* 字号按图样框的宽（cqw）和高（cqh）算；框盖满整张卡片，尺寸与内容无关，可以用 size 容器 */
   /* 盖满整张卡片（2026-12-19，用户要求）：标题浮在上面，字一直铺到卡片边，由卡片圆角裁切；
@@ -355,6 +358,21 @@
   --b: 10px;
   --a: 0;
   --c: 16;
+}
+
+/* 播放时四边模糊晚一点才淡入（2026-12-19，用户提出，为了和镜头后移、字飞入错开高负载）：
+   镜头后移（wall-zoom）0.8～6.8 秒，飞入的字约 1.4～7 秒落位，这段时间字墙每帧都在变，backdrop-filter 要每帧重算；
+   所以前面不要，等镜头快停稳（缓动在末段已很慢）再淡入：从 --art-delay + 5.2 秒（约 6 秒）起，淡 1.2 秒，之后字墙静止，模糊层几乎不花钱。
+   只在“正在播放的当前卡”上挂；其余状态（没在播放、播完停住、别的卡）仍是一直都在的完整模糊。
+   backwards：等待期间停在透明的第一帧；暂停时与字墙同步停住。 */
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall-vignette {
+  animation: wall-vignette-in 1.2s calc(var(--art-delay) + 5.2s) ease-out backwards;
+  animation-play-state: var(--art-play);
+}
+
+@keyframes wall-vignette-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .wall {
@@ -439,6 +457,17 @@
     wall-fly var(--t, 0.7s) calc(var(--art-delay) + var(--d, 0s)) cubic-bezier(0.25, 0.6, 0.2, 1) backwards,
     wall-fade 0.35s calc(var(--art-delay) + var(--d, 0s)) ease-out backwards;
   animation-play-state: var(--art-play);
+  will-change: transform, opacity; /* 提前提成独立图层，位移、拉伸、淡入交给合成线程（2026-12-19，掉帧后加） */
+}
+
+/* 只有够近的字（脚本加了 is-blur）才做模糊动画；模糊半径远处本来就小，不做，省一半 filter 重绘 */
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall.is-built .wall__item.is-fly.is-blur {
+  animation:
+    wall-fly var(--t, 0.7s) calc(var(--art-delay) + var(--d, 0s)) cubic-bezier(0.25, 0.6, 0.2, 1) backwards,
+    wall-fade 0.35s calc(var(--art-delay) + var(--d, 0s)) ease-out backwards,
+    wall-focus var(--t, 0.7s) calc(var(--art-delay) + var(--d, 0s)) cubic-bezier(0.25, 0.6, 0.2, 1) backwards;
+  animation-play-state: var(--art-play);
+  will-change: transform, opacity, filter;
 }
 
 @keyframes wall-zoom {
@@ -446,9 +475,22 @@
   to { transform: none; }
 }
 
+/* 位移 + 放大 + 沿飞行方向的拉伸：拉伸写成“转到飞行方向 → 沿 x 拉长 → 转回来”，所以字本身不会被转歪；
+   终点必须写成和起点同样的函数列表（角度保持不变、其余回到恒等），否则浏览器会把两个 rotate 一起转回 0，拉伸方向在飞行中途就偏了 */
 @keyframes wall-fly {
-  from { transform: translate(calc(var(--fx, 0) * 1em), calc(var(--fy, 0) * 1em)) scale(var(--s, 1.7)); }
-  to { transform: none; }
+  from {
+    transform: translate(calc(var(--fx, 0) * 1em), calc(var(--fy, 0) * 1em)) scale(var(--s, 1.7))
+      rotate(var(--ang, 0rad)) scale(var(--st, 1), 1) rotate(calc(var(--ang, 0rad) * -1));
+  }
+  to {
+    transform: translate(0em, 0em) scale(1) rotate(var(--ang, 0rad)) scale(1, 1) rotate(calc(var(--ang, 0rad) * -1));
+  }
+}
+
+/* 飞入时的“对焦”：从模糊（--bl，随深度）回到清晰；与 wall-fly 同一条缓动，模糊和离落位的剩余距离成正比 */
+@keyframes wall-focus {
+  from { filter: blur(var(--bl, 0px)); }
+  to { filter: blur(0px); }
 }
 
 @keyframes wall-fade {
@@ -681,7 +723,8 @@
   }
 
   .wall,
-  .wall__item {
+  .wall__item,
+  .wall-vignette {
     animation: none !important;
   }
 }

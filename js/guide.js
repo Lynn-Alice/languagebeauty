@@ -34,6 +34,8 @@
      开头是空的，之后由飞入的字补上。这样飞入的字有背景作参照，看得出速度。空位撒得开：同一行、同一列最多连着 2 个，也没有 2×2 的大块空白。
      每条空位带变量交给 css/guide.css 的动画：--d 飞入的错开延迟（秒，越靠近中心越早，镜头拉远时由里向外铺开），
      --fx / --fy 飞行起点相对落位的偏移（单位 em，朝外，距离随深度变化）；--s 起点放大倍数、--t 单条飞行时长（都随深度变化：近的又大又快）；
+     --bl 起点的模糊半径（px，随深度：近的更糊）、--st 沿飞行方向的拉伸倍数（随离中心的远近：越远越大，中心附近几乎不变）、--ang 飞行方向的角度（rad），
+     飞行中模糊与拉伸一起回到 0 与 1，落位时消失（2026-12-19，用户要求）；
      每条背景带 --bd（淡入的错开延迟，中心略早于边缘）。
      没有本脚本时，HTML 里的 16 条按 4×4 静态显示。 */
   (function buildWall() {
@@ -51,6 +53,12 @@
     const SCALE_NEAR = 3.6; // 最近一条起点放大倍数（落位时都回到 1 倍，字号保持一致）
     const DUR_FAR = 2.4;    // 最远一条的飞行时长（秒）
     const DUR_NEAR = 1.6;   // 最近一条的飞行时长（秒）：近的仍然比远的快，但不再一闪而过
+    const BLUR_MIN_Z = 0.4; // 只给深度达到这个值的字做模糊（约占飞入字的一半）；更远的字模糊本来就很小，不做，省掉一半的 filter 动画（2026-12-19，掉帧后加）
+    const BLUR_FAR = 1.2;   // 刚好达到 BLUR_MIN_Z 的那一条起点的模糊半径（px，是字自己的坐标系里的值，会随放大倍数一起变大）；近的更糊，像镜头前虚焦的东西
+    const BLUR_NEAR = 3.2;  // 最近一条起点的模糊半径（px）；模糊随飞行逐渐减弱，落位时归零
+    const STRETCH_MAX = 1.0;  // 离中心最远处的最大额外拉伸（1.0 = 起点处被沿飞行方向拉长到 2 倍，落位时回到 1 倍）
+    const STRETCH_DIST = 1.2; // 离中心多远（归一化后的距离）时拉伸达到最大；比它近的按幂函数缓缓增大
+    const STRETCH_POW = 1.6;  // 幂指数：越大，中心附近越“老实”，拉伸越集中在边缘
     // 下面四个是估算值（单位 em），只用来算“这一条离中心多远”，不影响排版
     const HALF_W = 39;     // 画面半宽
     const HALF_H = 16;     // 画面半高
@@ -147,10 +155,22 @@
             ny = y / HALF_H / dist;
           }
           const reach = FAR + (NEAR - FAR) * z * z; // 距离随深度加速变大：近的一条飞得很远
-          item.style.setProperty('--fx', ((nx + (rand() - 0.5) * 0.5) * reach).toFixed(2));
-          item.style.setProperty('--fy', ((ny + (rand() - 0.5) * 0.5) * reach * 0.6).toFixed(2)); // 画面比较扁，纵向少飞一点
+          const fx = (nx + (rand() - 0.5) * 0.5) * reach;
+          const fy = (ny + (rand() - 0.5) * 0.5) * reach * 0.6; // 画面比较扁，纵向少飞一点
+          item.style.setProperty('--fx', fx.toFixed(2));
+          item.style.setProperty('--fy', fy.toFixed(2));
           item.style.setProperty('--s', (SCALE_FAR + (SCALE_NEAR - SCALE_FAR) * z).toFixed(2));
           item.style.setProperty('--t', (DUR_FAR - (DUR_FAR - DUR_NEAR) * z).toFixed(2) + 's');
+          // 飞行时的模糊与拉伸（2026-12-19，用户要求）。下面只用 z、dist、fx、fy 算出来，没有再调用 rand()，所以固定种子下整面字墙的排列与延迟都不变。
+          // 模糊：近的起点更糊，随飞行减弱，落位时归零（动画见 css/guide.css 的 wall-focus）；
+          // 拉伸：沿飞行方向（fx、fy 连线）拉长，倍数随这一条离镜头中心的远近：越近越小、越远越大；落位时回到 1 倍（动画见 wall-fly）
+          // 只有够近的字才带 is-blur（CSS 只给它们挂 wall-focus）；半径从 BLUR_FAR 按深度线性涨到 BLUR_NEAR
+          if (z >= BLUR_MIN_Z) {
+            item.classList.add('is-blur');
+            item.style.setProperty('--bl', (BLUR_FAR + (BLUR_NEAR - BLUR_FAR) * (z - BLUR_MIN_Z) / (1 - BLUR_MIN_Z)).toFixed(2) + 'px');
+          }
+          item.style.setProperty('--st', (1 + STRETCH_MAX * Math.pow(Math.min(dist / STRETCH_DIST, 1), STRETCH_POW)).toFixed(2));
+          item.style.setProperty('--ang', Math.atan2(fy, fx).toFixed(3) + 'rad');
         } else {
           item.className = 'wall__item is-bg';
           item.style.setProperty('--bd', (BG_STAGGER * Math.min(1, dist)).toFixed(2) + 's');
