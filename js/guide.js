@@ -296,6 +296,8 @@
       finished = false;
       playing = true;
       everPlayed = true;
+      cards.forEach(function (card) { card.classList.remove('is-seen'); }); // 重播：每张卡都重新从第一帧播
+      cards.forEach(function (card) { card.classList.remove('has-played'); });
       goTo(0, true);
       sync();
       return;
@@ -311,8 +313,21 @@
 
   /* ---------- 状态同步 ---------- */
 
+  // 这张卡的图样动画一走出等待期（animationstart）就打上 .has-played；滚动驱动的视差不算。
+  // 不用 getAnimations() 事后查：动画只有 backwards 填充，播完就不再“生效”，查不到（2026-12-20，手动拉回仍切回首帧的原因）
+  root.addEventListener('animationstart', function (e) {
+    const card = e.target.closest ? e.target.closest('.showcase__card') : null;
+    if (!card) return;
+    const anim = e.target.getAnimations ? e.target.getAnimations().filter(function (a) { return a.animationName === e.animationName; })[0] : null;
+    if (anim && anim.timeline && anim.timeline !== document.timeline) return;
+    card.classList.add('has-played');
+  });
+
   // 当前张的圆点拉长，其余收成小圆点
   function setActive(i) {
+    // 离开一张已经开始播过的卡：标记 is-seen，以后再回到它就停在尾帧，不从第一帧重播（css/guide.css 的动画选择器里排除了 .is-seen）。
+    // 要在换 .is-current 之前判断，因为一换动画就被摘掉了；只是路过、没开始播的卡不标记
+    if (i !== index && cards[index].classList.contains('has-played')) cards[index].classList.add('is-seen');
     index = i;
     cards.forEach(function (card, k) {
       card.classList.toggle('is-current', k === i);
@@ -423,6 +438,7 @@
     if (index >= COUNT - 1) {
       playing = false;
       finished = true;
+      cards[index].classList.add('is-seen'); // 最后一张已经走完：之后再回来也停在尾帧
       sync();
       return;
     }
@@ -434,6 +450,11 @@
     if (navigating) {
       armSettle();
       return;
+    }
+    // 不是脚本在滚，是读者用手、触控板拖动：立刻暂停自动播放（按钮变成“播放”，当前卡的动画和圆点填充条都停在当前帧）
+    if (playing) {
+      playing = false;
+      sync();
     }
     if (scrollFrame) return;
     scrollFrame = requestAnimationFrame(function () {

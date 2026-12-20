@@ -367,7 +367,7 @@
    半径从 0 起步时一开始几乎不花钱，也像对焦一样自然（2026-12-19，用户反馈“出现得太突兀，行程拉长，慢慢变糊”）。
    只在“正在播放的当前卡”上挂；其余状态（没在播放、播完停住、别的卡）仍是一直都在的完整模糊。
    backwards：等待期间停在透明的第一帧；暂停时与字墙同步停住。 */
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall-vignette {
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .wall-vignette {
   animation: wall-vignette-in 2.8s calc(var(--art-delay) + 2.9s) cubic-bezier(0.45, 0, 0.55, 1) backwards;
   animation-play-state: var(--art-play);
 }
@@ -508,8 +508,9 @@
   letter-spacing: -0.02em;
 }
 
-/* 动画只在“自动播放开着或暂停在中途 + 这张是当前卡”时挂上；backwards：等待期间停在第一帧 */
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall.is-built {
+/* 动画只在“自动播放开着或暂停在中途 + 这张是当前卡 + 这张还没播过”时挂上；backwards：等待期间停在第一帧。
+   播过的卡（脚本给它加了 .is-seen）再回来就不再播，直接是尾帧，不会硬切回第一帧；点“重播”会清掉所有 .is-seen（2026-12-20，用户要求） */
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .wall.is-built {
   animation: wall-zoom 6s var(--art-delay) cubic-bezier(0.45, 0, 0.2, 1) backwards;
   animation-play-state: var(--art-play);
 }
@@ -519,7 +520,7 @@
    飞入的字（.is-fly）自己的淡入 wall-fade 0.35 秒不变。 */
 
 /* 空位：开头是空的（backwards 让等待期间停在透明的第一帧），由飞入的字补上 */
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall.is-built .wall__item.is-fly {
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .wall.is-built .wall__item.is-fly {
   animation:
     wall-fly var(--t, 0.7s) calc(var(--art-delay) + var(--d, 0s)) cubic-bezier(0.25, 0.6, 0.2, 1) backwards,
     wall-fade 0.35s calc(var(--art-delay) + var(--d, 0s)) ease-out backwards;
@@ -528,7 +529,7 @@
 }
 
 /* 只有够近的字（脚本加了 is-blur）才做模糊动画；模糊半径远处本来就小，不做，省一半 filter 重绘 */
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall.is-built .wall__item.is-fly.is-blur {
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .wall.is-built .wall__item.is-fly.is-blur {
   animation:
     wall-fly var(--t, 0.7s) calc(var(--art-delay) + var(--d, 0s)) cubic-bezier(0.25, 0.6, 0.2, 1) backwards,
     wall-fade 0.35s calc(var(--art-delay) + var(--d, 0s)) ease-out backwards,
