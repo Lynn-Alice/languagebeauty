@@ -217,6 +217,9 @@
   let visible = true;       // 轮播是否在屏幕里
   let navigating = false;   // 正在由脚本滚动：这期间不根据滚动位置改当前张，避免 7 → 1 时圆点一路闪过
   let settleTimer = 0;
+  let rewindTimer = 0;      // 倒带过渡的计时器（2026-12-20）
+  const REWIND_MS = 1000;   // 倒带过渡时长，取首页重播的 REWIND_MS（js/home.js），要和 css/guide.css 里 wall-rewind 等倒带动画的时长对上
+  const REPLAY_DELAY = '0.3s'; // 倒带停稳后到正式开播之间的短暂停顿（首页重播也是推回起点后先静一小会儿）：没有滑入过程，不需要原来的 0.8 秒
   let scrollFrame = 0;
   let slideFrame = 0;       // 脚本滚动动画的 requestAnimationFrame 编号，0 表示没有在滚
   const dots = [];
@@ -297,13 +300,16 @@
       playing = true;
       everPlayed = true;
       cards.forEach(function (card) { card.classList.remove('is-seen'); }); // 重播：每张卡都重新从第一帧播
-      cards.forEach(function (card) { card.classList.remove('has-played'); });
+      cards.forEach(function (card) { card.classList.remove('has-played'); endReplayState(card); });
       goTo(0, true);
       sync();
       return;
     }
     playing = !playing;
-    if (playing) everPlayed = true;
+    if (playing) {
+      everPlayed = true;
+      rewindCurrent(); // 当前卡是播过的（静止尾帧）：先倒带回第一帧再重播；没播过或播到一半暂停的，照常接着播
+    }
     sync();
   });
 
@@ -317,16 +323,44 @@
   // 不用 getAnimations() 事后查：动画只有 backwards 填充，播完就不再“生效”，查不到（2026-12-20，手动拉回仍切回首帧的原因）
   root.addEventListener('animationstart', function (e) {
     const card = e.target.closest ? e.target.closest('.showcase__card') : null;
-    if (!card) return;
+    if (!card || card.classList.contains('is-rewinding')) return; // 倒带动画不算“播过”
     const anim = e.target.getAnimations ? e.target.getAnimations().filter(function (a) { return a.animationName === e.animationName; })[0] : null;
     if (anim && anim.timeline && anim.timeline !== document.timeline) return;
     card.classList.add('has-played');
   });
 
+  // 倒带重播（2026-12-20，用户要求）：当前卡是播过的（.is-seen，静止尾帧），读者点“播放”时，
+  // 先用约 1 秒平稳地倒回第一帧（镜头推近、飞入字淡出、四边模糊收起，曲线和手感照首页的“重播”），停一小会儿再从头正式播；不是硬切，也不是整体淡入。
+  // 倒带结束的状态和正式动画的第一帧一致，所以交接时没有跳变。只重置当前这一张，其他卡不动
+  function rewindCurrent() {
+    const card = cards[index];
+    if (!card.classList.contains('is-seen') || reduced()) return;
+    card.classList.add('is-rewinding');
+    clearTimeout(rewindTimer);
+    rewindTimer = setTimeout(function () {
+      rewindTimer = 0;
+      card.classList.remove('is-rewinding', 'is-seen', 'has-played');
+      const art = card.querySelector('.showcase__art');
+      if (art) art.style.setProperty('--art-delay', REPLAY_DELAY);
+    }, REWIND_MS);
+  }
+
+  // 离开一张卡（或整轮重播）时，收掉倒带状态和缩短的等待时间，下次正常滑入时仍是原来的 0.8 秒
+  function endReplayState(card) {
+    if (cards[index] === card) {
+      clearTimeout(rewindTimer);
+      rewindTimer = 0;
+    }
+    card.classList.remove('is-rewinding');
+    const art = card.querySelector('.showcase__art');
+    if (art) art.style.removeProperty('--art-delay');
+  }
+
   // 当前张的圆点拉长，其余收成小圆点
   function setActive(i) {
     // 离开一张已经开始播过的卡：标记 is-seen，以后再回到它就停在尾帧，不从第一帧重播（css/guide.css 的动画选择器里排除了 .is-seen）。
     // 要在换 .is-current 之前判断，因为一换动画就被摘掉了；只是路过、没开始播的卡不标记
+    if (i !== index) endReplayState(cards[index]);
     if (i !== index && cards[index].classList.contains('has-played')) cards[index].classList.add('is-seen');
     index = i;
     cards.forEach(function (card, k) {

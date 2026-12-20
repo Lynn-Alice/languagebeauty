@@ -566,6 +566,44 @@
   to { opacity: 1; }
 }
 
+/* 倒带（2026-12-20，用户要求）：播过的卡（.is-seen，静止尾帧）点“播放”时，脚本给它加 .is-rewinding，约 1 秒内平稳地倒回第一帧（手感照首页的“重播”：js/home.js 的 REWIND_MS 1000ms、rewindEase = cubic-bezier(0.6, 0, 0.15, 1)，缓缓起步、长长地减速停下；第一版 0.38 秒的加速曲线太快太硬，用户反馈和硬切没区别），
+   然后脚本去掉 .is-seen 和 .is-rewinding，正式动画从同样的第一帧接着开始，所以交接没有跳变。
+   三样东西倒回去：镜头推近（wall-zoom 的反向）、飞入的字淡出、四边模糊收起（和正式动画第一帧一样是 0）。
+   不挂 animation-play-state：倒带只有一瞬间，不跟着暂停。时长要和 js/guide.js 里的 REWIND_MS（1000ms）对上。
+   “减少动态效果”时脚本不倒带，上面的 animation: none !important 也一并盖住。 */
+.showcase__card.is-rewinding .wall.is-built {
+  animation: wall-rewind 1s cubic-bezier(0.6, 0, 0.15, 1) forwards;
+}
+
+.showcase__card.is-rewinding .wall.is-built .wall__item.is-fly {
+  animation: wall-unfade 0.6s cubic-bezier(0.3, 0, 0.3, 1) forwards; /* 比镜头早一点淡完，镜头还在推的时候字已经退场（首页重播也是周围内容先淡出） */
+}
+
+.showcase__card.is-rewinding .wall-vignette {
+  animation: wall-vignette-out 1s cubic-bezier(0.6, 0, 0.15, 1) forwards;
+}
+
+@keyframes wall-rewind {
+  from { transform: none; }
+  to { transform: scale(2.4); }
+}
+
+@keyframes wall-unfade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes wall-vignette-out {
+  from {
+    -webkit-backdrop-filter: blur(var(--b));
+    backdrop-filter: blur(var(--b));
+  }
+  to {
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
+  }
+}
+
 /* ---------- 底部控件：圆点胶囊 + 播放 / 暂停按钮 ---------- */
 .showcase__controls {
   position: sticky;
