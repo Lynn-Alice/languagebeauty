@@ -383,6 +383,67 @@
   }
 }
 
+/* ---------- 取景框视差（2026-12-19，用户要求）：切换卡片时，三层有纵深 ----------
+   把卡片看成一个取景框，从侧面看分三层：取景框（卡片本身，最近）、标题（.showcase__title，中间）、背景层（.showcase__back，最远）。
+   卡片停在正中时三层对齐，没有任何偏移（播放时看不出效果）；切换时卡片按滚动速度走，标题和背景层走得慢一点，背景层更慢，
+   所以相对卡片看，它们总是比卡片“偏向屏幕中间”一点：右边进来的卡片里内容偏左，左边进来的偏右，到正中时归零。
+   做法：纯 CSS 的滚动驱动动画（animation-timeline），进度直接绑在轨道的滚动位置上——触控板拖多少视差就是多少，
+   松手吸附、点圆点、自动播放（脚本每帧改 scrollLeft）也都自动带动，不需要 JS；它跑在合成线程，不会比卡片慢一帧。
+   - 卡片上建一条具名时间线 --card-view（被轨道滚动驱动）；标题和背景层绑它。不能让它们各自用 view()：
+     它们的祖先里最近的滚动容器是卡片（overflow: hidden），会量错。
+   - view-timeline-inset 取 --showcase-inset：把“可视区”缩成刚好一张卡片宽，这样邻居卡片刚好在进度 0% / 100% 附近，
+     偏移量在卡片走一个“卡片宽 + 间隙”时刚好到最大值。
+   - 动画范围不用写：视图时间线的默认范围就是整个 cover（卡片刚碰到可视区一侧到完全离开另一侧），正中是 50%。
+   - 偏移量写在 .showcase 的两个变量里（cqw：标题按卡片宽，背景层按图样框宽，两者都约等于卡片宽），想调强弱只改这两个数。
+   - 只用 translate 属性，不碰 transform，所以不会和字墙的镜头动画（transform）打架；背景层单独包一层 .showcase__back，
+     是因为字墙和飞入字自己已经挂了动画，不能再叠一条。四边模糊属于取景框，留在背景层外面，不跟着背景层动。
+   - 背景层最多向两侧偏移 --depth-back，字墙每行比框宽，余量就是它的上限（粗估两侧各 25%～35%，没精确测过），加大前要看边缘会不会露空。
+   - 不支持滚动驱动动画的浏览器（@supports 判断）、系统开了“减少动态效果”的用户：不做视差，保持原来的滑动。
+   新做的卡片照这个约定：标题用 .showcase__title，图样的主体层包进 .showcase__back（见手册 4.4）。 */
+.showcase {
+  --depth-title: 7cqw; /* 标题在卡片走一整张的距离里，相对卡片多落后的距离 */
+  --depth-back: 18cqw; /* 背景层同上，落后得更多 */
+}
+
+/* 字墙那张卡的背景层要盖满整张卡片（原来 .wall 自己是 inset: 0，现在由这一层盖满，.wall 在它里面仍然 inset: 0） */
+.showcase__art--wall > .showcase__back {
+  position: absolute;
+  inset: 0;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .showcase__card {
+      view-timeline: --card-view inline;
+      view-timeline-inset: var(--showcase-inset);
+      container-type: inline-size; /* 标题的偏移按卡片宽（cqw）算；字墙那层的容器是图样框，不受影响 */
+    }
+
+    .showcase__title {
+      animation: showcase-depth-title 1ms linear both; /* 时间线下时长不起作用，Firefox 要求时长非零，所以写 1ms */
+      animation-timeline: --card-view; /* 不能写进上面的简写，要单独写 */
+    }
+
+    .showcase__back {
+      animation: showcase-depth-back 1ms linear both;
+      animation-timeline: --card-view;
+    }
+  }
+}
+
+/* 进度 0%：卡片刚从右边进来；50%：卡片在正中；100%：卡片已走到左边 */
+@keyframes showcase-depth-title {
+  0% { translate: calc(var(--depth-title) * -1) 0; }
+  50% { translate: 0 0; }
+  100% { translate: var(--depth-title) 0; }
+}
+
+@keyframes showcase-depth-back {
+  0% { translate: calc(var(--depth-back) * -1) 0; }
+  50% { translate: 0 0; }
+  100% { translate: var(--depth-back) 0; }
+}
+
 .wall {
   position: absolute;
   inset: 0;
