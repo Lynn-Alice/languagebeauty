@@ -279,7 +279,7 @@
    所有条目字号一样；每行比图样框宽，居中后两端被截断，各行再有一点横向错位（--shift）。
    播放时（卡片是当前卡，且自动播放不在 idle / finished）：
    ① 镜头拉远：整面字墙从放大 2.4 倍缩回 1 倍（wall-zoom，6 秒，缓入缓出）。放大时只看得到中心附近，越拉越多的字露出来；
-   ② 背景（.is-bg，约一半）开头就在：卡片滑入后整体淡入（wall-fade 0.9 秒，中心略早于边缘，--bd）；其余是空位（.is-fly），开头空着；
+    ② 背景（.is-bg，约一半）第一帧就在，不做淡入（2026-12-19，用户要求；原来是 wall-fade 0.9 秒、中心略早于边缘，--bd）；其余是空位（.is-fly），开头空着；
    ③ 空位由飞入的字补上，每条在自己的时刻飞入（wall-fly 每条自己的时长 --t，约 1.6～2.4 秒，先快后慢，起步比之前柔和；wall-fade 0.35 秒更短，飞行途中就已看得见）：
       起点朝外偏离落位（--fx / --fy，单位 em，约 8～32em），并按深度放大（--s，约 1.3～3.6 倍，落位时都回到 1 倍）；
       近的又大又远又快，远的小而近，所以有远近的速度差；时刻 --d 越靠近中心越早，并分成一批一批的爆发，节奏由疏到密、由里向外；
@@ -453,11 +453,9 @@
   animation-play-state: var(--art-play);
 }
 
-/* 背景：开头就在，整体淡入（时刻 = 卡片滑入等待 + 自己的 --bd） */
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall.is-built .wall__item.is-bg {
-  animation: wall-fade 0.9s calc(var(--art-delay) + var(--bd, 0s)) ease-out backwards;
-  animation-play-state: var(--art-play);
-}
+/* 背景：第一帧就在，不做淡入（2026-12-19，用户觉得字墙淡入不太好）。
+   原来是 wall-fade 0.9 秒、时刻 = 卡片滑入等待 + 自己的 --bd（中心略早于边缘）；现在背景字不挂任何动画，--bd 不再被用到（脚本仍会写，无害）。
+   飞入的字（.is-fly）自己的淡入 wall-fade 0.35 秒不变。 */
 
 /* 空位：开头是空的（backwards 让等待期间停在透明的第一帧），由飞入的字补上 */
 .showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current .wall.is-built .wall__item.is-fly {
