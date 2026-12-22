@@ -1,27 +1,28 @@
 // 语言家谱：节点与关系。关系只表示“受其影响”，方向为 来源 → 后代
 (() => {
-  // id, 名称, 年份, x, y, 大节点, 说明（年份为 0 表示长廊之外的“祖先”节点）
+  // id, 名称, 年份, x, y, 层级, 说明（年份为 0 表示长廊之外的“祖先”节点）
+  // 层级：2 中心（C），1 围成一圈的大节点，0 外侧的小节点
   const NODES = [
-    ['algol', 'ALGOL', 0, 800, 340, 1, '一脉过程式语言的老祖先。'],
-    ['lisp', 'Lisp', 1958, 590, 420, 1, '函数与列表的传统，Ruby 的闭包向它致意。'],
-    ['simula', 'Simula', 0, 1030, 340, 0, '把“类”和“对象”带进语言，C++ 从这里取经。'],
-    ['smalltalk', 'Smalltalk', 0, 1040, 570, 1, '“一切皆对象、给对象发消息”的代表。'],
-    ['c', 'C', 1972, 800, 660, 1, '语法被许多后来者沿用。'],
-    ['sql', 'SQL', 1974, 560, 580, 0, '源自关系模型，在这张图里自成一支。'],
-    ['objc', 'Objective-C', 1984, 1240, 650, 0, '在 C 上加入 Smalltalk 式的消息传递。'],
-    ['cpp', 'C++', 1985, 1070, 790, 1, '在 C 上加入类与对象。'],
-    ['perl', 'Perl', 0, 500, 250, 0, '擅长处理文本的脚本语言。'],
-    ['python', 'Python', 1991, 560, 750, 0, '还受 ABC 语言影响。'],
-    ['java', 'Java', 1995, 1250, 420, 1, '取了 C++ 的语法样貌，接口借鉴 Objective-C。'],
-    ['js', 'JavaScript', 1995, 1050, 180, 1, '还受 Scheme（Lisp 的一支）和 Self 影响。'],
-    ['php', 'PHP', 1995, 570, 120, 0, '为网页而生的脚本语言。'],
-    ['ruby', 'Ruby', 1995, 310, 340, 1, '融合了 Perl、Smalltalk、Lisp 等的长处。'],
-    ['csharp', 'C#', 2000, 1450, 560, 0, 'C 家族成员，与 Java 渊源很深。'],
-    ['go', 'Go', 2009, 800, 890, 0, '语法属 C 家族，声明与包借鉴 Pascal 一脉。'],
-    ['kotlin', 'Kotlin', 2011, 1450, 300, 0, '运行在 Java 平台上，也吸收了 C# 等的想法。'],
-    ['ts', 'TypeScript', 2012, 1290, 90, 0, '在 JavaScript 上加入静态类型。'],
-    ['swift', 'Swift', 2014, 210, 600, 0, '汲取了 Objective-C、Rust、Ruby、Python、C# 等的想法。'],
-    ['rust', 'Rust', 2015, 340, 860, 0, '借鉴 C++ 的内存管理手法，还受 Haskell、ML 影响。'],
+    ['algol', 'ALGOL', 0, 825, 230, 1, '一脉过程式语言的老祖先。'],
+    ['lisp', 'Lisp', 1958, 522, 360, 1, '函数与列表的传统，Ruby 的闭包向它致意。'],
+    ['simula', 'Simula', 0, 980, 175, 0, '把“类”和“对象”带进语言，C++ 从这里取经。'],
+    ['smalltalk', 'Smalltalk', 0, 522, 620, 1, '“一切皆对象、给对象发消息”的代表。'],
+    ['c', 'C', 1972, 825, 490, 2, '语法被许多后来者沿用。'],
+    ['sql', 'SQL', 1974, 1300, 860, 0, '源自关系模型，在这张图里自成一支。'],
+    ['objc', 'Objective-C', 1984, 575, 770, 0, '在 C 上加入 Smalltalk 式的消息传递。'],
+    ['cpp', 'C++', 1985, 825, 750, 1, '在 C 上加入类与对象。'],
+    ['perl', 'Perl', 0, 315, 273, 0, '擅长处理文本的脚本语言。'],
+    ['python', 'Python', 1991, 270, 627, 0, '还受 ABC 语言影响。'],
+    ['java', 'Java', 1995, 1128, 620, 1, '取了 C++ 的语法样貌，接口借鉴 Objective-C。'],
+    ['js', 'JavaScript', 1995, 1128, 360, 1, '还受 Scheme（Lisp 的一支）和 Self 影响。'],
+    ['php', 'PHP', 1995, 612, 180, 0, '为网页而生的脚本语言。'],
+    ['ruby', 'Ruby', 1995, 334, 514, 0, '融合了 Perl、Smalltalk、Lisp 等的长处。'],
+    ['csharp', 'C#', 2000, 1330, 726, 0, 'C 家族成员，与 Java 渊源很深。'],
+    ['go', 'Go', 2009, 1033, 852, 0, '语法属 C 家族，声明与包借鉴 Pascal 一脉。'],
+    ['kotlin', 'Kotlin', 2011, 1380, 524, 0, '运行在 Java 平台上，也吸收了 C# 等的想法。'],
+    ['ts', 'TypeScript', 2012, 1353, 217, 0, '在 JavaScript 上加入静态类型。'],
+    ['swift', 'Swift', 2014, 385, 841, 0, '汲取了 Objective-C、Rust、Ruby、Python、C# 等的想法。'],
+    ['rust', 'Rust', 2015, 510, 860, 0, '借鉴 C++ 的内存管理手法，还受 Haskell、ML 影响。'],
   ];
   const EDGES = ('algol-c algol-simula c-cpp simula-cpp c-objc smalltalk-objc cpp-java objc-java smalltalk-java ' +
     'java-js perl-ruby smalltalk-ruby lisp-ruby lisp-js c-python c-php perl-php java-php java-csharp cpp-csharp ' +
@@ -56,7 +57,7 @@
   };
   const still = Object.fromEntries(NODES.map((n) => [n[0], [0, 0]]));
   const lines = EDGES.map(([a, b]) => {
-    const line = { a, b, el: make('line', { pathLength: 1, class: byId[a][5] && byId[b][5] ? 'is-trunk' : '' }, svg) };
+    const line = { a, b, el: make('line', { pathLength: 1 }, svg) };
     place(line, still);
     return line;
   });
@@ -100,7 +101,7 @@
 
   NODES.forEach(([id, name, year, x, y, big]) => {
     const g = make('g', {
-      class: `node${big ? ' node--big' : ''}${year ? '' : ' node--ancestor'}`,
+      class: `node${big ? ' node--big' : ''}${big === 2 ? ' node--hub' : ''}${year ? '' : ' node--ancestor'}`,
       tabindex: 0, role: 'button', 'aria-pressed': 'false',
     }, svg);
     make('text', { x, y }, g).textContent = name;

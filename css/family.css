@@ -4,11 +4,11 @@
 .tree__map { display: block; width: 100%; max-width: 100rem; margin: var(--space-l, 2rem) auto 0; overflow: visible; }
 .tree__map line { stroke: var(--ink); stroke-width: 1; opacity: 0.16; stroke-linecap: round; transition: opacity 0.3s;
   stroke-dasharray: 1; animation: tree-draw 1.4s ease both; }
-.tree__map line.is-trunk { stroke-width: 2; opacity: 0.24; }
 .node { cursor: pointer; transition: opacity 0.3s; }
 .node text { fill: var(--ink-soft); font-size: 22px; text-anchor: middle; dominant-baseline: middle;
   paint-order: stroke; stroke: var(--bg); stroke-width: 10px; }
 .node--big text { fill: var(--ink); font-size: 36px; font-family: Georgia, "Songti SC", serif; }
+.node--hub text { font-size: 64px; }
 .node--ancestor text { font-style: italic; }
 .node:focus-visible text { text-decoration: underline; }
 /* 高亮时相关内容保持原样，其余一起淡出 */
