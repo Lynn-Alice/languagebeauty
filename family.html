@@ -46,20 +46,11 @@
         <p class="eyebrow">Language Map</p>
         <h1>语言版图</h1>
         <p class="lead">同样是写代码，各有所长。</p>
-        <p class="tree__hint">把鼠标停在一个分类或一种语言上；点击语言可查看说明。每种语言只放在一个主要用途下。</p>
+        <p class="tree__hint">把鼠标停在一个分类或一种语言上看归属；点击可跳到下面的故事。每种语言只放在一个主要用途下。</p>
       </div>
 
       <div class="container text-center">
       <svg class="tree__map" viewBox="100 50 1450 880" role="group" aria-label="编程语言用途分类图"></svg>
-      <div class="tree__card" aria-live="polite" hidden>
-        <h2></h2>
-        <p data-use></p>
-        <p data-note></p>
-        <p>来自：<span data-from></span></p>
-        <p>传给：<span data-to></span></p>
-        <a href="languages.html">到语言长廊看看</a>
-      </div>
-      <ul class="tree__list"></ul>
       </div>
     </section>
 
@@ -87,6 +78,164 @@
               <h3>TypeScript <small>2012</small></h3>
               <p class="chapter__body">网页程序越写越大，没有类型标注的代码越来越难维护。微软在 JavaScript 之上加入静态类型：写的时候帮你检查错误，编译后仍是普通的 JavaScript。</p>
               <p><a href="languages.html#typescript">去长廊看看 ›</a></p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter section" id="server">
+      <div class="container story">
+        <header class="story__side">
+          <div class="stack reveal">
+            <h2>Server</h2>
+            <p class="chapter__tagline">撑起网站背后。</p>
+            <p class="chapter__meta">4 种语言</p>
+          </div>
+        </header>
+        <div class="story__body">
+          <p class="chapter__body reveal">页面背后要有程序处理请求、读写数据、拼出网页。这一类里，有人追求稳，有人图上手快，有人想写得开心，有人只要简单。</p>
+          <article class="story__item" id="java">
+            <div class="stack reveal">
+              <h3>Java <small>1995</small></h3>
+              <p class="chapter__body">它的语法样貌取自 C++，接口借鉴 Objective-C。程序先编译成字节码，再由各个平台上的虚拟机执行，所以说“一次编写，到处运行”。强类型和严谨的面向对象，让大型团队协作更可靠。</p>
+              <p><a href="languages.html#java">去长廊看看 ›</a></p>
+            </div>
+          </article>
+          <article class="story__item" id="php">
+            <div class="stack reveal">
+              <h3>PHP <small>1995</small></h3>
+              <p class="chapter__body">Rasmus Lerdorf 起初只是写了一组维护个人主页的小工具，后来它长成可以直接嵌进 HTML 的服务器端语言。门槛低、部署简单，WordPress 就是用它写的。</p>
+              <p><a href="languages.html#php">去长廊看看 ›</a></p>
+            </div>
+          </article>
+          <article class="story__item" id="ruby">
+            <div class="stack reveal">
+              <h3>Ruby <small>1995</small></h3>
+              <p class="chapter__body">松本行弘想做一门让程序员写起来开心的语言，融合了 Perl、Smalltalk、Lisp 等的长处。一切皆对象，后来的 Ruby on Rails 让它成为快速开发网站的代表。</p>
+              <p><a href="languages.html#ruby">去长廊看看 ›</a></p>
+            </div>
+          </article>
+          <article class="story__item" id="go">
+            <div class="stack reveal">
+              <h3>Go <small>2009</small></h3>
+              <p class="chapter__body">Google 内部的大型服务需要一门简单的语言。Go 语法属 C 家族，声明与包借鉴 Pascal 一脉；编译飞快，用 goroutine 和 channel 把并发写得清清楚楚。</p>
+              <p><a href="languages.html#go">去长廊看看 ›</a></p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter section" id="app">
+      <div class="container story">
+        <header class="story__side">
+          <div class="stack reveal">
+            <h2>Apps</h2>
+            <p class="chapter__tagline">装进口袋和桌面。</p>
+            <p class="chapter__meta">4 种语言</p>
+          </div>
+        </header>
+        <div class="story__body">
+          <p class="chapter__body reveal">手机和电脑上的应用，常常跟着平台走。这一类的故事，是几大平台怎样一步步换上更省心的语言。</p>
+          <article class="story__item" id="objc">
+            <div class="stack reveal">
+              <h3>Objective-C <small>1984</small></h3>
+              <p class="chapter__body">在 C 上加入 Smalltalk 式的消息传递：对象之间互相“发送消息”。它随 NeXT 进入苹果，在 Swift 出现之前，一直是开发苹果应用的主力。</p>
+              <p><a href="languages.html#objc">去长廊看看 ›</a></p>
+            </div>
+          </article>
+          <article class="story__item" id="csharp">
+            <div class="stack reveal">
+              <h3>C# <small>2000</small></h3>
+              <p class="chapter__body">微软的 C 家族成员，吸收了 C++ 与 Java 的经验，又不断加入 LINQ、async/await 等新特性。它常用来写 Windows 应用和 Unity 游戏。</p>
+              <p><a href="languages.html#csharp">去长廊看看 ›</a></p>
+            </div>
+          </article>
+          <article class="story__item" id="kotlin">
+            <div class="stack reveal">
+              <h3>Kotlin <small>2011</small></h3>
+              <p class="chapter__body">JetBrains 希望 Java 开发者写得更少、错得更少。它运行在 Java 平台上，也吸收了 C# 等的想法；2017 年 Google 宣布官方支持，它随后成为 Android 开发的首选语言。</p>
+              <p><a href="languages.html#kotlin">去长廊看看 ›</a></p>
+            </div>
+          </article>
+          <article class="story__item" id="swift">
+            <div class="stack reveal">
+              <h3>Swift <small>2014</small></h3>
+              <p class="chapter__body">苹果为 Objective-C 找的现代接班人，汲取了 Objective-C、Rust、Ruby、Python、C# 等的想法。“可选类型”把空值问题放进类型系统，让编译器提前提醒你。</p>
+              <p><a href="languages.html#swift">去长廊看看 ›</a></p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter section" id="system">
+      <div class="container story">
+        <header class="story__side">
+          <div class="stack reveal">
+            <h2>Systems</h2>
+            <p class="chapter__tagline">贴着机器写。</p>
+            <p class="chapter__meta">3 种语言</p>
+          </div>
+        </header>
+        <div class="story__body">
+          <p class="chapter__body reveal">操作系统、游戏引擎、基础设施，都在意速度和对内存的掌控。这一类一直在回答：怎样既快，又不出错。</p>
+          <article class="story__item" id="c">
+            <div class="stack reveal">
+              <h3>C <small>1972</small></h3>
+              <p class="chapter__body">Dennis Ritchie 在贝尔实验室设计了它。关键字很少，却足以写出整个操作系统；指针让程序员直接和内存对话。它的语法被许多后来者沿用。</p>
+              <p><a href="languages.html#c">去长廊看看 ›</a></p>
+            </div>
+          </article>
+          <article class="story__item" id="cpp">
+            <div class="stack reveal">
+              <h3>C++ <small>1985</small></h3>
+              <p class="chapter__body">Bjarne Stroustrup 在 C 上加入类与对象，又有了模板和更强的抽象，同时坚持一条原则：没用到的特性，不该拖慢程序。</p>
+              <p><a href="languages.html#cpp">去长廊看看 ›</a></p>
+            </div>
+          </article>
+          <article class="story__item" id="rust">
+            <div class="stack reveal">
+              <h3>Rust <small>2015</small></h3>
+              <p class="chapter__body">它借鉴 C++ 的内存管理手法，还受 Haskell、ML 影响。“所有权”规则在编译期检查内存使用，不靠垃圾回收，也能避开许多常见的内存错误。</p>
+              <p><a href="languages.html#rust">去长廊看看 ›</a></p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter section" id="data">
+      <div class="container story">
+        <header class="story__side">
+          <div class="stack reveal">
+            <h2>Data &amp; AI</h2>
+            <p class="chapter__tagline">向数据发问。</p>
+            <p class="chapter__meta">3 种语言</p>
+          </div>
+        </header>
+        <div class="story__body">
+          <p class="chapter__body reveal">从早期的人工智能研究，到查询数据库，再到机器学习，这一类关心的是怎样表达想法、从数据里得到答案。</p>
+          <article class="story__item" id="lisp">
+            <div class="stack reveal">
+              <h3>Lisp <small>1958</small></h3>
+              <p class="chapter__body">John McCarthy 的 Lisp 把代码和数据写成同一种括号结构，早年是人工智能研究的常用语言。递归、垃圾回收等看家本领，影响了许多后来者。</p>
+              <p><a href="languages.html#lisp">去长廊看看 ›</a></p>
+            </div>
+          </article>
+          <article class="story__item" id="sql">
+            <div class="stack reveal">
+              <h3>SQL <small>1974</small></h3>
+              <p class="chapter__body">建立在 Edgar Codd 的关系模型之上。你只说想要什么，怎么高效地找到，交给数据库决定。</p>
+              <p><a href="languages.html#sql">去长廊看看 ›</a></p>
+            </div>
+          </article>
+          <article class="story__item" id="python">
+            <div class="stack reveal">
+              <h3>Python <small>1991</small></h3>
+              <p class="chapter__body">Guido van Rossum 的 Python 受 ABC 语言影响，用缩进表示结构，看重可读性。它上手简单，又撑起了科学计算和人工智能。</p>
+              <p><a href="languages.html#python">去长廊看看 ›</a></p>
             </div>
           </article>
         </div>

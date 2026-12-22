@@ -16,12 +16,6 @@
 .node:focus-visible text { text-decoration: underline; }
 /* 高亮时相关内容保持原样，其余一起淡出 */
 .has-selection .node:not(.is-lit), .has-selection line:not(.is-lit) { opacity: 0.12; }
-.tree__card { max-width: 36rem; margin: 2rem auto 0; }
-.tree__list { display: none; list-style: none; padding: 0; text-align: left; }
-.tree__list li { border-top: 1px solid rgb(20 20 19 / 0.12); padding-block: 1rem; }
-.tree__list h3 { margin-top: 1rem; }
-.tree__list small { color: var(--ink-soft); font-weight: 400; }
-
 /* 分类故事：左窄右宽，左侧标题滚动时停住 */
 .story { display: grid; grid-template-columns: 16rem minmax(0, 38rem); justify-content: center; gap: var(--space-l); }
 .story__side { position: sticky; top: calc(var(--nav-offset) + 1rem); align-self: start; }
@@ -37,8 +31,7 @@
 @keyframes lit-in { from { opacity: 0; } }
 
 @media (max-width: 900px) {
-  .tree__card, .tree__hint { display: none; }
-  .tree__list { display: block; margin-top: 3rem; }
+  .tree__hint { display: none; }
   .tree__map { max-width: 32rem; margin-inline: auto; }
   .tree__map .node text { font-size: 16px; stroke-width: 6px; }
   .tree__map .node--cat text { font-size: 26px; }
