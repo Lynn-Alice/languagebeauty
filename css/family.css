@@ -2,9 +2,8 @@
 .tree { padding-top: var(--space-l); } /* 页首高度与语言长廊一致 */
 .tree__hint { color: var(--ink-soft); }
 .tree__map { --leaf: #6f6e69; display: block; width: 100%; max-width: 100rem; margin: var(--space-l, 2rem) auto 0; overflow: visible; }
-.tree__map line { stroke: var(--ink); stroke-width: 1; opacity: 0.12; stroke-linecap: round; transition: opacity 0.3s;
-  stroke-dasharray: 1; animation: tree-draw 1.4s ease both; }
-.tree__map line.is-trunk { stroke-width: 2; opacity: 0.23; stroke-dasharray: none; animation: none; } /* 中心五根线直接出现 */
+.tree__map line { stroke: var(--ink); stroke-width: 1; opacity: 0.12; stroke-linecap: round; transition: opacity 0.3s; }
+.tree__map line.is-trunk { stroke-width: 2; opacity: 0.23; }
 .node { cursor: pointer; transition: opacity 0.3s; }
 .node text { fill: var(--leaf); font-size: 22px; text-anchor: middle; dominant-baseline: middle;
   paint-order: stroke; stroke: var(--bg); stroke-width: 10px; }
@@ -22,12 +21,14 @@
 .tree__list h3 { margin-top: 1rem; }
 .tree__list small { color: var(--ink-soft); font-weight: 400; }
 
-@keyframes tree-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* 开场：连线和文字从里到外逐渐显示 */
+.tree__map line, .node:not(.node--root) { animation: lit-in var(--t) ease-out var(--d) backwards; }
+@keyframes lit-in { from { opacity: 0; } }
 
 @media (max-width: 900px) {
   .tree__map, .tree__card, .tree__hint { display: none; }
   .tree__list { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tree__map line { animation: none; }
+  .tree__map line, .node:not(.node--root) { animation: none; }
 }

@@ -87,8 +87,15 @@
     el.setAttribute('x2', x2 - dx * t);
     el.setAttribute('y2', y2 - dy * t);
   };
+  // 从里到外显示：中间铺开得快，越往外越慢、淡入越柔，像一束光散成一片
+  const reveal = (el, x, y) => {
+    const r = Math.min(Math.hypot(x - ROOT.x, y - ROOT.y) / 600, 1); // 0 为中心，1 为最外圈
+    el.style.setProperty('--d', `${0.7 * r * r}s`);
+    el.style.setProperty('--t', `${0.2 + 0.5 * r}s`);
+  };
+
   links.forEach((link) => {
-    link.el = make('line', { pathLength: 1, class: link.trunk ? 'is-trunk' : '' }, svg);
+    reveal(link.el = make('line', { pathLength: 1, class: link.trunk ? 'is-trunk' : '' }, svg), (link.a.x + link.b.x) / 2, (link.a.y + link.b.y) / 2);
     place(link);
   });
 
@@ -138,6 +145,7 @@
     make('text', { x: n.x, y: n.y }, g).textContent = n.name;
     n.el = g;
     if (n === ROOT) return;
+    reveal(g, n.x, n.y);
     // 用途写在远离中心的一侧
     if (n.use) make('text', { x: n.x, y: n.y + (n.y < ROOT.y ? -32 : 32), class: 'node__use' }, g).textContent = n.use;
     g.addEventListener('pointerenter', (e) => {
