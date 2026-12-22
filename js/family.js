@@ -44,17 +44,21 @@
   const heirs = (id) => EDGES.filter((e) => e[0] === id).map((e) => e[1]);
   const names = (ids) => ids.map((i) => byId[i][1]).join('、') || '—';
 
+  // 按两端节点当前的位置摆放连线，两端留白不压住文字
+  const place = ({ a, b, el }, off) => {
+    const [x1, y1] = [byId[a][3] + off[a][0], byId[a][4] + off[a][1]];
+    const [x2, y2] = [byId[b][3] + off[b][0], byId[b][4] + off[b][1]];
+    const t = Math.min(58 / Math.hypot(x2 - x1, y2 - y1), 0.3);
+    el.setAttribute('x1', x1 + (x2 - x1) * t);
+    el.setAttribute('y1', y1 + (y2 - y1) * t);
+    el.setAttribute('x2', x2 - (x2 - x1) * t);
+    el.setAttribute('y2', y2 - (y2 - y1) * t);
+  };
+  const still = Object.fromEntries(NODES.map((n) => [n[0], [0, 0]]));
   const lines = EDGES.map(([a, b]) => {
-    const [, , , x1, y1] = byId[a];
-    const [, , , x2, y2] = byId[b];
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    const t = Math.min(58 / len, 0.3); // 两端留白，不压住文字
-    const el = make('line', {
-      x1: x1 + (x2 - x1) * t, y1: y1 + (y2 - y1) * t,
-      x2: x2 - (x2 - x1) * t, y2: y2 - (y2 - y1) * t,
-      pathLength: 1, class: byId[a][5] && byId[b][5] ? 'is-trunk' : '',
-    }, svg);
-    return { a, b, el };
+    const line = { a, b, el: make('line', { pathLength: 1, class: byId[a][5] && byId[b][5] ? 'is-trunk' : '' }, svg) };
+    place(line, still);
+    return line;
   });
 
   let selected = null;
@@ -94,6 +98,29 @@
   });
   svg.addEventListener('click', () => selected && select(selected));
   document.addEventListener('keydown', (e) => e.key === 'Escape' && selected && select(selected));
+
+  // 微动：每个节点按自己的周期（5～9 秒）和相位缓缓漂移，连线跟着走
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const AMP = 8; // 漂移幅度（SVG 单位）
+  const waves = NODES.map(([id], i) => [id, 5 + ((i * 7) % 9) / 2, 5 + ((i * 4) % 9) / 2, i * 2.4, i * 1.7]);
+  let start = null;
+  const drift = (now) => {
+    requestAnimationFrame(drift);
+    if (reduced.matches || !svg.clientWidth) return;
+    start ??= now;
+    const t = (now - start) / 1000;
+    const ease = Math.min(t / 2, 1); // 开头两秒逐渐放开，避免跳动
+    const off = {};
+    waves.forEach(([id, tx, ty, px, py]) => {
+      off[id] = [
+        AMP * ease * Math.sin((t / tx) * 2 * Math.PI + px),
+        AMP * ease * Math.sin((t / ty) * 2 * Math.PI + py),
+      ];
+      nodes[id].setAttribute('transform', `translate(${off[id][0]} ${off[id][1]})`);
+    });
+    lines.forEach((line) => place(line, off));
+  };
+  requestAnimationFrame(drift);
 
   // 窄屏：按年代排成列表
   [...NODES].filter((n) => n[2]).forEach(([id, name, year, , , , note]) => {
