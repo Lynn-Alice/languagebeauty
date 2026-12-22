@@ -26,8 +26,14 @@
 @keyframes lit-in { from { opacity: 0; } }
 
 @media (max-width: 900px) {
-  .tree__map, .tree__card, .tree__hint { display: none; }
-  .tree__list { display: block; }
+  .tree__card, .tree__hint { display: none; }
+  .tree__list { display: block; margin-top: 3rem; }
+  .tree__map { max-width: 32rem; margin-inline: auto; }
+  .tree__map .node text { font-size: 16px; stroke-width: 6px; }
+  .tree__map .node--cat text { font-size: 26px; }
+  .tree__map .node--root text { font-size: 46px; }
+  .tree__map .node text.node__use { font-size: 12px; }
+  .tree__map .is-waiting { animation-play-state: paused; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tree__map line, .node:not(.node--root) { animation: none; }

@@ -100,6 +100,27 @@
   });
 
   let pinned = null; // 点击固定的节点；固定时悬停不改变画面
+  // 响应式：宽窗口为放射图（只压缩水平间距），窄窗口改为竖向串联
+  const narrow = window.matchMedia('(max-width: 900px)');
+  const trunks = links.filter((l) => l.trunk);
+  nodes.forEach((n) => { n.base = [n.x, n.y, n.size]; });
+  // 竖向布局的坐标（画布宽 400）：分类左右交错，语言排在另一侧
+  const column = new Map([[ROOT, [200, 50, 46]]]);
+  const order = new Map();
+  let top = 150;
+  GROUPS.forEach(([gid, , , , items], g) => {
+    const side = g % 2 ? 1 : -1;
+    const height = (items.length - 1) * 52;
+    const group = nodes.find((n) => n.id === gid);
+    column.set(group, [200 + side * 80, top + height / 2, 26]);
+    order.set(group, 0);
+    items.forEach(([id], i) => {
+      const bend = i === 0 || i === items.length - 1 ? 16 : 0;
+      column.set(langs[id], [200 - side * (120 - bend), top + i * 52, 16]);
+      order.set(langs[id], i + 1);
+    });
+    top += height + 100;
+  });
   // 分类：留下整支；语言：只留它和所属分类；传 null 复原
   const highlight = (node) => {
     let near = [];
@@ -109,7 +130,7 @@
       n.el.classList.toggle('is-lit', near.includes(n.id));
       n.el.classList.toggle('is-focus', !!node && n.id === node.id);
     });
-    links.forEach(({ a, b, el }) => el.classList.toggle('is-lit', near.includes(a.id) && near.includes(b.id)));
+    links.forEach(({ b, trunk, el }) => el.classList.toggle('is-lit', near.includes(b.id) && (trunk || near.includes(b.group.id))));
   };
   // 固定高亮；语言同时显示说明卡片
   const pin = (node) => {
@@ -163,6 +184,51 @@
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(n); }
     });
   });
+  // 竖向时滚到哪里，哪里出现
+  const watcher = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    [target, ...links.filter((l) => l.b.el === target).map((l) => l.el)].forEach((el) => el.classList.remove('is-waiting'));
+    watcher.unobserve(target);
+  }), { rootMargin: '0px 0px -8% 0px' });
+
+  const layout = () => {
+    const small = narrow.matches;
+    const k = Math.min(1, Math.max(0.75, window.innerWidth / 1400)); // 水平间距的压缩比例
+    nodes.forEach((n) => {
+      const [bx, by, size] = n.base;
+      [n.x, n.y, n.size] = small ? column.get(n) : [ROOT.base[0] + (bx - ROOT.base[0]) * k, by, size];
+      const em = [...n.name].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
+      n.hw = (em * n.size) / 2 + (small ? 8 : 14);
+      n.hh = n.size / 2 + (small ? 6 : 10);
+      const [name, use] = n.el.querySelectorAll('text');
+      name.setAttribute('x', n.x);
+      name.setAttribute('y', n.y);
+      if (!use) return;
+      use.setAttribute('x', n.x);
+      use.setAttribute('y', n.y + (small ? -20 : n.y < ROOT.y ? -32 : 32));
+    });
+    // 竖向时主干线依次串起各分类，宽窗口时都从中心出发
+    trunks.forEach((link, i) => { link.a = small && i ? trunks[i - 1].b : ROOT; });
+    links.forEach(place);
+    svg.setAttribute('viewBox', small ? `0 0 400 ${top - 60}` : `${ROOT.base[0] - 725 * k} 50 ${1450 * k} 880`);
+  };
+  const arrange = () => {
+    layout();
+    watcher.disconnect();
+    links.forEach(({ b, el }) => {
+      if (narrow.matches) {
+        const delay = `${order.get(b) * 0.08}s`;
+        [el, b.el].forEach((e) => { e.style.setProperty('--d', delay); e.style.setProperty('--t', '0.45s'); e.classList.add('is-waiting'); });
+        watcher.observe(b.el);
+      } else {
+        [el, b.el].forEach((e) => e.classList.remove('is-waiting'));
+      }
+    });
+  };
+  arrange();
+  narrow.addEventListener('change', arrange);
+  window.addEventListener('resize', layout);
+
   svg.addEventListener('click', () => pin(null));
   document.addEventListener('keydown', (e) => e.key === 'Escape' && pin(null));
 
