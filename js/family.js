@@ -2,34 +2,34 @@
 (() => {
   // id（同 languages.html 的锚点）, 名称, 年份, x, y, 主要用途, 说明
   const GROUPS = [
-    ['web', '网页前端', 825, 255, [
+    ['web', 'Web', 825, 255, [
       ['javascript', 'JavaScript', 1995, 660, 140, '网页交互 · 浏览器应用', '还受 Scheme（Lisp 的一支）和 Self 影响。'],
       ['typescript', 'TypeScript', 2012, 990, 140, '大型前端项目 · 类型检查', '在 JavaScript 上加入静态类型。'],
     ]],
-    ['server', '服务端', 1150, 385, [
+    ['server', 'Server', 1150, 385, [
       ['java', 'Java', 1995, 1150, 205, '企业系统 · 后台服务', '取了 C++ 的语法样貌，接口借鉴 Objective-C。'],
       ['php', 'PHP', 1995, 1365, 265, '动态网站 · 内容管理', '为网页而生的脚本语言。'],
       ['ruby', 'Ruby', 1995, 1420, 425, '网站开发 · 脚本工具', '融合了 Perl、Smalltalk、Lisp 等的长处。'],
       ['go', 'Go', 2009, 1345, 545, '云服务 · 网络程序', '语法属 C 家族，声明与包借鉴 Pascal 一脉。'],
     ]],
-    ['app', '应用开发', 1085, 675, [
+    ['app', 'Apps', 1085, 675, [
       ['swift', 'Swift', 2014, 1370, 670, 'iPhone 应用 · Mac 应用', '汲取了 Objective-C、Rust、Ruby、Python、C# 等的想法。'],
       ['kotlin', 'Kotlin', 2011, 1325, 800, '安卓应用 · 跨平台开发', '运行在 Java 平台上，也吸收了 C# 等的想法。'],
       ['objc', 'Objective-C', 1984, 1095, 855, '早期苹果应用 · 旧项目维护', '在 C 上加入 Smalltalk 式的消息传递。'],
       ['csharp', 'C#', 2000, 875, 820, 'Windows 应用 · Unity 游戏', 'C 家族成员，与 Java 渊源很深。'],
     ]],
-    ['system', '系统底层', 565, 675, [
+    ['system', 'Systems', 565, 675, [
       ['rust', 'Rust', 2015, 640, 855, '系统工具 · 安全基础设施', '借鉴 C++ 的内存管理手法，还受 Haskell、ML 影响。'],
       ['cpp', 'C++', 1985, 385, 820, '游戏引擎 · 高性能计算', '在 C 上加入类与对象。'],
       ['c', 'C', 1972, 295, 670, '操作系统 · 嵌入式', '语法被许多后来者沿用。'],
     ]],
-    ['data', '数据与 AI', 500, 385, [
+    ['data', 'Data & AI', 500, 385, [
       ['lisp', 'Lisp', 1958, 300, 525, '人工智能研究 · 编辑器扩展', '函数与列表的传统，Ruby 的闭包向它致意。'],
       ['sql', 'SQL', 1974, 255, 370, '数据查询 · 报表统计', '源自关系模型。'],
       ['python', 'Python', 1991, 385, 225, '数据分析 · 机器学习', '还受 ABC 语言影响。'],
     ]],
   ];
-  const ROOT = { id: 'root', name: '语言', x: 825, y: 490, size: 72 };
+  const ROOT = { id: 'root', name: 'Languages', x: 825, y: 490, size: 72 };
 
   // 影响关系（来源 → 后代），只显示在卡片和列表里
   const EDGES = ('algol-c algol-simula c-cpp simula-cpp c-objc smalltalk-objc cpp-java objc-java smalltalk-java ' +
