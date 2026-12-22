@@ -1,6 +1,6 @@
 /* 语言家谱：星图式布局 */
-.tree { text-align: center; padding-block: var(--space-xl); }
-.tree__lead { color: var(--ink-soft); }
+.tree { padding-top: var(--space-l); } /* 页首高度与语言长廊一致 */
+.tree__hint { color: var(--ink-soft); }
 .tree__map { display: block; width: 100%; max-width: 100rem; margin: var(--space-l, 2rem) auto 0; overflow: visible; }
 .tree__map line { stroke: var(--ink); stroke-width: 1; opacity: 0.16; stroke-linecap: round; transition: opacity 0.3s, stroke 0.3s;
   stroke-dasharray: 1; animation: tree-draw 1.4s ease both; }

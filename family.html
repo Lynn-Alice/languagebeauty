@@ -39,10 +39,15 @@
   </header>
 
   <main class="page">
-    <section class="tree container">
-      <h1>语言家谱</h1>
-      <p class="tree__lead">每一种语言，都站在前人的肩上。</p>
-      <p class="tree__lead tree__hint">点一种语言，看看它从哪里来、又影响了谁。</p>
+    <section class="section tree">
+      <div class="container container--narrow stack text-center">
+        <p class="eyebrow">Language Family Tree</p>
+        <h1>语言家谱</h1>
+        <p class="lead">每一种语言，都站在前人的肩上。</p>
+        <p class="tree__hint">点一种语言，看看它从哪里来、又影响了谁。</p>
+      </div>
+
+      <div class="container text-center">
       <svg class="tree__map" viewBox="100 50 1450 880" role="group" aria-label="编程语言影响关系图"></svg>
       <div class="tree__card" aria-live="polite" hidden>
         <h2></h2>
@@ -52,6 +57,7 @@
         <a href="languages.html">到语言长廊看看</a>
       </div>
       <ul class="tree__list"></ul>
+      </div>
     </section>
   </main>
 
