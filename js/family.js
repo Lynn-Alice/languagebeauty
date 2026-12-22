@@ -61,38 +61,42 @@
     return line;
   });
 
-  let selected = null;
+  let pinned = null; // 点击固定的语言；固定时悬停不改变画面
   const nodes = {};
-  const select = (id) => {
-    selected = id;
-    const near = selected ? [selected, ...sources(selected), ...heirs(selected)] : [];
-    svg.classList.toggle('has-selection', !!selected);
-    Object.entries(nodes).forEach(([k, g]) => {
-      g.classList.toggle('is-lit', near.includes(k));
-      g.setAttribute('aria-pressed', String(k === selected));
-    });
-    lines.forEach(({ a, b, el }) => el.classList.toggle('is-lit', a === selected || b === selected));
-    card.hidden = !selected;
-    if (!selected) return;
-    const [, name, year, , , , note] = byId[selected];
+  // 高亮一种语言和它的直接来源、直接后代，其余淡出；传 null 复原
+  const highlight = (id) => {
+    const near = id ? [id, ...sources(id), ...heirs(id)] : [];
+    svg.classList.toggle('has-selection', !!id);
+    Object.entries(nodes).forEach(([k, g]) => g.classList.toggle('is-lit', near.includes(k)));
+    lines.forEach(({ a, b, el }) => el.classList.toggle('is-lit', a === id || b === id));
+  };
+  // 固定高亮并显示说明卡片；传 null 取消
+  const pin = (id) => {
+    pinned = id;
+    highlight(id);
+    Object.entries(nodes).forEach(([k, g]) => g.setAttribute('aria-pressed', String(k === id)));
+    card.hidden = !id;
+    if (!id) return;
+    const [, name, year, , , , note] = byId[id];
     card.querySelector('h2').textContent = year ? `${name} · ${year}` : name;
     card.querySelector('[data-note]').textContent = note;
-    card.querySelector('[data-from]').textContent = names(sources(selected));
-    card.querySelector('[data-to]').textContent = names(heirs(selected));
+    card.querySelector('[data-from]').textContent = names(sources(id));
+    card.querySelector('[data-to]').textContent = names(heirs(id));
     const link = card.querySelector('a');
     link.hidden = !year;
-    link.href = `languages.html#${selected}`;
+    link.href = `languages.html#${id}`;
   };
+  const toggle = (id) => pin(id === pinned ? null : id);
 
-  const toggle = (id) => select(id === selected ? null : id); // 触屏轻点、键盘用
-
-  // 鼠标悬停 0.5 秒触发；指着节点时暂停漂移，免得它从指针下溜走
-  const HOVER_MS = 500;
+  // 悬停稍等片刻才高亮，移开稍等片刻才复原，在节点间移动时不会闪一下全亮
+  const ENTER_MS = 100;
+  const LEAVE_MS = 200;
   let timer;
-  let hovering = false;
-  let touching = false;
-  const stopHover = () => { hovering = false; clearTimeout(timer); };
-  svg.addEventListener('pointerdown', (e) => { touching = e.pointerType === 'touch'; });
+  let hovering = false; // 指着节点时暂停漂移，免得它从指针下溜走
+  const later = (id, ms) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (!pinned) highlight(id); }, ms);
+  };
 
   NODES.forEach(([id, name, year, x, y, big]) => {
     const g = make('g', {
@@ -103,24 +107,21 @@
     g.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'touch') return;
       hovering = true;
-      clearTimeout(timer);
-      timer = setTimeout(() => select(id), HOVER_MS);
+      later(id, ENTER_MS);
     });
-    g.addEventListener('pointerleave', stopHover);
-    g.addEventListener('click', (e) => { e.stopPropagation(); if (touching) toggle(id); });
+    g.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'touch') return;
+      hovering = false;
+      later(null, LEAVE_MS);
+    });
+    g.addEventListener('click', (e) => { e.stopPropagation(); clearTimeout(timer); toggle(id); });
     g.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(id); }
     });
     nodes[id] = g;
   });
-  svg.addEventListener('click', () => select(null));
-  document.addEventListener('keydown', (e) => e.key === 'Escape' && select(null));
-  // 指针离开图和说明卡片所在区域才复原，这样能移过去点卡片里的链接
-  svg.parentElement.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'touch') return;
-    stopHover();
-    select(null);
-  });
+  svg.addEventListener('click', () => pin(null));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && pin(null));
 
   // 微动：每个节点按自己的周期（5～9 秒）和相位缓缓漂移，连线跟着走
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
