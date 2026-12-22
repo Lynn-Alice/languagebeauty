@@ -64,7 +64,7 @@
   let selected = null;
   const nodes = {};
   const select = (id) => {
-    selected = id === selected ? null : id;
+    selected = id;
     const near = selected ? [selected, ...sources(selected), ...heirs(selected)] : [];
     svg.classList.toggle('has-selection', !!selected);
     Object.entries(nodes).forEach(([k, g]) => {
@@ -84,31 +84,57 @@
     link.href = `languages.html#${selected}`;
   };
 
+  const toggle = (id) => select(id === selected ? null : id); // 触屏轻点、键盘用
+
+  // 鼠标悬停 0.5 秒触发；指着节点时暂停漂移，免得它从指针下溜走
+  const HOVER_MS = 500;
+  let timer;
+  let hovering = false;
+  let touching = false;
+  const stopHover = () => { hovering = false; clearTimeout(timer); };
+  svg.addEventListener('pointerdown', (e) => { touching = e.pointerType === 'touch'; });
+
   NODES.forEach(([id, name, year, x, y, big]) => {
     const g = make('g', {
       class: `node${big ? ' node--big' : ''}${year ? '' : ' node--ancestor'}`,
       tabindex: 0, role: 'button', 'aria-pressed': 'false',
     }, svg);
     make('text', { x, y }, g).textContent = name;
-    g.addEventListener('click', (e) => { e.stopPropagation(); select(id); });
+    g.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch') return;
+      hovering = true;
+      clearTimeout(timer);
+      timer = setTimeout(() => select(id), HOVER_MS);
+    });
+    g.addEventListener('pointerleave', stopHover);
+    g.addEventListener('click', (e) => { e.stopPropagation(); if (touching) toggle(id); });
     g.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(id); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(id); }
     });
     nodes[id] = g;
   });
-  svg.addEventListener('click', () => selected && select(selected));
-  document.addEventListener('keydown', (e) => e.key === 'Escape' && selected && select(selected));
+  svg.addEventListener('click', () => select(null));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && select(null));
+  // 指针离开图和说明卡片所在区域才复原，这样能移过去点卡片里的链接
+  svg.parentElement.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'touch') return;
+    stopHover();
+    select(null);
+  });
 
   // 微动：每个节点按自己的周期（5～9 秒）和相位缓缓漂移，连线跟着走
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const AMP = 8; // 漂移幅度（SVG 单位）
   const waves = NODES.map(([id], i) => [id, 5 + ((i * 7) % 9) / 2, 5 + ((i * 4) % 9) / 2, i * 2.4, i * 1.7]);
-  let start = null;
+  let elapsed = 0;
+  let last = null;
   const drift = (now) => {
     requestAnimationFrame(drift);
-    if (reduced.matches || !svg.clientWidth) return;
-    start ??= now;
-    const t = (now - start) / 1000;
+    const delta = last === null ? 0 : now - last;
+    last = now;
+    if (hovering || reduced.matches || !svg.clientWidth) return;
+    elapsed += delta;
+    const t = elapsed / 1000;
     const ease = Math.min(t / 2, 1); // 开头两秒逐渐放开，避免跳动
     const off = {};
     waves.forEach(([id, tx, ty, px, py]) => {
