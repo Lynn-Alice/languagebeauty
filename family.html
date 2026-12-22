@@ -8,6 +8,7 @@
   <title>语言家谱 · 编程语言之美</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 4 92 92' fill='none' stroke='%23c15f3c' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M85.02 45.39A14 14 0 0 1 78.03 71.51A14 14 0 0 1 54.61 85.02A14 14 0 0 1 28.49 78.03A14 14 0 0 1 14.98 54.61A14 14 0 0 1 21.97 28.49A14 14 0 0 1 45.39 14.98A14 14 0 0 1 71.51 21.97A14 14 0 0 1 85.02 45.39Z'/%3E%3Cpath d='M34 37L49 50L34 63M54 64H67'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/family.css">
 </head>
 <body class="page-family">
 
@@ -38,7 +39,20 @@
   </header>
 
   <main class="page">
-    <!-- 页面内容待做，目前只有菜单栏 -->
+    <section class="tree container">
+      <h1>语言家谱</h1>
+      <p class="tree__lead">每一种语言，都站在前人的肩上。</p>
+      <p class="tree__lead tree__hint">点一种语言，看看它从哪里来、又影响了谁。</p>
+      <svg class="tree__map" viewBox="100 50 1450 880" role="group" aria-label="编程语言影响关系图"></svg>
+      <div class="tree__card" aria-live="polite" hidden>
+        <h2></h2>
+        <p data-note></p>
+        <p>来自：<span data-from></span></p>
+        <p>传给：<span data-to></span></p>
+        <a href="languages.html">到语言长廊看看</a>
+      </div>
+      <ul class="tree__list"></ul>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -46,5 +60,6 @@
   </footer>
 
   <script src="js/nav.js"></script>
+  <script src="js/family.js"></script>
 </body>
 </html>
