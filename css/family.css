@@ -1,21 +1,25 @@
-/* 语言家谱：星图式布局 */
+/* 语言版图：按主要用途分类的放射状布局 */
 .tree { padding-top: var(--space-l); } /* 页首高度与语言长廊一致 */
 .tree__hint { color: var(--ink-soft); }
-.tree__map { display: block; width: 100%; max-width: 100rem; margin: var(--space-l, 2rem) auto 0; overflow: visible; }
-.tree__map line { stroke: var(--ink); stroke-width: 1; opacity: 0.16; stroke-linecap: round; transition: opacity 0.3s;
+.tree__map { --leaf: #6f6e69; display: block; width: 100%; max-width: 100rem; margin: var(--space-l, 2rem) auto 0; overflow: visible; }
+.tree__map line { stroke: var(--ink); stroke-width: 1; opacity: 0.12; stroke-linecap: round; transition: opacity 0.3s;
   stroke-dasharray: 1; animation: tree-draw 1.4s ease both; }
+.tree__map line.is-trunk { stroke-width: 2; opacity: 0.23; stroke-dasharray: none; animation: none; } /* 中心五根线直接出现 */
 .node { cursor: pointer; transition: opacity 0.3s; }
-.node text { fill: var(--ink-soft); font-size: 22px; text-anchor: middle; dominant-baseline: middle;
+.node text { fill: var(--leaf); font-size: 22px; text-anchor: middle; dominant-baseline: middle;
   paint-order: stroke; stroke: var(--bg); stroke-width: 10px; }
-.node--big text { fill: var(--ink); font-size: 36px; font-family: Georgia, "Songti SC", serif; }
-.node--hub text { font-size: 64px; }
-.node--ancestor text { font-style: italic; }
+.node--cat text, .node--root text { fill: var(--ink); font-size: 36px; font-family: Georgia, "Songti SC", serif; }
+.node--root { cursor: default; }
+.node--root text { font-size: 72px; }
+.node text.node__use { font-size: 17px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.node.is-focus text.node__use { opacity: 1; }
 .node:focus-visible text { text-decoration: underline; }
 /* 高亮时相关内容保持原样，其余一起淡出 */
 .has-selection .node:not(.is-lit), .has-selection line:not(.is-lit) { opacity: 0.12; }
 .tree__card { max-width: 36rem; margin: 2rem auto 0; }
 .tree__list { display: none; list-style: none; padding: 0; text-align: left; }
 .tree__list li { border-top: 1px solid rgb(20 20 19 / 0.12); padding-block: 1rem; }
+.tree__list h3 { margin-top: 1rem; }
 .tree__list small { color: var(--ink-soft); font-weight: 400; }
 
 @keyframes tree-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

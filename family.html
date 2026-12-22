@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf9f5">
-  <meta name="description" content="编程语言之美：语言之间谁影响了谁。">
-  <title>语言家谱 · 编程语言之美</title>
+  <meta name="description" content="编程语言之美：按主要用途看编程语言。">
+  <title>语言版图 · 编程语言之美</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 4 92 92' fill='none' stroke='%23c15f3c' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M85.02 45.39A14 14 0 0 1 78.03 71.51A14 14 0 0 1 54.61 85.02A14 14 0 0 1 28.49 78.03A14 14 0 0 1 14.98 54.61A14 14 0 0 1 21.97 28.49A14 14 0 0 1 45.39 14.98A14 14 0 0 1 71.51 21.97A14 14 0 0 1 85.02 45.39Z'/%3E%3Cpath d='M34 37L49 50L34 63M54 64H67'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/family.css">
@@ -24,7 +24,7 @@
           </a>
         </li>
         <li><a href="languages.html">语言长廊</a></li>
-        <li><a href="family.html" aria-current="page">语言家谱</a></li>
+        <li><a href="family.html" aria-current="page">语言版图</a></li>
         <li><a href="names.html">名从何来</a></li>
         <li><a href="numbers.html">数里行间</a></li>
         <li><a href="compare.html">同题异写</a></li>
@@ -41,16 +41,17 @@
   <main class="page">
     <section class="section tree">
       <div class="container container--narrow stack text-center">
-        <p class="eyebrow">Language Family Tree</p>
-        <h1>语言家谱</h1>
-        <p class="lead">每一种语言，都站在前人的肩上。</p>
-        <p class="tree__hint">把鼠标停在一种语言上，看看它从哪里来、又影响了谁；点击可固定并查看说明。</p>
+        <p class="eyebrow">Language Map</p>
+        <h1>语言版图</h1>
+        <p class="lead">同样是写代码，各有所长。</p>
+        <p class="tree__hint">把鼠标停在一个分类或一种语言上；点击语言可查看说明。每种语言只放在一个主要用途下。</p>
       </div>
 
       <div class="container text-center">
-      <svg class="tree__map" viewBox="100 50 1450 880" role="group" aria-label="编程语言影响关系图"></svg>
+      <svg class="tree__map" viewBox="100 50 1450 880" role="group" aria-label="编程语言用途分类图"></svg>
       <div class="tree__card" aria-live="polite" hidden>
         <h2></h2>
+        <p data-use></p>
         <p data-note></p>
         <p>来自：<span data-from></span></p>
         <p>传给：<span data-to></span></p>
