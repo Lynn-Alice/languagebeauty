@@ -136,7 +136,7 @@
   const pin = (node) => {
     pinned = node;
     highlight(node);
-    nodes.slice(1).forEach((n) => n.el.setAttribute('aria-pressed', String(n === node)));
+    nodes.slice(1).forEach((n) => { if (!document.getElementById(n.id)) n.el.setAttribute('aria-pressed', String(n === node)); });
     card.hidden = !node || !!node.members;
     if (card.hidden) return;
     const { id, name, year, use, note } = node;
@@ -147,7 +147,13 @@
     card.querySelector('[data-to]').textContent = names(heirs(id));
     card.querySelector('a').href = `languages.html#${id}`;
   };
-  const toggle = (node) => pin(node === pinned ? null : node);
+  // 下方已有故事的节点：点击跳过去；还没写的沿用说明卡片
+  const toggle = (node) => {
+    const chapter = node.members ? node.id : node.group.id;
+    if (!document.getElementById(chapter)) { pin(node === pinned ? null : node); return; }
+    pin(null);
+    window.goToChapter(chapter); // 分类和它的语言都滚到章节开头
+  };
 
   // 悬停稍等片刻才高亮，移开稍等片刻才复原
   const ENTER_MS = 100;
@@ -161,7 +167,7 @@
 
   nodes.forEach((n) => {
     const kind = n === ROOT ? 'root' : n.members ? 'cat' : 'lang';
-    const attrs = n === ROOT ? {} : { tabindex: 0, role: 'button', 'aria-pressed': 'false' };
+    const attrs = n === ROOT ? {} : document.getElementById(n.id) ? { tabindex: 0, role: 'link' } : { tabindex: 0, role: 'button', 'aria-pressed': 'false' };
     const g = make('g', { class: `node node--${kind}`, ...attrs }, svg);
     make('text', { x: n.x, y: n.y }, g).textContent = n.name;
     n.el = g;
@@ -179,9 +185,10 @@
       hovering = false;
       later(null, LEAVE_MS);
     });
+    g.addEventListener('mousedown', (e) => e.preventDefault());
     g.addEventListener('click', (e) => { e.stopPropagation(); clearTimeout(timer); toggle(n); });
     g.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(n); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(n); }
     });
   });
   // 竖向时滚到哪里，哪里出现
@@ -257,7 +264,8 @@
   requestAnimationFrame(drift);
 
   // 窄屏：按用途排成列表
-  GROUPS.forEach(([, gname, , , items]) => {
+  GROUPS.forEach(([gid, gname, , , items]) => {
+    if (document.getElementById(gid)) return; // 已有故事章节的分类不再重复列出
     const li = document.createElement('li');
     li.innerHTML = `<h2>${gname}</h2>` + items.map(([id, name, year, , , use, note]) =>
       `<h3>${name} <small>${year}</small></h3><p>${use}</p><p>${note}</p>` +

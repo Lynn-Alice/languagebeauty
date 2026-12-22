@@ -63,19 +63,25 @@
     window.addEventListener(type, cancelScroll, { passive: true });
   });
 
+  // 平滑滚到某一章；语言版图的节点也调用它
+  function goToChapter(id) {
+    const section = document.getElementById(id);
+    if (!section) return false;
+
+    // 对齐到章节内容的顶部，并留出导航栏的高度，避开章节上方那一大片留白
+    const target = section.querySelector('.chapter__grid, .story') || section;
+    const top =
+      target.getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 0) -
+      (target.matches('.story') ? 60 : 32); // 版图的故事多留一点上方空白
+    scrollToY(top);
+    history.replaceState(null, '', `#${id}`);
+    return true;
+  }
+  window.goToChapter = goToChapter;
+
   document.querySelectorAll('a.chip[href^="#"]').forEach((link) => {
     link.addEventListener('click', (e) => {
-      const id = link.getAttribute('href').slice(1);
-      const section = document.getElementById(id);
-      if (!section) return;
-      e.preventDefault();
-
-      // 对齐到章节内容的顶部，并留出导航栏的高度，避开章节上方那一大片留白
-      const target = section.querySelector('.chapter__grid') || section;
-      const top =
-        target.getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 0) - 32;
-      scrollToY(top);
-      history.replaceState(null, '', `#${id}`);
+      if (goToChapter(link.getAttribute('href').slice(1))) e.preventDefault();
     });
   });
 })();

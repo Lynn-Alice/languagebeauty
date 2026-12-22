@@ -12,6 +12,7 @@
 .node--root text { font-size: 72px; }
 .node text.node__use { font-size: 17px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 .node.is-focus text.node__use { opacity: 1; }
+.node:focus, .node:focus-visible { outline: none; }
 .node:focus-visible text { text-decoration: underline; }
 /* 高亮时相关内容保持原样，其余一起淡出 */
 .has-selection .node:not(.is-lit), .has-selection line:not(.is-lit) { opacity: 0.12; }
@@ -20,6 +21,16 @@
 .tree__list li { border-top: 1px solid rgb(20 20 19 / 0.12); padding-block: 1rem; }
 .tree__list h3 { margin-top: 1rem; }
 .tree__list small { color: var(--ink-soft); font-weight: 400; }
+
+/* 分类故事：左窄右宽，左侧标题滚动时停住 */
+.story { display: grid; grid-template-columns: 16rem minmax(0, 38rem); justify-content: center; gap: var(--space-l); }
+.story__side { position: sticky; top: calc(var(--nav-offset) + 1rem); align-self: start; }
+.story__item { margin-top: var(--space-m); padding-top: var(--space-m); border-top: 1px solid var(--line); }
+.story__item small { color: var(--ink-soft); font-size: var(--step-0); font-weight: 400; }
+@media (max-width: 900px) {
+  .story { grid-template-columns: minmax(0, 38rem); gap: var(--space-m); }
+  .story__side { position: static; }
+}
 
 /* 开场：连线和文字从里到外逐渐显示 */
 .tree__map line, .node:not(.node--root) { animation: lit-in var(--t) ease-out var(--d) backwards; }

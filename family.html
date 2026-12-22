@@ -8,7 +8,9 @@
   <title>语言版图 · 编程语言之美</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 4 92 92' fill='none' stroke='%23c15f3c' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M85.02 45.39A14 14 0 0 1 78.03 71.51A14 14 0 0 1 54.61 85.02A14 14 0 0 1 28.49 78.03A14 14 0 0 1 14.98 54.61A14 14 0 0 1 21.97 28.49A14 14 0 0 1 45.39 14.98A14 14 0 0 1 71.51 21.97A14 14 0 0 1 85.02 45.39Z'/%3E%3Cpath d='M34 37L49 50L34 63M54 64H67'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/languages.css">
   <link rel="stylesheet" href="css/family.css">
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="page-family">
 
@@ -60,6 +62,36 @@
       <ul class="tree__list"></ul>
       </div>
     </section>
+
+    <!-- 分类故事：左侧章节标题，右侧正文 -->
+    <section class="chapter section" id="web">
+      <div class="container story">
+        <header class="story__side">
+          <div class="stack reveal">
+            <h2>Web</h2>
+            <p class="chapter__tagline">让网页动起来。</p>
+            <p class="chapter__meta">2 种语言</p>
+          </div>
+        </header>
+        <div class="story__body">
+          <p class="chapter__body reveal">网页最初主要用来阅读。当人们想让页面回应点击、检查输入时，浏览器里就需要一种编程语言。这一类的故事，从一门语言的诞生讲到它长出类型。</p>
+          <article class="story__item" id="javascript">
+            <div class="stack reveal">
+              <h3>JavaScript <small>1995</small></h3>
+              <p class="chapter__body">Brendan Eich 在网景公司只用了大约十天做出它的原型。它的语法样貌像 Java，把函数当作值来传递的做法来自 Scheme，基于原型的对象则来自 Self。名字里虽然带着 Java，两者却是不同的语言。</p>
+              <p><a href="languages.html#javascript">去长廊看看 ›</a></p>
+            </div>
+          </article>
+          <article class="story__item" id="typescript">
+            <div class="stack reveal">
+              <h3>TypeScript <small>2012</small></h3>
+              <p class="chapter__body">网页程序越写越大，没有类型标注的代码越来越难维护。微软在 JavaScript 之上加入静态类型：写的时候帮你检查错误，编译后仍是普通的 JavaScript。</p>
+              <p><a href="languages.html#typescript">去长廊看看 ›</a></p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -68,5 +100,7 @@
 
   <script src="js/nav.js"></script>
   <script src="js/family.js"></script>
+  <script src="js/reveal.js"></script>
+  <script src="js/languages.js"></script>
 </body>
 </html>
