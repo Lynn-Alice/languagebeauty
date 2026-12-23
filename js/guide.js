@@ -1066,7 +1066,7 @@
   rest();
 })();
 
-/* ---------- 名从何来卡片：一条时间线里两次改名（时间取自 .names-clock） ---------- */
+/* ---------- 名从何来卡片：一条时间线里三次改名（时间取自 .names-clock） ---------- */
 (function () {
   'use strict';
 
@@ -1078,22 +1078,20 @@
   const mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const clock = art.querySelector('.names-clock');
   const box = art.querySelector('.rename');
-  const row = art.querySelector('.rename__row');
+  const words = art.querySelectorAll('.rename__word');
+  const borrow = art.querySelector('.rename__borrow');
+  const script = art.querySelector('.rename__script');
+  const prefix = art.querySelector('.rename__prefix');
   const old = art.querySelector('.rename__old');
   const cut = art.querySelector('.rename__cut');
   const now = art.querySelector('.rename__new');
   const letters = Array.prototype.slice.call(art.querySelectorAll('.rename__letter'));
-  const DURATION = 4.6; // 秒，与 css/guide.css 里 names-clock 的时长一致
+  const DURATION = 5; // 秒，与 css/guide.css 里 names-clock 的时长一致
   let frame = 0;
 
   box.classList.add('is-live');
 
   function clamp01(v) { return Math.min(1, Math.max(0, v)); }
-  // p 在 from～to 之间时由 0 柔和地升到 1
-  function soft(p, from, to) {
-    const k = clamp01((p - from) / (to - from));
-    return k * k * (3 - 2 * k);
-  }
   function ease(x, x1, y1, x2, y2) {
     if (x <= 0) return 0;
     if (x >= 1) return 1;
@@ -1107,20 +1105,36 @@
     return at(low, y1, y2);
   }
 
-  // p：唯一的进度，0 = 旧名，1 = 现名。各动作的区间彼此重叠，镜头全程缓缓后撤，中途不停
-  function draw(p) {
-    row.style.transform = 'scale(' + (1 + 0.12 * (1 - ease(p, 0.45, 0, 0.2, 1))) + ')';
+  // t 在 from～to 秒之间时由 0 升到 1：起步干脆，收尾利落
+  function move(t, from, to) {
+    return ease((t - from) / (to - from), 0.6, 0, 0.2, 1);
+  }
 
-    cut.style.transform = 'scaleX(' + soft(p, 0.04, 0.28) + ')';
-    const out = soft(p, 0.24, 0.5);
+  // p：唯一的进度，0 = 旧名，1 = 现名。三行依次进行、前后衔接，不做缩放
+  function draw(p) {
+    const t = p * DURATION;
+
+    cut.style.transform = 'scaleX(' + move(t, 0, 0.5) + ')';
+    const out = move(t, 0.4, 0.95);
     old.style.opacity = 1 - out;
     old.style.transform = 'translateY(' + -0.5 * out + 'em)';
-    const rise = soft(p, 0.34, 0.66);
+    const rise = move(t, 0.6, 1.45);
     now.style.opacity = rise;
     now.style.transform = 'translateY(' + 0.5 * (1 - rise) + 'em)';
 
-    const tint = Math.round(100 * soft(p, 0.22, 0.42));
-    const close = soft(p, 0.55, 0.94);
+    // 第一行的 Java 分出一份落到第二行，顶掉 Live
+    const fly = move(t, 1.45, 2.6);
+    const dx = script.offsetWidth / 2 * (1 - fly);
+    const dy = (words[0].offsetTop - words[1].offsetTop) * (1 - fly);
+    borrow.style.opacity = t < 1.45 ? 0 : 1;
+    borrow.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+    const push = move(t, 1.6, 2.05);
+    prefix.style.opacity = 1 - push;
+    prefix.style.transform = 'translateY(' + 0.45 * push + 'em)';
+    script.style.transform = 'translateX(' + (prefix.offsetWidth - borrow.offsetWidth) / 2 * (1 - move(t, 2.05, 2.75)) + 'px)';
+
+    const tint = Math.round(100 * move(t, 2.8, 3.3));
+    const close = move(t, 3.9, 5);
     const total = letters.reduce(function (sum, el) {
       return el.classList.contains('rename__gone') ? sum + el.offsetWidth : sum;
     }, 0);
@@ -1132,7 +1146,7 @@
         return;
       }
       before += el.offsetWidth;
-      const fall = soft(p, 0.4 + order * 0.04, 0.62 + order * 0.04);
+      const fall = move(t, 3.25 + order * 0.12, 3.95 + order * 0.12);
       order += 1;
       el.style.color = 'color-mix(in srgb, var(--accent) ' + tint + '%, var(--card-ink))';
       el.style.opacity = 1 - fall;
@@ -1145,6 +1159,7 @@
     const waiting = !(mqReduce && mqReduce.matches) &&
       !showcase.matches('.is-idle, .is-finished') &&
       !card.matches('.has-played, .is-seen');
+    box.style.transform = '';
     draw(waiting ? 0 : 1);
   }
 
@@ -1161,8 +1176,12 @@
     }
     const passed = (anim.currentTime - anim.effect.getTiming().delay) / 1000;
     if (anim.animationName === 'names-rewind') {
-      draw(1 - ease(passed, 0.6, 0, 0.15, 1));
+      // 倒带不逐步倒放：整组翻过去，转到侧面看不见时换成首帧，再翻回来
+      const k = ease(passed, 0.6, 0, 0.15, 1);
+      draw(k < 0.5 ? 1 : 0);
+      box.style.transform = 'perspective(1000px) rotateX(' + (k < 0.5 ? 180 * k : 180 * k - 180) + 'deg)';
     } else {
+      box.style.transform = '';
       draw(clamp01(passed / DURATION));
     }
     frame = requestAnimationFrame(tick);
