@@ -961,6 +961,37 @@
 @keyframes map-arm { from { transform: none; } to { transform: none; } }
 @keyframes map-rewind { from { transform: none; } to { transform: none; } }
 
+/* ---------- 名从何来卡片：Oak → Java、SEQUEL → SQL ---------- */
+/* 盖满整张卡片，标题浮在上面。这里的静止画面是现名；运动在 js/guide.js（加 .is-live 后才排出旧名的全部字母） */
+.showcase__art--names { position: absolute; inset: 0; min-height: 0; margin: 0; border-radius: inherit; -webkit-mask-image: none; mask-image: none; }
+.showcase__art--names > .showcase__back { position: absolute; inset: 0; display: flex; align-items: center; }
+.rename { width: 100%; container-type: inline-size; }
+.rename__row { display: grid; grid-template-columns: repeat(2, 35%); justify-content: center; font-family: Georgia, "Songti SC", "LB Serif SC", serif; font-size: 8cqw; line-height: 1.3; color: var(--card-ink); }
+.rename__word { display: grid; justify-items: center; white-space: nowrap; }
+.rename__word > span { grid-area: 1 / 1; }
+.rename__old { position: relative; opacity: 0; }
+.rename__cut { position: absolute; left: -0.04em; right: -0.04em; top: 54%; height: max(2px, 0.04em); background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.rename__letter { display: inline-block; }
+.rename__gone { display: none; }
+.rename.is-live .rename__gone { display: inline-block; }
+
+@media (max-width: 48rem) {
+  .rename__row { grid-template-columns: 100%; row-gap: 6cqw; font-size: 15cqw; }
+}
+
+/* 时钟，用法同 .map-clock */
+.names-clock { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.showcase:not(.is-idle) .showcase__card:is(.is-held, .showcase:not(.is-finished) .is-current:not(.is-seen)) .names-clock {
+  animation: names-clock 4.6s linear var(--art-delay) backwards, names-arm 1ms linear;
+  animation-play-state: var(--art-play), running;
+}
+
+.showcase__card.is-rewinding .names-clock { animation: names-rewind 1s linear forwards; }
+
+@keyframes names-clock { from { transform: none; } to { transform: none; } }
+@keyframes names-arm { from { transform: none; } to { transform: none; } }
+@keyframes names-rewind { from { transform: none; } to { transform: none; } }
+
 /* ---------- 执笔之器卡片：六张工具小卡 ---------- */
 /* 盖满整张卡片，放大时不被左右遮罩切掉；标题浮在上面 */
 .showcase__art--tools { position: absolute; inset: 0; min-height: 0; margin: 0; border-radius: inherit; -webkit-mask-image: none; mask-image: none; }
@@ -1030,6 +1061,7 @@
   .wall__item,
   .wall-vignette,
   .map-clock,
+  .names-clock,
   .tool-clock {
     animation: none !important;
   }

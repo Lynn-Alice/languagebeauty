@@ -1066,6 +1066,120 @@
   rest();
 })();
 
+/* ---------- 名从何来卡片：一条时间线里两次改名（时间取自 .names-clock） ---------- */
+(function () {
+  'use strict';
+
+  const art = document.querySelector('[data-art="names"]');
+  if (!art || !art.getAnimations) return;
+
+  const card = art.closest('.showcase__card');
+  const showcase = art.closest('.showcase');
+  const mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const clock = art.querySelector('.names-clock');
+  const box = art.querySelector('.rename');
+  const row = art.querySelector('.rename__row');
+  const old = art.querySelector('.rename__old');
+  const cut = art.querySelector('.rename__cut');
+  const now = art.querySelector('.rename__new');
+  const letters = Array.prototype.slice.call(art.querySelectorAll('.rename__letter'));
+  const DURATION = 4.6; // 秒，与 css/guide.css 里 names-clock 的时长一致
+  let frame = 0;
+
+  box.classList.add('is-live');
+
+  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+  // p 在 from～to 之间时由 0 柔和地升到 1
+  function soft(p, from, to) {
+    const k = clamp01((p - from) / (to - from));
+    return k * k * (3 - 2 * k);
+  }
+  function ease(x, x1, y1, x2, y2) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    function at(s, a, b) { return 3 * a * s * (1 - s) * (1 - s) + 3 * b * s * s * (1 - s) + s * s * s; }
+    let low = 0;
+    let high = 1;
+    for (let i = 0; i < 20; i++) {
+      const mid = (low + high) / 2;
+      if (at(mid, x1, x2) < x) low = mid; else high = mid;
+    }
+    return at(low, y1, y2);
+  }
+
+  // p：唯一的进度，0 = 旧名，1 = 现名。各动作的区间彼此重叠，镜头全程缓缓后撤，中途不停
+  function draw(p) {
+    row.style.transform = 'scale(' + (1 + 0.12 * (1 - ease(p, 0.45, 0, 0.2, 1))) + ')';
+
+    cut.style.transform = 'scaleX(' + soft(p, 0.04, 0.28) + ')';
+    const out = soft(p, 0.24, 0.5);
+    old.style.opacity = 1 - out;
+    old.style.transform = 'translateY(' + -0.5 * out + 'em)';
+    const rise = soft(p, 0.34, 0.66);
+    now.style.opacity = rise;
+    now.style.transform = 'translateY(' + 0.5 * (1 - rise) + 'em)';
+
+    const tint = Math.round(100 * soft(p, 0.22, 0.42));
+    const close = soft(p, 0.55, 0.94);
+    const total = letters.reduce(function (sum, el) {
+      return el.classList.contains('rename__gone') ? sum + el.offsetWidth : sum;
+    }, 0);
+    let before = 0; // 这个字母左边已经去掉的宽度
+    let order = 0;
+    letters.forEach(function (el) {
+      if (!el.classList.contains('rename__gone')) {
+        el.style.transform = 'translateX(' + (total / 2 - before) * close + 'px)';
+        return;
+      }
+      before += el.offsetWidth;
+      const fall = soft(p, 0.4 + order * 0.04, 0.62 + order * 0.04);
+      order += 1;
+      el.style.color = 'color-mix(in srgb, var(--accent) ' + tint + '%, var(--card-ink))';
+      el.style.opacity = 1 - fall;
+      el.style.transform = 'translateY(' + 0.45 * fall + 'em)';
+    });
+  }
+
+  // 静止画面：与语言版图卡同一套判断，还没开始播停在首帧，其余停在尾帧
+  function rest() {
+    const waiting = !(mqReduce && mqReduce.matches) &&
+      !showcase.matches('.is-idle, .is-finished') &&
+      !card.matches('.has-played, .is-seen');
+    draw(waiting ? 0 : 1);
+  }
+
+  function refresh() {
+    if (!frame) rest();
+  }
+
+  function tick() {
+    const anim = clock.getAnimations().filter(function (a) { return a.animationName !== 'names-arm'; })[0];
+    if (!anim) {
+      frame = 0;
+      rest();
+      return;
+    }
+    const passed = (anim.currentTime - anim.effect.getTiming().delay) / 1000;
+    if (anim.animationName === 'names-rewind') {
+      draw(1 - ease(passed, 0.6, 0, 0.15, 1));
+    } else {
+      draw(clamp01(passed / DURATION));
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  clock.addEventListener('animationstart', function () {
+    cancelAnimationFrame(frame);
+    tick();
+  });
+  const observer = new MutationObserver(refresh);
+  observer.observe(card, { attributes: true, attributeFilter: ['class'] });
+  observer.observe(showcase, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', refresh);
+  if (document.fonts) document.fonts.ready.then(refresh); // 字母宽度随字体加载而变
+  rest();
+})();
+
 /* ---------- 图标行两侧的小箭头：那一侧还有入口时才显示，点一下翻过一屏 ---------- */
 (function () {
   'use strict';

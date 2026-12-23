@@ -206,6 +206,18 @@
           </li>
           <li class="showcase__card" role="group" aria-roledescription="slide" aria-label="第 3 张，共 7 张">
             <h3 class="showcase__title">名从何来</h3>
+            <!-- 两个改名的小故事；没有脚本时显示现名 Java 与 SQL，播放时由 js/guide.js 按 .names-clock 的时间逐帧绘制 -->
+            <div class="showcase__art showcase__art--names" data-art="names" role="img" aria-label="名从何来：Oak 改名为 Java，SEQUEL 去掉元音成为 SQL">
+              <span class="names-clock" aria-hidden="true"></span>
+              <div class="showcase__back">
+                <div class="rename" aria-hidden="true">
+                  <div class="rename__row">
+                    <span class="rename__word"><span class="rename__old">Oak<i class="rename__cut"></i></span><span class="rename__new">Java</span></span>
+                    <span class="rename__word"><span><span class="rename__letter">S</span><span class="rename__letter rename__gone">E</span><span class="rename__letter">Q</span><span class="rename__letter rename__gone">U</span><span class="rename__letter rename__gone">E</span><span class="rename__letter">L</span></span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </li>
           <li class="showcase__card" role="group" aria-roledescription="slide" aria-label="第 4 张，共 7 张">
             <h3 class="showcase__title">数里行间</h3>
