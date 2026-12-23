@@ -4,7 +4,11 @@ set "CHROME=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
 if not exist "%CHROME%" set "CHROME=%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"
 if not exist "%CHROME%" set "CHROME=%LocalAppData%\Google\Chrome\Application\chrome.exe"
 if not exist "%CHROME%" goto nochrome
-start "" "%CHROME%" --user-data-dir="%TEMP%\demo-chrome" --ignore-gpu-blocklist --no-first-run --no-default-browser-check --start-maximized "%~dp0index.html"
+rem Save the flag in the demo profile, the same way chrome://flags stores it.
+set "PROFILE=%TEMP%\demo-chrome-flags"
+if not exist "%PROFILE%" mkdir "%PROFILE%"
+if not exist "%PROFILE%\Local State" >"%PROFILE%\Local State" echo {"browser":{"enabled_labs_experiments":["ignore-gpu-blocklist"]}}
+start "" "%CHROME%" --user-data-dir="%PROFILE%" --ignore-gpu-blocklist --no-first-run --no-default-browser-check --start-maximized "%~dp0index.html"
 exit /b 0
 
 :nochrome
