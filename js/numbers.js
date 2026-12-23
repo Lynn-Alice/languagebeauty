@@ -17,6 +17,7 @@
 
   const DURATION = 1800; // 毫秒
   const START_DELAY = 400; // 等数字浮现出来再开始数
+  const THRESHOLD = 0.6; // 一张卡片露出多少算进入视野
 
   // 贝塞尔曲线 cubic-bezier(0.4, 0, 0.15, 1)：数字跳动很快提起速来，最后慢慢停下
   // 改总时长时，收尾减速的时间约为 (1 - 0.15) × DURATION
@@ -33,29 +34,60 @@
     return x >= 1 ? 1 : bezier(0, 1, low);
   };
 
-  // 每一块各自观察：窄屏下卡片上下排列时，滚到哪张才数哪张
-  document.querySelectorAll('.pair, .num-card').forEach((block) => {
-    const nums = Array.from(block.querySelectorAll('[data-age], [data-count]'), (el) => {
+  // 按整个部分分组：任意一张卡片进入视野，这一部分的数字全部开始。
+  // 已经滚过去的部分（在视野上方，或往回滚时从上边进来）直接显示结果，不再播放
+  const groups = Array.from(document.querySelectorAll('.pair, .num-grid'), (root) => {
+    const nums = Array.from(root.querySelectorAll('[data-age], [data-count]'), (el) => {
       const text = el.textContent;
       const digits = (text.split('.')[1] || '').length;
       return { el, target: Number(text), digits };
     });
-    nums.forEach(({ el, digits }) => { el.textContent = (0).toFixed(digits); });
+    const blocks = root.matches('.pair') ? [root] : Array.from(root.querySelectorAll('.num-card'));
+    return { nums, blocks, done: false };
+  });
+
+  const show = (nums, ratio) => {
+    nums.forEach(({ el, target, digits }) => { el.textContent = (target * ratio).toFixed(digits); });
+  };
+
+  const play = (nums) => {
+    let start;
+    const tick = (time) => {
+      if (start === undefined) start = time;
+      const t = Math.min((time - start) / DURATION, 1);
+      show(nums, ease(t));
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    setTimeout(() => requestAnimationFrame(tick), START_DELAY);
+  };
+
+  groups.forEach((group, index) => {
+    show(group.nums, 0);
+
+    const finish = (target) => {
+      if (target.done) return;
+      target.done = true;
+      show(target.nums, 1);
+    };
 
     const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect(); // 只播一次
+      if (group.done) {
+        observer.disconnect();
+        return;
+      }
+      const above = entries.some((entry) => entry.boundingClientRect.top < 0);
+      const visible = entries.some((entry) => entry.intersectionRatio >= THRESHOLD);
+      if (!above && !visible) return;
 
-      let start;
-      const tick = (time) => {
-        if (start === undefined) start = time;
-        const t = Math.min((time - start) / DURATION, 1);
-        const eased = ease(t);
-        nums.forEach(({ el, target, digits }) => { el.textContent = (target * eased).toFixed(digits); });
-        if (t < 1) requestAnimationFrame(tick);
-      };
-      setTimeout(() => requestAnimationFrame(tick), START_DELAY);
-    }, { threshold: 0.6 });
-    observer.observe(block);
+      observer.disconnect(); // 只播一次
+      groups.slice(0, index).forEach(finish); // 前面还没播的部分已经滚过去了
+      if (above) {
+        finish(group);
+      } else {
+        group.done = true;
+        play(group.nums);
+      }
+    }, { threshold: [0, THRESHOLD] });
+    group.blocks.forEach((block) => observer.observe(block));
   });
 })();
