@@ -154,8 +154,12 @@
 .guide-item__icon {
   width: 4.5rem; /* 72px，图形实际高约 54px，对照 Apple 图标行（约 44～60px），不随窗口变化 */
   height: 4.5rem;
-  color: var(--accent);
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.35; /* 按 48 的画布算，显示出来约 2px */
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .guide-item__name {
@@ -164,21 +168,14 @@
   transition: color 0.2s ease;
 }
 
-/* 图标是柔和色块：同一个陶土色调出三档深浅 */
-.guide-item__icon .tone-strong {
+/* 图标是墨色细线，每个只点一处陶土色（描线或小块填色） */
+.guide-item__icon .icon-accent {
+  stroke: var(--accent);
+}
+
+.guide-item__icon .icon-accent-fill {
   fill: var(--accent);
-}
-
-.guide-item__icon .tone-mid {
-  fill: color-mix(in srgb, var(--accent) 55%, var(--bg));
-}
-
-.guide-item__icon .tone-soft {
-  fill: color-mix(in srgb, var(--accent) 24%, var(--bg));
-}
-
-.guide-item__icon .tone-veil {
-  opacity: 0.75; /* 语言版图里叠在一起的圆，透出下面一层 */
+  stroke: none;
 }
 
 /* 小标签：对应 Apple 页面里的"新款" */
