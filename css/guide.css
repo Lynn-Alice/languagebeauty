@@ -907,6 +907,52 @@
   outline-offset: 2px;
 }
 
+/* ---------- 执笔之器卡片：六张工具小卡 ---------- */
+.showcase__art--tools { -webkit-mask-image: none; mask-image: none; }
+.showcase__art--tools > .showcase__back { position: absolute; inset: 0; container-type: size; }
+.tool {
+  --x: calc((var(--i) - 3.5) * 36%);
+  --y: calc((var(--i) - 3.5) * 14%);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: var(--i);
+  width: min(32cqw, 52cqh);
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--line);
+  border-radius: 12%;
+  background: var(--card-bg);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.08);
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
+}
+.tool svg { display: block; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+/* 深浅对照第 1 张卡：深灰与陶土色都掺卡片底色 */
+.tool svg { --t-ink: color-mix(in srgb, var(--ink-soft) 70%, var(--card-bg)); --t-key: color-mix(in srgb, var(--accent) 65%, var(--card-bg)); }
+.tool .t-bar { stroke: var(--t-ink); stroke-width: 7; }
+.tool .t-line { stroke: var(--t-ink); stroke-width: 3; }
+.tool .t-dot { stroke: var(--t-ink); stroke-width: 8; }
+.tool .t-fill { fill: color-mix(in srgb, var(--ink-soft) 18%, var(--card-bg)); }
+.tool .t-key { stroke: var(--t-key); }
+.tool .t-check { stroke: var(--t-key); }
+.tool .t-fill.t-key { fill: var(--t-key); stroke: none; }
+.tool .t-bar.t-soft { stroke: color-mix(in srgb, var(--ink-soft) 25%, var(--card-bg)); }
+.tool .t-fill.t-soft { fill: color-mix(in srgb, var(--accent) 12%, var(--card-bg)); }
+.tool text { fill: var(--ink-soft); font-size: 12px; text-anchor: middle; }
+
+/* 依次翻到正中：每张 1.15s，相隔 0.94s，最后一张约 6.75s 归位 */
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .tool {
+  animation: tool-turn 1.15s cubic-bezier(0.45, 0, 0.25, 1) calc(var(--art-delay) + 0.1s + (var(--i) - 1) * 0.94s) backwards;
+  animation-play-state: var(--art-play);
+}
+
+@keyframes tool-turn {
+  0% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))); z-index: var(--i); }
+  20% { z-index: var(--i); transform: translate(calc(-50% + var(--x)), calc(-85% + var(--y))); }
+  21% { z-index: 10; }
+  45%, 68% { transform: translate(-50%, -50%) scale(1.7); z-index: 10; }
+  100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))); z-index: var(--i); }
+}
+
 /* 悬停效果只给有鼠标的设备 */
 @media (hover: hover) {
   .showcase__toggle:hover {
@@ -927,7 +973,8 @@
 
   .wall,
   .wall__item,
-  .wall-vignette {
+  .wall-vignette,
+  .tool {
     animation: none !important;
   }
 }
