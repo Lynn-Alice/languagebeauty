@@ -648,6 +648,11 @@
   will-change: transform, opacity, filter;
 }
 
+/* 低分辨率屏上字墙单独成层，减少缩放时的抖动；高分屏不启用（以前提层会让文字发软） */
+@media (max-resolution: 1.5dppx) {
+  .wall { will-change: transform; }
+}
+
 @keyframes wall-zoom {
   from { transform: scale(2.4); }
   to { transform: none; }
