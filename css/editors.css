@@ -7,24 +7,13 @@
 .era__text { margin-top: var(--space-s); color: var(--ink-soft); }
 .era__note { margin-top: var(--space-s); color: var(--ink-soft); font-size: var(--step--1); }
 
-/* 滚动推进的一小段：画面吸住不动，内容随滚动变化 */
-.dots { display: none; }
-.js .dots { display: block; height: 380svh; }
-.dots__stage { position: sticky; top: var(--nav-offset); height: calc(100svh - var(--nav-offset)); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: var(--space-m) var(--gutter); }
-.dots svg { width: min(100%, 52rem); height: 68%; }
-.dots path { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
-.dots path.is-key { stroke: var(--accent); }
-.dots__words { display: grid; text-align: center; font-size: var(--step-2); }
-.dots__words p { grid-area: 1 / 1; opacity: 0; transition: opacity 0.4s ease; }
-.dots__words p.on { opacity: 1; }
-
-@media (prefers-reduced-motion: reduce) {
-  .js .dots { height: auto; }
-  .dots__stage { position: static; }
-  .dots__words p { transition: none; }
+/* 线稿：同一粗细的圆头单线，不填充 */
+/* 第 01 章紧跟页首：它在一屏高里居中，窗口越高上方空白越多。宽屏时抵消居中留出的高度，
+   让页首到章节序号的距离与语言版图页一致（18rem 约为本章左侧文字的高度，3.5rem 对应版图顶部的余量） */
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .js .editors-hero + .zoom { margin-top: min(0px, var(--space-l) + 3.5rem - var(--space-m) - (100svh - var(--nav-offset) - 18rem) / 2); }
 }
 
-/* 线稿：同一粗细的圆头单线，不填充 */
 .sketch svg { display: block; width: 100%; height: auto; }
 .sketch path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .sketch text { font-family: var(--font-code); font-size: 16px; text-anchor: middle; fill: var(--ink); }
