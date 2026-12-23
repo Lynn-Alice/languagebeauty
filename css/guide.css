@@ -427,7 +427,7 @@
   --_a: calc(var(--a) * 1cqh);
   --_c: calc(var(--c) * 1cqh);
   position: absolute;
-  inset: 0;
+  inset: -2px; /* 多铺 2px（超出部分由卡片裁掉），避免取整误差在边缘漏出清晰像素 */
   z-index: 1;
   pointer-events: none;
   -webkit-backdrop-filter: blur(var(--b));
