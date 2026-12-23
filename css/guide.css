@@ -911,6 +911,8 @@
 /* 盖满整张卡片，放大时不被左右遮罩切掉；标题浮在上面 */
 .showcase__art--tools { position: absolute; inset: 0; min-height: 0; margin: 0; border-radius: inherit; -webkit-mask-image: none; mask-image: none; }
 .showcase__art--tools > .showcase__back { position: absolute; inset: 0; container-type: size; }
+/* 当前卡上的小卡单独成层，扫过时不用逐帧重画 */
+.showcase__card.is-current .tool { will-change: transform; }
 .tool {
   --x: calc((var(--i) - 3.5) * 36%);
   --y: calc((var(--i) - 3.5) * 14%);
@@ -943,7 +945,7 @@
 /* 时钟：本身看不见，只给脚本计时（动画见 js/guide.js），暂停、等待、重播沿用轮播那一套 */
 .tool-clock { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .tool-clock {
-  animation: tool-clock 6.2s linear var(--art-delay) backwards;
+  animation: tool-clock 5.5s linear var(--art-delay) backwards;
   animation-play-state: var(--art-play);
 }
 

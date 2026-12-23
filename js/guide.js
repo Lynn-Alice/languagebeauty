@@ -760,15 +760,34 @@
   let frame = 0;
 
   function clamp01(v) { return Math.min(1, Math.max(0, v)); }
-  function ease(t, from, to) {
-    const k = clamp01((t - from) / (to - from));
-    return k < 0.5 ? 4 * k * k * k : 1 - 4 * Math.pow(1 - k, 3);
-  }
   function mix(a, b, k) { return a + (b - a) * k; }
-  // 冲过头一点再收回
-  function settle(t, from, to) {
-    const k = clamp01((t - from) / (to - from)) - 1;
-    return 1 + k * k * (2.6 * k + 1.6);
+  // 按 cubic-bezier(x1, y1, x2, y2) 取 from～to 之间的进度
+  function curve(t, from, to, x1, y1, x2, y2) {
+    const x = clamp01((t - from) / (to - from));
+    function at(s, a, b) { return 3 * a * s * (1 - s) * (1 - s) + 3 * b * s * s * (1 - s) + s * s * s; }
+    let low = 0;
+    let high = 1;
+    for (let i = 0; i < 20; i++) {
+      const mid = (low + high) / 2;
+      if (at(mid, x1, x2) < x) low = mid; else high = mid;
+    }
+    return at(low, y1, y2);
+  }
+
+  // 镜头焦点的速度曲线：[时刻, 第几张, 当时的速度（张 / 秒）]，先慢、扫过时快、末尾收住
+  const PATH = [[0.4, 0, 0], [1.5, 0.5, 0.9], [2.7, 3, 3], [4.2, 5, 0]];
+  function focusAt(t) {
+    if (t <= PATH[0][0]) return 0;
+    for (let i = 1; i < PATH.length; i++) {
+      const a = PATH[i - 1];
+      const b = PATH[i];
+      if (t > b[0]) continue;
+      const d = b[0] - a[0];
+      const s = (t - a[0]) / d;
+      return (2 * s * s * s - 3 * s * s + 1) * a[1] + (s * s * s - 2 * s * s + s) * d * a[2] +
+        (3 * s * s - 2 * s * s * s) * b[1] + (s * s * s - s * s) * d * b[2];
+    }
+    return 5;
   }
 
   function rest() {
@@ -778,17 +797,17 @@
   }
 
   function draw(t) {
-    if (t <= 0 || t >= 6.2) { rest(); return; }
+    if (t <= 0 || t >= 5.5) { rest(); return; }
     const W = box.clientWidth;
     const w = tools[0].offsetWidth;
     const h = tools[0].offsetHeight;
     const H = box.clientHeight;
-    // 铺开、转角度、贴近是同一个动作，直接扎到第一张的左侧
-    const zoom = ease(t, 0.1, 1.3);
+    // 三段时间彼此重叠，中途不停
+    const zoom = curve(t, 0, 1.3, 0.45, 0, 0.15, 1); // 快速扎近，再慢慢收住
     const cam = mix(1, CLOSE * W / w, zoom);
-    // 之后焦点只朝右走：第一张 → 最后一张
-    const sweep = ease(t, 1.55, 4.2);
-    const focus = 5 * sweep;
+    const focus = focusAt(t);
+    const sweep = focus / 5;
+    const back = curve(t, 3.6, 5.5, 0.45, 0, 0.15, 1); // 拉远时一路放慢
 
     const sizes = tools.map(function (el, i) {
       const d = Math.min(2, Math.abs(i - focus));
@@ -807,7 +826,7 @@
 
     tools.forEach(function (el, i) {
       // 1 = 在长排里，0 = 叠放；扫完后从特写直接回到叠放
-      const row = t < 4.4 ? zoom : 1 - settle(t, 4.4 + 0.03 * i, 5.5 + 0.04 * i);
+      const row = zoom * (1 - back);
       const turn = row;
       const x = mix((i - 2.5) * 0.36 * w, centers[i] - camX, row);
       // 放大时底边对齐，向上长高
@@ -816,7 +835,7 @@
       el.style.transform = 'perspective(' + 1.6 * W + 'px) rotateZ(' + TURN_Z * turn + 'deg) rotateX(' + TURN_X * turn + 'deg) rotateY(' + TURN_Y * turn + 'deg) ' +
         'translate3d(' + x + 'px,' + y + 'px,0) scale(' + mix(1, sizes[i], row) + ') translate(-50%,-50%)';
       // 扫到最后时越靠后越大，层次与叠放一致，收回时不用换层
-      el.style.zIndex = row > 0.7 && t < 4.2 ? Math.round(sizes[i] * 100) : i + 1;
+      el.style.zIndex = row > 0.7 ? Math.round(sizes[i] * 100) : i + 1;
     });
   }
 
