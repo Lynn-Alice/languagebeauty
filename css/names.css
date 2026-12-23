@@ -16,6 +16,39 @@
 .name-card em { font-style: normal; color: var(--accent); }
 .name-card__story { color: var(--ink-soft); margin-top: var(--space-s); }
 
+/* 卡片错开浮现；悬停时缓缓抬起，底部阴影散开 */
+.name-card {
+  box-shadow: 0 14px 22px -10px rgb(60 45 30 / 0%), 0 28px 40px -20px rgb(60 45 30 / 0%);
+  transition: translate 0.9s cubic-bezier(0.25, 0.6, 0.3, 1), box-shadow 0.9s cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+.js .name-card.reveal {
+  transition:
+    opacity 0.8s ease var(--stagger, 0s),
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--stagger, 0s),
+    translate 0.9s cubic-bezier(0.25, 0.6, 0.3, 1),
+    box-shadow 0.9s cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+.name-card:nth-child(3n + 2) { --stagger: 0.14s; }
+.name-card:nth-child(3n) { --stagger: 0.28s; }
+@media (hover: hover) {
+  .name-card:hover {
+    translate: 0 -6px;
+    box-shadow: 0 14px 22px -10px rgb(60 45 30 / 16%), 0 28px 40px -20px rgb(60 45 30 / 18%);
+  }
+}
+
+/* 名字演变（结构由 js/names.js 生成） */
+.evolve { position: relative; white-space: nowrap; }
+.evolve__letter, .evolve__old, .evolve__new { display: inline-block; }
+.evolve__old { position: absolute; left: 0; top: 0; }
+.evolve__new { opacity: 0; }
+.evolve__cut { position: absolute; left: -2px; right: -2px; top: 54%; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+
+@media (prefers-reduced-motion: reduce) {
+  .name-card, .js .name-card.reveal { transition: none; }
+  .name-card:hover { translate: none; }
+}
+
 @media (max-width: 600px) {
   .name-card { grid-column: 1 / -1; }
 }
