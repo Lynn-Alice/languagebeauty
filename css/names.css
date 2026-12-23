@@ -5,6 +5,9 @@
 .name-head { margin-bottom: var(--space-m); }
 .name-head__num { margin-bottom: var(--space-s); font-family: var(--font-display); font-size: var(--step-3); font-weight: 600; line-height: 1; letter-spacing: -0.03em; color: var(--accent); }
 
+/* 结语里正文和链接的间距同美的维度 */
+.outro .stack > p + p { margin-top: var(--space-xs); }
+
 /* 词源卡片：六列网格，卡片有宽有窄；只用陶土色做强调 */
 .name-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-s); }
 .name-card { grid-column: span 2; padding: var(--space-m); background: #fff; border: 1px solid var(--line); border-radius: 1.25rem; }
