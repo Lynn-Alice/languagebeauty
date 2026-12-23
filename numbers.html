@@ -8,6 +8,9 @@
   <title>数里行间 · 编程语言之美</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 4 92 92' fill='none' stroke='%23c15f3c' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M85.02 45.39A14 14 0 0 1 78.03 71.51A14 14 0 0 1 54.61 85.02A14 14 0 0 1 28.49 78.03A14 14 0 0 1 14.98 54.61A14 14 0 0 1 21.97 28.49A14 14 0 0 1 45.39 14.98A14 14 0 0 1 71.51 21.97A14 14 0 0 1 85.02 45.39Z'/%3E%3Cpath d='M34 37L49 50L34 63M54 64H67'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/languages.css">
+  <link rel="stylesheet" href="css/numbers.css">
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="page-numbers">
 
@@ -38,7 +41,84 @@
   </header>
 
   <main class="page">
-    <!-- 页面内容待做，目前只有菜单栏 -->
+    <section class="section num-hero">
+      <div class="container container--narrow stack text-center">
+        <p class="eyebrow">Numbers</p>
+        <h1>数里行间</h1>
+        <p class="lead">几个数字，看语言走过的时间。</p>
+      </div>
+    </section>
+
+    <section class="chapter section">
+      <div class="container text-center">
+        <header class="num-head reveal"><p class="num-head__num">01</p><h2>老树新枝</h2><p class="num-head__sub">最年长与最年轻的语言</p></header>
+        <div class="pair reveal">
+          <div data-year="1958"><p class="pair__num"><span data-age>68</span><small>岁</small></p><p class="pair__name">Lisp · 1958</p></div>
+          <div data-year="2015"><p class="pair__num pair__num--young"><span data-age>11</span><small>岁</small></p><p class="pair__name">Rust · 2015</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter section">
+      <div class="container container--narrow">
+        <header class="num-head reveal"><p class="num-head__num">02</p><h2>年轮</h2><p class="num-head__sub">十六种语言走过的岁月</p></header>
+        <ol class="ages reveal">
+          <li class="age" data-year="1958" style="--w: 1.000"><span class="age__name">Lisp</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>68</span> 年</span></li>
+          <li class="age" data-year="1972" style="--w: 0.794"><span class="age__name">C</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>54</span> 年</span></li>
+          <li class="age" data-year="1974" style="--w: 0.765"><span class="age__name">SQL</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>52</span> 年</span></li>
+          <li class="age" data-year="1984" style="--w: 0.618"><span class="age__name">Objective-C</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>42</span> 年</span></li>
+          <li class="age" data-year="1985" style="--w: 0.603"><span class="age__name">C++</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>41</span> 年</span></li>
+          <li class="age" data-year="1991" style="--w: 0.515"><span class="age__name">Python</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>35</span> 年</span></li>
+          <li class="age" data-year="1995" style="--w: 0.456"><span class="age__name">Java</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>31</span> 年</span></li>
+          <li class="age" data-year="1995" style="--w: 0.456"><span class="age__name">JavaScript</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>31</span> 年</span></li>
+          <li class="age" data-year="1995" style="--w: 0.456"><span class="age__name">PHP</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>31</span> 年</span></li>
+          <li class="age" data-year="1995" style="--w: 0.456"><span class="age__name">Ruby</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>31</span> 年</span></li>
+          <li class="age" data-year="2000" style="--w: 0.382"><span class="age__name">C#</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>26</span> 年</span></li>
+          <li class="age" data-year="2009" style="--w: 0.250"><span class="age__name">Go</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>17</span> 年</span></li>
+          <li class="age" data-year="2011" style="--w: 0.221"><span class="age__name">Kotlin</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>15</span> 年</span></li>
+          <li class="age" data-year="2012" style="--w: 0.206"><span class="age__name">TypeScript</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>14</span> 年</span></li>
+          <li class="age" data-year="2014" style="--w: 0.176"><span class="age__name">Swift</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>12</span> 年</span></li>
+          <li class="age" data-year="2015" style="--w: 0.162"><span class="age__name">Rust</span><span class="age__track"><span class="age__bar"></span></span><span class="age__num"><span data-age>11</span> 年</span></li>
+        </ol>
+        <p class="num-source">起算年份与语言长廊一致，各语言的年份含义（设计、发布或 1.0）不完全相同。</p>
+      </div>
+    </section>
+
+    <section class="chapter section">
+      <div class="container">
+        <header class="num-head reveal"><p class="num-head__num">03</p><h2>破土之前</h2><p class="num-head__sub">从动笔到 1.0，等了多久</p></header>
+        <ul class="num-grid">
+          <li class="num-card reveal"><h3>Rust</h3><p class="num-card__big">9<small>年</small></p><p class="num-card__note">2006 → 2015 年 5 月</p></li>
+          <li class="num-card reveal"><h3>Java</h3><p class="num-card__big">4.5<small>年</small></p><p class="num-card__note">1991 年 6 月 → 1996 年 1 月</p></li>
+          <li class="num-card reveal"><h3>Go</h3><p class="num-card__big">4.5<small>年</small></p><p class="num-card__note">2007 年 9 月 → 2012 年 3 月</p></li>
+          <li class="num-card reveal"><h3>Python</h3><p class="num-card__big">4<small>年</small></p><p class="num-card__note">1989 年 12 月 → 1994 年 1 月</p></li>
+          <li class="num-card reveal"><h3>Ruby</h3><p class="num-card__big">4<small>年</small></p><p class="num-card__note">1993 年 2 月 → 1996 年 12 月</p></li>
+        </ul>
+        <p class="num-source">时长为约数。</p>
+      </div>
+    </section>
+
+    <section class="chapter section">
+      <div class="container">
+        <header class="num-head reveal"><p class="num-head__num">04</p><h2>又发新芽</h2><p class="num-head__sub">如今多久更新一次</p></header>
+        <ul class="num-grid">
+          <li class="num-card reveal"><h3>Rust</h3><p class="num-card__big">6<small>周</small></p><p class="num-card__note">每六周一个稳定版</p></li>
+          <li class="num-card reveal"><h3>Go</h3><p class="num-card__big">6<small>个月</small></p><p class="num-card__note">每年两个大版本</p></li>
+          <li class="num-card reveal"><h3>Java</h3><p class="num-card__big">6<small>个月</small></p><p class="num-card__note">每年 3 月和 9 月</p></li>
+          <li class="num-card reveal"><h3>Python</h3><p class="num-card__big">12<small>个月</small></p><p class="num-card__note">每年 10 月</p></li>
+          <li class="num-card reveal"><h3>Ruby</h3><p class="num-card__big">12<small>个月</small></p><p class="num-card__note">通常在圣诞节</p></li>
+        </ul>
+        <p class="num-source">指带新功能的版本，不含修补版本。</p>
+      </div>
+    </section>
+
+    <section class="section outro">
+      <div class="container container--narrow stack text-center reveal">
+        <h2>树还在长</h2>
+        <p class="lead">有的语言已经走过半个多世纪，有的刚满十岁出头。它们等过各自的第一个版本，如今仍按自己的节奏抽出新芽。</p>
+        <p><a class="link-arrow" href="guide.html">继续探索 <span aria-hidden="true">›</span></a></p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -46,5 +126,8 @@
   </footer>
 
   <script src="js/nav.js"></script>
+  <script src="js/reveal.js"></script>
+  <script src="js/numbers.js"></script>
+  <script src="js/keep-position.js"></script>
 </body>
 </html>

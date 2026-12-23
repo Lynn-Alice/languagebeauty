@@ -1,0 +1,29 @@
+/* 数里行间专用样式（先引入 base.css、languages.css） */
+.num-hero { padding-top: var(--space-l); padding-bottom: var(--space-m); }
+.num-hero + .chapter { padding-top: var(--space-l); }
+.num-head { margin-bottom: var(--space-l); text-align: center; }
+.num-head__num { margin-bottom: var(--space-s); font-family: var(--font-display); font-size: var(--step-3); font-weight: 600; line-height: 1; color: var(--accent); }
+.num-head__sub { margin-top: var(--space-xs); color: var(--ink-soft); font-size: var(--step-1); }
+.num-source { margin-top: var(--space-m); color: var(--ink-soft); font-size: var(--step--1); text-align: center; }
+
+/* 一老一新两个大数字 */
+.pair { display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-l); }
+.pair__num { font-family: var(--font-display); font-size: clamp(6rem, 3rem + 14vw, 14rem); font-weight: 600; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.pair__num--young { color: var(--accent); }
+.pair__num small, .num-card__big small { margin-left: 0.25em; font-size: var(--step-1); letter-spacing: 0; }
+.pair__name { color: var(--ink-soft); font-size: var(--step-1); }
+
+/* 年龄条形图：浮现时从左向右长出 */
+.ages { margin: 0; padding: 0; list-style: none; }
+.age { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 3.5rem; align-items: center; gap: var(--space-s); padding-block: 0.3rem; font-size: var(--step--1); }
+.age__bar { display: block; width: calc(var(--w) * 100%); height: 0.75rem; background: var(--accent); border-radius: 1rem; transform-origin: left; }
+.js .ages.reveal .age__bar { transform: scaleX(0); transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s; }
+.js .ages.reveal.is-visible .age__bar { transform: none; }
+.age__num { text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* 数字卡片 */
+.num-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-s); margin: 0; padding: 0; list-style: none; }
+.num-card { flex: 1 1 12rem; max-width: 20rem; padding: var(--space-m); text-align: center; background: #fff; border: 1px solid var(--line); border-radius: 1.25rem; }
+.num-card__big { margin-block: var(--space-xs); font-family: var(--font-display); font-size: var(--step-4); line-height: 1.1; color: var(--accent); }
+.num-card__note { color: var(--ink-soft); font-size: var(--step--1); }
+.outro .stack > p + p { margin-top: var(--space-xs); }
