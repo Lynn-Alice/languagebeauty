@@ -312,7 +312,7 @@ html {
   border-top: 1px solid var(--line);
 }
 
-/* ---------- 左右分栏故事（语言版图、名从何来共用）：左侧标题滚动时停住 ---------- */
+/* ---------- 左右分栏故事（语言版图使用）：左侧标题滚动时停住 ---------- */
 .story { display: grid; grid-template-columns: 16rem minmax(0, 38rem); justify-content: center; gap: var(--space-l); }
 .story__side { position: sticky; top: calc(var(--nav-offset) + 1rem); align-self: start; }
 .story__item { margin-top: var(--space-m); padding-top: var(--space-m); border-top: 1px solid var(--line); }
