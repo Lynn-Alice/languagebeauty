@@ -34,25 +34,14 @@
 .sketch .sketch__key-fill { fill: var(--accent); }
 .outro .stack > p + p { margin-top: var(--space-xs); }
 
-/* 第 03 章：语法上色与查错 */
-.sketch .know__kw, .sketch .know__name { transition: fill 0.4s ease; }
-.sketch svg.is-lit .know__kw { fill: var(--code-keyword); }
-.sketch .know__error { stroke: var(--accent); stroke-width: 2; }
-.js .sketch .know__error { transition: opacity 0.3s ease; }
-.know__rest { fill-opacity: var(--rest, 1); }
-/* 第 05 章：灰色的待确认建议，按下 Tab 后变为正文 */
-.sketch .suggest__ghost { fill: var(--ink-soft); fill-opacity: 0.55; transition: fill 0.4s ease, fill-opacity 0.4s ease; }
-.sketch svg.is-accepted .suggest__ghost { fill: var(--ink); fill-opacity: 1; }
-.sketch .suggest__tab path, .sketch .suggest__tab text { transition: fill 0.4s ease, stroke 0.4s ease; }
-.sketch svg.is-accepted .suggest__tab path { stroke: var(--accent); }
-.sketch svg.is-accepted .suggest__tab text { fill: var(--accent); }
+/* 第 03 章：柔色笔触与胶囊 */
+.js .sketch.zoom__figure .soft__bar { transition: stroke 0.9s ease; }
+.sketch .soft__bar { stroke: color-mix(in srgb, var(--ink) 13%, var(--bg)); stroke-width: 12; transition: stroke 0.9s ease; }
+.sketch .soft__bar.is-tinted { stroke: color-mix(in srgb, var(--code-keyword) 55%, var(--bg)); }
+.sketch .soft__bar.soft__tint--warm.is-tinted, .sketch .soft__wave.is-tinted { stroke: color-mix(in srgb, var(--accent) 40%, var(--bg)); }
+.soft__pill rect { fill: color-mix(in srgb, var(--accent) 18%, var(--bg)); }
+.sketch .soft__pill text { fill: var(--accent); }
 
-/* 第 06 章：工具界面里的文字靠左排 */
-.sketch .agent text { text-anchor: start; font-size: 14px; white-space: pre; }
-.sketch .agent .agent__input { font-size: 16px; }
-.sketch .agent .agent__result { text-anchor: end; }
-.sketch .agent .agent__old { fill: var(--ink-soft); }
-.sketch .agent .agent__window, .sketch .agent .agent__box { stroke-width: 2; }
 @media (prefers-reduced-motion: no-preference) {
   .js .section.zoom.agent { height: 440svh; }
 }
@@ -82,4 +71,19 @@
 
 @media (max-width: 900px) {
   .era__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 六章共用的柔和图形 */
+.soft__blob { fill: color-mix(in srgb, var(--ink) 4%, var(--bg)); stroke: var(--bg); stroke-width: 3; }
+.soft__bubble { fill: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+.soft__dot { fill: color-mix(in srgb, var(--accent) 60%, var(--bg)); }
+.soft__dot--quiet { fill: color-mix(in srgb, var(--ink) 18%, var(--bg)); }
+.soft__ring { fill: color-mix(in srgb, var(--accent) 9%, transparent); }
+.sketch .soft__say { text-anchor: start; font-size: 14px; fill: var(--accent); }
+.sketch .soft__cursor { stroke: var(--accent); stroke-width: 5; }
+.sketch .soft__ghost { stroke-opacity: 0.35; }
+.sketch .soft__ghost.is-tinted { stroke-opacity: 1; }
+.js .sketch.zoom__figure .soft__ghost { transition: stroke 0.9s ease, stroke-opacity 0.9s ease; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .zoom.soft { height: 360svh; }
 }
