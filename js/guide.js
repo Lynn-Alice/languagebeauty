@@ -275,7 +275,9 @@
     dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 张，共 ' + COUNT + ' 张');
     dot.innerHTML = '<span class="showcase__dot-mark"><span class="showcase__dot-fill"></span></span>';
     dot.addEventListener('click', function () {
+      playing = false; // 手动选卡即暂停，和用手拖动一致
       goTo(i, true);
+      sync();
     });
     pill.appendChild(dot);
     dots.push(dot);
@@ -578,7 +580,9 @@
     else if (e.key === 'End') target = COUNT - 1;
     if (target === null) return;
     e.preventDefault();
+    playing = false; // 方向键切卡同样暂停
     goTo(target, true);
+    sync();
   });
 
   // 窗口缩放后卡片宽度变了，把当前张重新对齐（不做动画）
