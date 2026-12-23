@@ -1,6 +1,9 @@
 /* 名从何来专用样式（先引入 base.css、languages.css） */
-.names-hero + .chapter { padding-top: var(--space-l); } /* 第一章露在首屏 */
-.page-names .chapter h2 { font-family: Georgia, "Songti SC", serif; font-size: var(--step-2); font-weight: 400; margin-bottom: var(--space-m); }
+/* 页首与章节标题的节奏参照美的维度 */
+.names-hero { padding-top: var(--space-l); padding-bottom: var(--space-m); }
+.names-hero + .chapter { padding-top: var(--space-l); }
+.name-head { margin-bottom: var(--space-m); }
+.name-head__num { margin-bottom: var(--space-s); font-family: var(--font-display); font-size: var(--step-3); font-weight: 600; line-height: 1; letter-spacing: -0.03em; color: var(--accent); }
 
 /* 词源卡片：六列网格，卡片有宽有窄；只用陶土色做强调 */
 .name-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-s); }
