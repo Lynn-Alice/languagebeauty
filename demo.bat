@@ -1,0 +1,13 @@
+@echo off
+rem Open the site in a separate Chrome profile with the GPU blocklist ignored (demo machine, Windows).
+set "CHROME=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
+if not exist "%CHROME%" set "CHROME=%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"
+if not exist "%CHROME%" set "CHROME=%LocalAppData%\Google\Chrome\Application\chrome.exe"
+if not exist "%CHROME%" goto nochrome
+start "" "%CHROME%" --user-data-dir="%TEMP%\demo-chrome" --ignore-gpu-blocklist --no-first-run --no-default-browser-check --start-maximized "%~dp0index.html"
+exit /b 0
+
+:nochrome
+echo Chrome not found.
+pause
+exit /b 1
