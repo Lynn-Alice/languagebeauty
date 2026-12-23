@@ -164,6 +164,23 @@
   transition: color 0.2s ease;
 }
 
+/* 图标是柔和色块：同一个陶土色调出三档深浅 */
+.guide-item__icon .tone-strong {
+  fill: var(--accent);
+}
+
+.guide-item__icon .tone-mid {
+  fill: color-mix(in srgb, var(--accent) 55%, var(--bg));
+}
+
+.guide-item__icon .tone-soft {
+  fill: color-mix(in srgb, var(--accent) 24%, var(--bg));
+}
+
+.guide-item__icon .tone-veil {
+  opacity: 0.75; /* 语言版图里叠在一起的圆，透出下面一层 */
+}
+
 /* 小标签：对应 Apple 页面里的"新款" */
 .guide-item__tag {
   font-size: 0.625rem; /* 10px；Apple 的“新款”实测约 9px */
