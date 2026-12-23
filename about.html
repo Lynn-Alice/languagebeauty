@@ -8,7 +8,9 @@
   <title>关于 · 编程语言之美</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 4 92 92' fill='none' stroke='%23c15f3c' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M85.02 45.39A14 14 0 0 1 78.03 71.51A14 14 0 0 1 54.61 85.02A14 14 0 0 1 28.49 78.03A14 14 0 0 1 14.98 54.61A14 14 0 0 1 21.97 28.49A14 14 0 0 1 45.39 14.98A14 14 0 0 1 71.51 21.97A14 14 0 0 1 85.02 45.39Z'/%3E%3Cpath d='M34 37L49 50L34 63M54 64H67'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/languages.css">
   <link rel="stylesheet" href="css/about.css">
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="page-about">
 
@@ -52,60 +54,108 @@
     <!-- 项目简介 -->
     <section class="about-section section">
       <div class="container container--narrow stack">
-        <h2>这个网站是什么</h2>
-        <p>《编程语言之美》是《Web技术基础》课程的大作业。它想回答一个简单的问题：同样是写程序，为什么有的语言读起来让人愉快？</p>
-        <p>网站从第一行 “Hello, World!” 出发，按年代走过一条语言长廊，把同一个小问题交给不同的语言去写，再从简洁、表达力、抽象、一致性和约束带来的自由五个角度，说说“美”到底落在哪里。</p>
+        <h2>这是什么</h2>
+        <p class="chapter__body reveal">《编程语言之美》是《Web技术基础》课程的大作业。它想回答一个简单的问题：同样是写程序，为什么有的语言读起来让人愉快？网站从第一行 “Hello, World!” 出发，从历史、名字、数字、写法和工具几个方向去找答案。</p>
+        <article class="about-item reveal">
+          <h3 class="chapter__tagline"><a href="languages.html">语言长廊 ›</a></h3>
+          <p class="chapter__body">按年代看十六种语言的诞生与设计理念。</p>
+        </article>
+        <article class="about-item reveal">
+          <h3 class="chapter__tagline"><a href="family.html">语言版图 ›</a></h3>
+          <p class="chapter__body">按主要用途，看这些语言各自去了哪里。</p>
+        </article>
+        <article class="about-item reveal">
+          <h3 class="chapter__tagline"><a href="names.html">名从何来 ›</a></h3>
+          <p class="chapter__body">每个语言名字背后的一段来处。</p>
+        </article>
+        <article class="about-item reveal">
+          <h3 class="chapter__tagline"><a href="numbers.html">数里行间 ›</a></h3>
+          <p class="chapter__body">从时间读语言：年龄、起点与发版节奏。</p>
+        </article>
+        <article class="about-item reveal">
+          <h3 class="chapter__tagline"><a href="compare.html">同题异写 ›</a></h3>
+          <p class="chapter__body">同一道题，不同语言怎么写。</p>
+        </article>
+        <article class="about-item reveal">
+          <h3 class="chapter__tagline"><a href="beauty.html">美的维度 ›</a></h3>
+          <p class="chapter__body">从五个角度说说代码美在哪里。</p>
+        </article>
+        <article class="about-item reveal">
+          <h3 class="chapter__tagline"><a href="editors.html">执笔之器 ›</a></h3>
+          <p class="chapter__body">写代码的工具怎样一步步更懂人。</p>
+        </article>
       </div>
     </section>
 
     <!-- 技术说明 -->
     <section class="about-section section">
-      <div class="container stack">
-        <h2>它是怎么做的</h2>
-        <p class="about-lead">纯静态网站：只用 HTML、CSS 和原生 JavaScript，没有框架，没有构建工具，也没有任何第三方依赖。</p>
-        <div class="about-grid">
-          <article class="about-card">
-            <h3>HTML</h3>
-            <p>语义化的结构，每个页面共用同一套顶部菜单。</p>
-          </article>
-          <article class="about-card">
-            <h3>CSS</h3>
-            <p>用变量统一颜色、字号和间距，用网格和容器查询做响应式。</p>
-          </article>
-          <article class="about-card">
-            <h3>JavaScript</h3>
-            <p>只负责开场动画、滚动联动、量化图表和复制按钮。</p>
-          </article>
-          <article class="about-card">
-            <h3>零依赖</h3>
-            <p>无需安装，也无需构建；代码高亮是手写的几个颜色类。</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 设计灵感 -->
-    <section class="about-section section">
       <div class="container container--narrow stack">
-        <h2>设计灵感</h2>
-        <p>版式与动效参考了 Apple 官网：大标题、留白、居中的顶部菜单，以及随滚动逐步浮现的内容。代码卡片借用了 macOS 窗口的“红黄绿”标题栏。主题色选用陶土色，让代码和文字都有一点温度。</p>
+        <h2>怎么做的</h2>
+        <p class="chapter__body reveal">纯静态网站：只用 HTML、CSS 和原生 JavaScript，没有框架、构建工具和第三方依赖。下面是三处花了心思的地方。</p>
+        <article class="about-item reveal">
+          <h3 class="chapter__tagline"><a href="index.html">开场镜头 ›</a></h3>
+          <p class="chapter__body">一条时间轴同时驱动缩放、景深和标题浮现，可以跳过，也可以顺滑地重播。</p>
+        </article>
+        <article class="about-item reveal">
+          <h3 class="chapter__tagline"><a href="guide.html">探索页轮播 ›</a></h3>
+          <p class="chapter__body">自动播放与手动滑动并存；在支持的浏览器里，切换卡片时用纯 CSS 做出前后层次的视差。</p>
+        </article>
+        <article class="about-item reveal">
+          <h3 class="chapter__tagline"><a href="editors.html">跟着滚动走的动画 ›</a></h3>
+          <p class="chapter__body">内联 SVG 随滚动进度从一个细节拉远到全局，往回滚就倒着看。</p>
+        </article>
       </div>
     </section>
 
-    <!-- 参考资料 -->
+    <!-- 参考资料与设计灵感 -->
     <section class="about-section section">
       <div class="container container--narrow stack">
         <h2>参考资料</h2>
-        <ol class="about-refs">
-          <li>Tim Peters. <cite>The Zen of Python</cite>（PEP 20）. 2004.</li>
-          <li>Kenneth E. Iverson. <cite>Notation as a Tool of Thought</cite>. 图灵奖演讲，1979.</li>
-          <li>John Backus. <cite>Can Programming Be Liberated from the von Neumann Style?</cite> 图灵奖演讲，1977.</li>
-          <li>Edsger W. Dijkstra. <cite>Go To Statement Considered Harmful</cite>. Communications of the ACM, 1968.</li>
-          <li>Donald E. Knuth. <cite>Literate Programming</cite>. The Computer Journal, 1984.</li>
-          <li>Brian W. Kernighan, Dennis M. Ritchie. <cite>The C Programming Language</cite>. 1978.</li>
-          <li>Harold Abelson, Gerald Jay Sussman. <cite>Structure and Interpretation of Computer Programs</cite>. MIT Press, 1985.</li>
-          <li>Paul Graham. <cite>Hackers &amp; Painters</cite>. O’Reilly Media, 2004.</li>
-        </ol>
+        <div class="about-item reveal">
+          <h3 class="chapter__tagline">名从何来</h3>
+          <ul class="about-refs">
+            <li><a href="https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html">C：Dennis M. Ritchie, The Development of the C Language</a></li>
+            <li><a href="https://www.stroustrup.com/bs_faq.html">C++：Bjarne Stroustrup 的常见问题</a></li>
+            <li><a href="https://en.wikipedia.org/wiki/C_Sharp_(programming_language)">C#：维基百科</a></li>
+            <li><a href="https://www.infoworld.com/article/2653798/javascript-creator-ponders-past-future.html">JavaScript：InfoWorld 对创造者的访谈</a></li>
+            <li><a href="https://docs.python.org/3/faq/general.html">Python：官方常见问题</a></li>
+            <li><a href="https://www.infoworld.com/article/2170044/so-why-did-they-decide-to-call-it-java-3.html">Java：InfoWorld 关于命名的回顾</a></li>
+            <li><a href="https://blade.ruby-lang.org/ruby-talk/394">Ruby：ruby-talk 邮件列表第 394 帖</a></li>
+            <li><a href="https://www.technologyreview.com/2023/02/14/1067869">Rust：MIT Technology Review</a></li>
+            <li><a href="https://analyticsindiamag.com/ai-features/ten-years-of-kotlin-programming-language">Kotlin：Analytics India Magazine</a></li>
+            <li><a href="https://go.dev/doc/faq">Go：官方常见问题</a></li>
+            <li><a href="https://www.hackingwithswift.com/interviews/chris-lattner-how-and-when-did-swift-get-its-name">Swift：Chris Lattner 访谈</a></li>
+            <li><a href="https://informatik.uni-bremen.de/agbkb/lehre/pi3/folien/McCarthy-60.pdf">Lisp：McCarthy 1960 年论文</a></li>
+            <li><a href="https://www.i-programmer.info/news/82-heritage/17247-sql-turns-50.html">SQL：I Programmer</a></li>
+            <li><a href="https://www.php.net/manual/en/history.php.php">PHP：官方手册的历史章节</a></li>
+            <li><a href="https://www.typescriptlang.org/">TypeScript：官方网站</a></li>
+          </ul>
+        </div>
+        <div class="about-item reveal">
+          <h3 class="chapter__tagline">数里行间</h3>
+          <ul class="about-refs">
+            <li><a href="https://go.dev/blog/go1">Go 1 发布公告</a></li>
+            <li><a href="https://go.googlesource.com/wiki/+/refs/heads/master/Go-Release-Cycle.md">Go 发版周期</a></li>
+            <li><a href="https://blog.rust-lang.org/2015/05/15/Rust-1.0/">Rust 1.0 发布公告</a></li>
+            <li><a href="https://mail.python.org/pipermail/python-dev/2018-January/151951.html">Python 1.0 公告的存档邮件</a></li>
+            <li><a href="https://www.infoq.com/news/2015/05/java-20">InfoQ：Java 二十周年</a></li>
+            <li><a href="https://blog.jetbrains.com/ruby/2015/12/20-years-of-ruby/">JetBrains：Ruby 二十周年</a></li>
+          </ul>
+        </div>
+        <div class="about-item reveal">
+          <h3 class="chapter__tagline">执笔之器</h3>
+          <ul class="about-refs">
+            <li><a href="https://www.ibm.com/history/punched-card">IBM：穿孔卡片</a></li>
+            <li><a href="https://www.computerhistory.org/revolution/punched-cards/2/4/26">计算机历史博物馆：穿孔卡片</a></li>
+            <li><a href="https://code.visualstudio.com/blogs/2016/06/27/common-language-protocol">VS Code：Language Server Protocol</a></li>
+            <li><a href="https://en.wikipedia.org/wiki/Syntax_highlighting">维基百科：语法高亮</a></li>
+            <li><a href="https://en.wikipedia.org/wiki/Code_completion">维基百科：代码补全</a></li>
+          </ul>
+        </div>
+        <div class="about-item reveal">
+          <h3 class="chapter__tagline">设计灵感</h3>
+          <p class="chapter__body">版式与动效参考了 Apple 官网：大标题、留白、居中的顶部菜单，以及随滚动逐步浮现的内容。代码卡片借用了 macOS 窗口的“红黄绿”标题栏。主题色选用陶土色，让代码和文字都有一点温度。</p>
+        </div>
       </div>
     </section>
 
@@ -126,5 +176,7 @@
   </footer>
 
   <script src="js/nav.js"></script>
+  <script src="js/reveal.js" data-intro=".about-hero + .about-section"></script>
+  <script src="js/keep-position.js"></script>
 </body>
 </html>
