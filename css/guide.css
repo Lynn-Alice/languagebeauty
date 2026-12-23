@@ -395,11 +395,14 @@
   border-radius: inherit; /* 与卡片圆角一致，自己裁切：字墙在做缩放动画，只靠卡片的 overflow 裁切时圆角处可能漏出字 */
   isolation: isolate;
   /* 字墙的颜色（2026-12-19，用户选定方案 A）：标题是近黑（--ink），字墙调淡，二者深浅差拉开，标题自然浮在上面。
-     语言名直接用 --ink-soft（深灰 #5e5d59，对白底约 6.6:1，与近黑标题的深浅比约 2.8:1），年份是它 70% 混卡片底色，间隔点用 65% 陶土色；
+     语言名直接用 --ink-soft（深灰 #5e5d59，对白底约 6.6:1，与近黑标题的深浅比约 2.8:1），年份按年代分三档陶土色，间隔点用 65% 陶土色；
      演变：40% / 30% / 40%（太淡）→ 50% / 40% / 50%（加了四边模糊后背景显得太远）→ 深灰（用户再要求深一点，指定深灰）；标题所在一带的层次主要靠四边模糊带和字号；
      字墙只是氛围背景，不承担阅读，变淡不影响可读性。想更淡就降百分比，想更清楚就升。 */
   --wall-name: var(--ink-soft);
-  --wall-year: color-mix(in srgb, var(--ink-soft) 70%, var(--card-bg));
+  /* 年份按年代分三档陶土色：1990 年以前最深，1990 年代用原色，2000 年以后最浅 */
+  --wall-year: var(--accent);
+  --wall-year-early: color-mix(in srgb, var(--accent) 75%, var(--ink));
+  --wall-year-late: color-mix(in srgb, var(--accent) 65%, var(--card-bg));
   --wall-dot: color-mix(in srgb, var(--accent) 65%, var(--card-bg));
   -webkit-mask-image: none;
   mask-image: none;
@@ -592,6 +595,14 @@
 
 .wall__d {
   color: var(--wall-dot);
+}
+
+.wall__y--early {
+  color: var(--wall-year-early);
+}
+
+.wall__y--late {
+  color: var(--wall-year-late);
 }
 
 /* 语言名：与语言长廊页里“Lisp”这类标题同一套字体与字重 */

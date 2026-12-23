@@ -68,7 +68,7 @@
     const wall = document.querySelector('[data-wall]');
     if (!wall) return;
     const src = Array.prototype.slice.call(wall.querySelectorAll('.wall__item')).map(function (el) {
-      return { y: el.querySelector('.wall__y').textContent, n: el.querySelector('.wall__n').textContent };
+      return { y: el.querySelector('.wall__y').textContent, yc: el.querySelector('.wall__y').className, n: el.querySelector('.wall__n').textContent };
     });
     const N = src.length;
     if (N < 2) return;
@@ -175,7 +175,7 @@
           item.className = 'wall__item is-bg';
           item.style.setProperty('--bd', (BG_STAGGER * Math.min(1, dist)).toFixed(2) + 's');
         }
-        item.appendChild(span('wall__y', s.y));
+        item.appendChild(span(s.yc, s.y));
         item.appendChild(span('wall__d', '·'));
         item.appendChild(span('wall__n', s.n));
         line.appendChild(item);
