@@ -739,6 +739,103 @@
   sync();
 })();
 
+/* ---------- 执笔之器卡片：叠放 → 铺成一行 → 镜头略侧、贴近后程序坞式放大扫过 → 后撤时直接叠回（时间取自 .tool-clock） ---------- */
+(function () {
+  'use strict';
+
+  const art = document.querySelector('[data-art="tools"]');
+  if (!art || !art.getAnimations) return;
+
+  const clock = art.querySelector('.tool-clock');
+  const box = art.querySelector('.showcase__back');
+  const tools = Array.prototype.slice.call(art.querySelectorAll('.tool'));
+  const GAP = 0.14;    // 相邻两张的间距（以卡片宽为单位）
+  const MAGNIFY = 0.7; // 焦点处额外放大的倍数
+  const CLOSE = 0.32;  // 贴近时卡片的基准宽度（占画面宽）
+  const LEAD = 0.13;   // 起步时第一张偏左多少（占画面宽），扫过中归零
+  // 视角（度）：略微侧看，前方的卡片向远处收
+  const TURN_X = 8;
+  const TURN_Y = 20;
+  const TURN_Z = -4;
+  let frame = 0;
+
+  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+  function ease(t, from, to) {
+    const k = clamp01((t - from) / (to - from));
+    return k < 0.5 ? 4 * k * k * k : 1 - 4 * Math.pow(1 - k, 3);
+  }
+  function mix(a, b, k) { return a + (b - a) * k; }
+  // 冲过头一点再收回
+  function settle(t, from, to) {
+    const k = clamp01((t - from) / (to - from)) - 1;
+    return 1 + k * k * (2.6 * k + 1.6);
+  }
+
+  function rest() {
+    tools.forEach(function (el) {
+      el.style.transform = el.style.transformOrigin = el.style.zIndex = '';
+    });
+  }
+
+  function draw(t) {
+    if (t <= 0 || t >= 6.2) { rest(); return; }
+    const W = box.clientWidth;
+    const w = tools[0].offsetWidth;
+    const h = tools[0].offsetHeight;
+    const H = box.clientHeight;
+    // 铺开、转角度、贴近是同一个动作，直接扎到第一张的左侧
+    const zoom = ease(t, 0.1, 1.3);
+    const cam = mix(1, CLOSE * W / w, zoom);
+    // 之后焦点只朝右走：第一张 → 最后一张
+    const sweep = ease(t, 1.55, 4.2);
+    const focus = 5 * sweep;
+
+    const sizes = tools.map(function (el, i) {
+      const d = Math.min(2, Math.abs(i - focus));
+      return cam * (1 + MAGNIFY * zoom * (Math.cos(Math.PI * d / 2) + 1) / 2);
+    });
+    // 像程序坞一样：放大的卡片把两边的推开
+    const centers = [];
+    let edge = 0;
+    sizes.forEach(function (s) {
+      centers.push(edge + s * w / 2);
+      edge += s * w + GAP * cam * w;
+    });
+    const low = Math.floor(focus);
+    const camX = mix(centers[low], centers[Math.min(5, low + 1)], focus - low) + LEAD * W * (1 - sweep);
+    const base = 0.02 * H + h * cam * (1 + MAGNIFY) / 2; // 长排的底边
+
+    tools.forEach(function (el, i) {
+      // 1 = 在长排里，0 = 叠放；扫完后从特写直接回到叠放
+      const row = t < 4.4 ? zoom : 1 - settle(t, 4.4 + 0.03 * i, 5.5 + 0.04 * i);
+      const turn = row;
+      const x = mix((i - 2.5) * 0.36 * w, centers[i] - camX, row);
+      // 放大时底边对齐，向上长高
+      const y = mix((i - 2.5) * 0.14 * h, base - h * sizes[i] / 2, row);
+      el.style.transformOrigin = '0 0';
+      el.style.transform = 'perspective(' + 1.6 * W + 'px) rotateZ(' + TURN_Z * turn + 'deg) rotateX(' + TURN_X * turn + 'deg) rotateY(' + TURN_Y * turn + 'deg) ' +
+        'translate3d(' + x + 'px,' + y + 'px,0) scale(' + mix(1, sizes[i], row) + ') translate(-50%,-50%)';
+      // 扫到最后时越靠后越大，层次与叠放一致，收回时不用换层
+      el.style.zIndex = row > 0.7 && t < 4.2 ? Math.round(sizes[i] * 100) : i + 1;
+    });
+  }
+
+  function tick() {
+    const anim = clock.getAnimations()[0];
+    if (!anim) { // 没在播：停在叠放状态
+      frame = 0;
+      rest();
+      return;
+    }
+    draw((anim.currentTime - anim.effect.getTiming().delay) / 1000);
+    frame = requestAnimationFrame(tick);
+  }
+
+  clock.addEventListener('animationstart', function () {
+    if (!frame) tick();
+  });
+})();
+
 /* ---------- 图标行两侧的小箭头：那一侧还有入口时才显示，点一下翻过一屏 ---------- */
 (function () {
   'use strict';

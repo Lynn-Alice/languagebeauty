@@ -908,7 +908,8 @@
 }
 
 /* ---------- 执笔之器卡片：六张工具小卡 ---------- */
-.showcase__art--tools { -webkit-mask-image: none; mask-image: none; }
+/* 盖满整张卡片，放大时不被左右遮罩切掉；标题浮在上面 */
+.showcase__art--tools { position: absolute; inset: 0; min-height: 0; margin: 0; border-radius: inherit; -webkit-mask-image: none; mask-image: none; }
 .showcase__art--tools > .showcase__back { position: absolute; inset: 0; container-type: size; }
 .tool {
   --x: calc((var(--i) - 3.5) * 36%);
@@ -939,18 +940,16 @@
 .tool .t-fill.t-soft { fill: color-mix(in srgb, var(--accent) 12%, var(--card-bg)); }
 .tool text { fill: var(--ink-soft); font-size: 12px; text-anchor: middle; }
 
-/* 依次翻到正中：每张 1.15s，相隔 0.94s，最后一张约 6.75s 归位 */
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .tool {
-  animation: tool-turn 1.15s cubic-bezier(0.45, 0, 0.25, 1) calc(var(--art-delay) + 0.1s + (var(--i) - 1) * 0.94s) backwards;
+/* 时钟：本身看不见，只给脚本计时（动画见 js/guide.js），暂停、等待、重播沿用轮播那一套 */
+.tool-clock { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .tool-clock {
+  animation: tool-clock 6.2s linear var(--art-delay) backwards;
   animation-play-state: var(--art-play);
 }
 
-@keyframes tool-turn {
-  0% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))); z-index: var(--i); }
-  20% { z-index: var(--i); transform: translate(calc(-50% + var(--x)), calc(-85% + var(--y))); }
-  21% { z-index: 10; }
-  45%, 68% { transform: translate(-50%, -50%) scale(1.7); z-index: 10; }
-  100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))); z-index: var(--i); }
+@keyframes tool-clock {
+  from { transform: none; }
+  to { transform: none; }
 }
 
 /* 悬停效果只给有鼠标的设备 */
@@ -974,7 +973,7 @@
   .wall,
   .wall__item,
   .wall-vignette,
-  .tool {
+  .tool-clock {
     animation: none !important;
   }
 }
