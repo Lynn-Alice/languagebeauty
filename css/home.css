@@ -266,6 +266,7 @@ body.warm .pblur {
   top: 50%;
   z-index: 3;
   transform: translate(-50%, -50%);
+  will-change: transform; /* 单独成层，避免低分辨率屏上缩放时文字抖动 */
   font-family: var(--font-code);
   font-size: var(--fs);
   line-height: 1.5;
