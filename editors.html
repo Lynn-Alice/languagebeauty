@@ -8,6 +8,9 @@
   <title>执笔之器 · 编程语言之美</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 4 92 92' fill='none' stroke='%23c15f3c' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M85.02 45.39A14 14 0 0 1 78.03 71.51A14 14 0 0 1 54.61 85.02A14 14 0 0 1 28.49 78.03A14 14 0 0 1 14.98 54.61A14 14 0 0 1 21.97 28.49A14 14 0 0 1 45.39 14.98A14 14 0 0 1 71.51 21.97A14 14 0 0 1 85.02 45.39Z'/%3E%3Cpath d='M34 37L49 50L34 63M54 64H67'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/languages.css">
+  <link rel="stylesheet" href="css/editors.css">
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="page-editors">
 
@@ -38,7 +41,134 @@
   </header>
 
   <main class="page">
-    <!-- 页面内容待做，目前只有菜单栏 -->
+    <section class="section editors-hero">
+      <div class="container container--narrow stack text-center">
+        <p class="eyebrow">Editors</p>
+        <h1>执笔之器</h1>
+        <p class="lead">写代码的工具，一步步更懂你。</p>
+      </div>
+    </section>
+
+    <section class="dots">
+      <div class="dots__stage">
+        <svg viewBox="-240 -180 480 360" aria-hidden="true"><g></g></svg>
+        <div class="dots__words"><p class="on">从一个点开始。</p><p>一行，又一行。</p><p>改一个名字，</p><p>整篇都跟着懂了。</p><p>想法，仍是你的。</p></div>
+      </div>
+    </section>
+
+    <section class="section era zoom punch">
+      <div class="container era__grid">
+        <div class="reveal">
+          <p class="era__num">01</p>
+          <h2>打孔</h2>
+          <p class="era__text">一张卡片就是一行代码。想把 <code>NAME</code> 改成 <code>USERNAME</code>，只能重打这张卡，用到它的每一张也要跟着重打。</p>
+          <p class="era__note">当时常用的穿孔编码只有大写字母。</p>
+        </div>
+        <figure class="sketch zoom__figure reveal">
+          <svg viewBox="0 0 480 270" role="img" aria-label="一张穿孔卡片，八列孔依次表示 USERNAME，其中新增的 USER 四列用陶土色标出"><g class="punch__camera">
+            <path pathLength="1" d="M150 258H34Q22 258 22 246V36L50 8H446Q458 8 458 20V246Q458 258 446 258H196"/>
+            <path class="sketch__key" pathLength="1" d="M80 74v8M80 142v8M118 74v8M118 108v8M156 40v8M156 159v8M194 57v8M194 227v8"/>
+            <path pathLength="1" d="M232 57v8M232 159v8M270 40v8M270 91v8M308 57v8M308 142v8M346 40v8M346 159v8"/>
+            <g class="sketch__key-text"><text x="80" y="30">U</text><text x="118" y="30">S</text><text x="156" y="30">E</text><text x="194" y="30">R</text></g>
+            <g><text x="232" y="30">N</text><text x="270" y="30">A</text><text x="308" y="30">M</text><text x="346" y="30">E</text></g></g>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section era zoom merge">
+      <div class="container era__grid">
+        <div class="reveal">
+          <p class="era__num">02</p>
+          <h2>合一</h2>
+          <p class="era__text">1983 年的 Turbo Pascal 把编辑和编译放进了同一个程序。改完 <code>name</code>，马上编译，就能知道哪里漏改了。</p>
+        </div>
+        <figure class="sketch zoom__figure reveal">
+          <svg viewBox="0 0 480 270" role="img" aria-label="从一个光标拉远到整个窗口：上半编辑代码，下半的编译结果指出第 4 行漏改"><g class="zoom__camera"><path d="M30 15h420q10 0 10 10v220q0 10-10 10H30q-10 0-10-10V25q0-10 10-10z"/><path d="M50 50H200M50 80H76M186 80H300M90 110H250M90 140H130M200 140H260"/><text x="90" y="85" style="text-anchor:start">userName</text><path d="M172 69v22"/><text class="merge__miss" x="145" y="145" style="text-anchor:start">name</text><g class="merge__compile"><path d="M20 180H460"/><text class="sketch__key-fill" x="50" y="224" style="text-anchor:start">Line 4: unknown identifier name</text></g></g>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section era zoom know">
+      <div class="container era__grid">
+        <div class="reveal">
+          <p class="era__num">03</p>
+          <h2>识码</h2>
+          <p class="era__text">工具开始读懂代码：1980 年代给语法上色、边打边查错，1996 年补全进入主流产品，2001 年重构工具成熟。改一次 <code>name</code>，相关的引用一起变。</p>
+        </div>
+        <figure class="sketch zoom__figure reveal">
+          <svg viewBox="0 0 480 270" role="img" aria-label="从一个变量名拉远到整段代码：语法上色，查出并改正拼错的一行，再把所有引用一起改成 userName"><g class="zoom__camera"><text x="90" y="50" style="text-anchor:start;white-space:pre"><tspan class="know__kw know__rest">String</tspan> <tspan class="know__name">name</tspan><tspan class="know__rest"> = "";</tspan></text><text class="know__rest" x="90" y="95" style="text-anchor:start;white-space:pre">print(<tspan class="know__name">name</tspan>);</text><text class="know__rest" x="90" y="140" style="text-anchor:start;white-space:pre"><tspan class="know__kw">if</tspan> (<tspan class="know__name">name</tspan> == null)</text><text class="know__rest" x="109" y="185" style="text-anchor:start;white-space:pre"><tspan class="know__kw">return</tspan> <tspan class="know__name">name</tspan>;</text><text class="know__rest" x="90" y="230" style="text-anchor:start;white-space:pre"><tspan class="know__typo">pritn</tspan>("ok");</text><path class="know__error" d="M90 238q4-6 8 0t8 0t8 0t8 0t8 0t8 0"/><path class="know__links sketch__key" d="M80 45H66V180H99M66 90H80M66 135H80"/></g>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section era zoom lsp">
+      <div class="container era__grid">
+        <div class="reveal">
+          <p class="era__num">04</p>
+          <h2>通用</h2>
+          <p class="era__text">2016 年，微软与 Red Hat、Codenvy 合作推动语言服务协议。一种语言的理解能力写一次，多种编辑器都能用，改名不再是某一个工具的本事。</p>
+        </div>
+        <figure class="sketch zoom__figure reveal">
+          <svg viewBox="0 0 480 270" role="img" aria-label="从一个编辑器拉远到语言服务连接的三个编辑器，三处的 name 一起改成 userName"><g class="zoom__camera"><g class="lsp__server"><path d="M160 20h160q10 0 10 10v40q0 10-10 10H160q-10 0-10-10V30q0-10 10-10z"/><text class="sketch__key-fill" x="240" y="55">Language server</text></g><path class="lsp__trunk sketch__key" d="M240 170V80"/><path class="lsp__left sketch__key" d="M240 125H85V170"/><path class="lsp__right sketch__key" d="M240 125H395V170"/><g><path d="M185 170h110q10 0 10 10v60q0 10-10 10H185q-10 0-10-10v-60q0-10 10-10z"/><text x="240" y="198">Editor B</text><text class="lsp__name sketch__key-fill" x="240" y="232">userName</text></g><g class="lsp__side"><path d="M30 170h110q10 0 10 10v60q0 10-10 10H30q-10 0-10-10v-60q0-10 10-10z"/><text x="85" y="198">Editor A</text><text class="lsp__name sketch__key-fill" x="85" y="232">userName</text></g><g class="lsp__side"><path d="M340 170h110q10 0 10 10v60q0 10-10 10H340q-10 0-10-10v-60q0-10 10-10z"/><text x="395" y="198">Editor C</text><text class="lsp__name sketch__key-fill" x="395" y="232">userName</text></g></g>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section era zoom suggest">
+      <div class="container era__grid">
+        <div class="reveal">
+          <p class="era__num">05</p>
+          <h2>会意</h2>
+          <p class="era__text">2021 年前后，AI 补全开始普及。刚写下 <code>user</code>，它便猜出后面的部分；收不收下，仍由人决定。</p>
+        </div>
+        <figure class="sketch zoom__figure reveal">
+          <svg class="is-lit is-accepted" viewBox="0 0 480 270" role="img" aria-label="从 user 后面一个待确认的字母拉远到整段补全建议，按 Tab 收下，按 Esc 放弃"><g class="zoom__camera"><text x="96" y="45" style="text-anchor:start;white-space:pre"><tspan class="know__kw know__rest">String </tspan>user<tspan class="suggest__ghost">Name = input.trim();</tspan></text><text x="96" y="83" style="text-anchor:start;white-space:pre"><tspan class="suggest__ghost">if (userName.isEmpty()) {</tspan></text><text x="96" y="121" style="text-anchor:start;white-space:pre"><tspan class="suggest__ghost">  userName = "Guest";</tspan></text><text x="96" y="159" style="text-anchor:start;white-space:pre"><tspan class="suggest__ghost">}</tspan></text><text x="96" y="197" style="text-anchor:start;white-space:pre"><tspan class="suggest__ghost">greet(userName);</tspan></text><g class="suggest__keys"><g class="suggest__tab"><path d="M158 226h64q6 0 6 6v20q0 6-6 6h-64q-6 0-6-6v-20q0-6 6-6z"/><text x="190" y="248">Tab</text></g><g><path d="M258 226h64q6 0 6 6v20q0 6-6 6h-64q-6 0-6-6v-20q0-6 6-6z"/><text x="290" y="248">Esc</text></g></g></g>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section era zoom agent">
+      <div class="container era__grid">
+        <div class="reveal">
+          <p class="era__num">06</p>
+          <h2>托付</h2>
+          <p class="era__text">2025 年起，Codex、Claude Code、Antigravity 这类工具陆续出现。人交代一句“把 <code>name</code> 改成 <code>userName</code>”，它查找、修改、运行测试，再交给人验收。</p>
+        </div>
+        <figure class="sketch zoom__figure reveal">
+          <svg viewBox="0 0 480 270" role="img" aria-label="从对话框里的一句改名指令拉远到编程工具界面：依次搜索、修改三个文件、运行测试，最后等待人来验收"><g class="zoom__camera agent">
+            <path class="agent__window" d="M32 4h416q12 0 12 12v238q0 12-12 12H32q-12 0-12-12V16q0-12 12-12z"/>
+            <path class="agent__box" d="M45 224h390q10 0 10 10v12q0 10-10 10H45q-10 0-10-10v-12q0-10 10-10z"/>
+            <text class="agent__input" x="49" y="245"></text>
+            <path class="agent__cursor sketch__key" d="M49 232v16"/>
+            <g data-at="0.44"><text x="40" y="28">&gt; Rename name to userName</text></g>
+            <g data-at="0.48"><text x="40" y="56">Search "name"</text></g>
+            <g data-at="0.52"><text class="agent__result" x="440" y="56">3 files</text></g>
+            <g data-at="0.56"><text x="40" y="81">Edit User.java</text></g>
+            <g data-at="0.6"><text class="agent__old" x="60" y="102">- String name;</text></g>
+            <g data-at="0.63"><text class="sketch__key-fill" x="60" y="122">+ String userName;</text></g>
+            <g data-at="0.68"><text x="40" y="147">Edit Greeting.java</text></g>
+            <g data-at="0.73"><text x="40" y="169">Edit UserTest.java</text></g>
+            <g data-at="0.78"><text x="40" y="192">Run tests</text></g>
+            <g data-at="0.84"><text class="agent__result" x="440" y="192">passed</text></g>
+            <g data-at="0.9"><text class="sketch__key-fill" x="40" y="215">Ready for review</text></g>
+          </g>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section outro">
+      <div class="container container--narrow stack text-center reveal">
+        <h2>笔在变，想法是自己的</h2>
+        <p class="lead">从打孔到托付，要亲手交代的细节越来越少。想写什么、做得对不对，仍要由人来判断。</p>
+        <p><a class="link-arrow" href="guide.html">继续探索 <span aria-hidden="true">›</span></a></p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -46,5 +176,8 @@
   </footer>
 
   <script src="js/nav.js"></script>
+  <script src="js/reveal.js" data-intro=".editors-hero + .era"></script>
+  <script src="js/editors.js"></script>
+  <script src="js/keep-position.js"></script>
 </body>
 </html>

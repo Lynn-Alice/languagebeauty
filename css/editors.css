@@ -1,0 +1,85 @@
+/* 执笔之器专用样式（先引入 base.css、languages.css） */
+/* 本页的代码字体：不用打字机风的 Courier */
+.page-editors { --font-code: ui-monospace, "SF Mono", Menlo, "PingFang SC", monospace; }
+.editors-hero { padding-top: var(--space-l); padding-bottom: var(--space-m); }
+.era__grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-l); align-items: center; }
+.era__num { font-family: var(--font-display); font-size: var(--step-3); font-weight: 600; line-height: 1; color: var(--accent); margin-bottom: var(--space-s); }
+.era__text { margin-top: var(--space-s); color: var(--ink-soft); }
+.era__note { margin-top: var(--space-s); color: var(--ink-soft); font-size: var(--step--1); }
+
+/* 滚动推进的一小段：画面吸住不动，内容随滚动变化 */
+.dots { display: none; }
+.js .dots { display: block; height: 380svh; }
+.dots__stage { position: sticky; top: var(--nav-offset); height: calc(100svh - var(--nav-offset)); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: var(--space-m) var(--gutter); }
+.dots svg { width: min(100%, 52rem); height: 68%; }
+.dots path { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+.dots path.is-key { stroke: var(--accent); }
+.dots__words { display: grid; text-align: center; font-size: var(--step-2); }
+.dots__words p { grid-area: 1 / 1; opacity: 0; transition: opacity 0.4s ease; }
+.dots__words p.on { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .dots { height: auto; }
+  .dots__stage { position: static; }
+  .dots__words p { transition: none; }
+}
+
+/* 线稿：同一粗细的圆头单线，不填充 */
+.sketch svg { display: block; width: 100%; height: auto; }
+.sketch path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.sketch text { font-family: var(--font-code); font-size: 16px; text-anchor: middle; fill: var(--ink); }
+.sketch .sketch__key { stroke: var(--accent); }
+.sketch .sketch__key-text text { fill: var(--accent); }
+
+.sketch .sketch__key-fill { fill: var(--accent); }
+.outro .stack > p + p { margin-top: var(--space-xs); }
+
+/* 第 03 章：语法上色与查错 */
+.sketch .know__kw, .sketch .know__name { transition: fill 0.4s ease; }
+.sketch svg.is-lit .know__kw { fill: var(--code-keyword); }
+.sketch .know__error { stroke: var(--accent); stroke-width: 2; }
+.js .sketch .know__error { transition: opacity 0.3s ease; }
+.know__rest { fill-opacity: var(--rest, 1); }
+/* 第 05 章：灰色的待确认建议，按下 Tab 后变为正文 */
+.sketch .suggest__ghost { fill: var(--ink-soft); fill-opacity: 0.55; transition: fill 0.4s ease, fill-opacity 0.4s ease; }
+.sketch svg.is-accepted .suggest__ghost { fill: var(--ink); fill-opacity: 1; }
+.sketch .suggest__tab path, .sketch .suggest__tab text { transition: fill 0.4s ease, stroke 0.4s ease; }
+.sketch svg.is-accepted .suggest__tab path { stroke: var(--accent); }
+.sketch svg.is-accepted .suggest__tab text { fill: var(--accent); }
+
+/* 第 06 章：工具界面里的文字靠左排 */
+.sketch .agent text { text-anchor: start; font-size: 14px; white-space: pre; }
+.sketch .agent .agent__input { font-size: 16px; }
+.sketch .agent .agent__result { text-anchor: end; }
+.sketch .agent .agent__old { fill: var(--ink-soft); }
+.sketch .agent .agent__window, .sketch .agent .agent__box { stroke-width: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .section.zoom.agent { height: 440svh; }
+}
+
+/* 第 03～06 章步骤多，加长滚动距离 */
+@media (prefers-reduced-motion: no-preference) {
+  .js .zoom.know, .js .zoom.lsp, .js .zoom.suggest, .js .zoom.agent { height: 380svh; }
+}
+
+/* 线条被逐渐画出来，只播一次；没有 JS 时直接是画好的样子 */
+.js .sketch path { stroke-dasharray: 1 2; stroke-dashoffset: 1.01; transition: stroke-dashoffset 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.3s; }
+.js .sketch.is-visible path { stroke-dashoffset: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .sketch path { stroke-dashoffset: 0; transition: none; }
+}
+
+/* 第 01～03 章：文字和图吸住，滚动推进右边的图 */
+.js .zoom { height: 300svh; padding: 0; }
+.js .zoom .era__grid { position: sticky; top: var(--nav-offset); min-height: calc(100svh - var(--nav-offset)); align-content: center; }
+.js .zoom__figure path { stroke-dasharray: none; stroke-dashoffset: 0; transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .zoom { height: auto; padding-block: var(--space-xl); }
+  .js .zoom .era__grid { position: static; min-height: 0; }
+}
+
+@media (max-width: 900px) {
+  .era__grid { grid-template-columns: minmax(0, 1fr); }
+}
