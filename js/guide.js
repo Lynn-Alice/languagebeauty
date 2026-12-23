@@ -300,7 +300,8 @@
       playing = true;
       everPlayed = true;
       cards.forEach(function (card) { card.classList.remove('is-seen'); }); // 重播：每张卡都重新从第一帧播
-      cards.forEach(function (card) { card.classList.remove('has-played'); endReplayState(card); });
+      stopResume();
+      cards.forEach(function (card) { card.classList.remove('has-played', 'is-held'); endReplayState(card); });
       goTo(0, true);
       sync();
       return;
@@ -346,6 +347,7 @@
   }
 
   // 离开一张卡（或整轮重播）时，收掉倒带状态和缩短的等待时间，下次正常滑入时仍是原来的 0.8 秒
+  // 定格中的卡例外：改 --art-delay 会让停住的画面跳到别的时间点
   function endReplayState(card) {
     if (cards[index] === card) {
       clearTimeout(rewindTimer);
@@ -353,15 +355,54 @@
     }
     card.classList.remove('is-rewinding');
     const art = card.querySelector('.showcase__art');
-    if (art) art.style.removeProperty('--art-delay');
+    if (art && !card.classList.contains('is-held')) art.style.removeProperty('--art-delay');
+  }
+
+  // 播到一半被切走的卡：画面和圆点进度停在原处（.is-held），回来后接着播
+  const RESUME_MS = 800;   // 回来后先停一下（卡片基本滑到位）再接着播
+  const heldProgress = []; // 各张卡离开时圆点进度条走到的时间（毫秒）
+  let resumeTimer = 0;
+
+  function stopResume() {
+    clearTimeout(resumeTimer);
+    root.classList.remove('is-resuming');
+  }
+
+  function fillAnimation(i) {
+    const fill = dots[i].querySelector('.showcase__dot-fill');
+    return fill.getAnimations ? fill.getAnimations()[0] : null;
+  }
+
+  // 图样里还有没播完的动画（滚动驱动的视差不算）
+  function unfinished(card) {
+    const art = card.querySelector('.showcase__art');
+    if (!art || !art.getAnimations) return false;
+    return art.getAnimations({ subtree: true }).some(function (a) {
+      return a.timeline === document.timeline && a.playState !== 'finished';
+    });
   }
 
   // 当前张的圆点拉长，其余收成小圆点
   function setActive(i) {
-    // 离开一张已经开始播过的卡：标记 is-seen，以后再回到它就停在尾帧，不从第一帧重播（css/guide.css 的动画选择器里排除了 .is-seen）。
+    // 离开一张已经开始播过的卡：没播完就定格（.is-held）；播完了（或正在倒带）标记 is-seen，以后再回到它就停在尾帧，
+    // 不从第一帧重播（css/guide.css 的动画选择器里排除了 .is-seen）。
     // 要在换 .is-current 之前判断，因为一换动画就被摘掉了；只是路过、没开始播的卡不标记
-    if (i !== index) endReplayState(cards[index]);
-    if (i !== index && cards[index].classList.contains('has-played')) cards[index].classList.add('is-seen');
+    const changed = i !== index;
+    if (changed) {
+      stopResume();
+      const leaving = cards[index];
+      if (leaving.classList.contains('has-played')) {
+        if (!leaving.classList.contains('is-rewinding') && !leaving.classList.contains('is-seen') && unfinished(leaving)) {
+          const progress = fillAnimation(index);
+          heldProgress[index] = progress ? progress.currentTime : 0;
+          leaving.classList.add('is-held');
+        } else {
+          leaving.classList.remove('is-held');
+          leaving.classList.add('is-seen');
+        }
+      }
+      endReplayState(leaving);
+    }
     index = i;
     cards.forEach(function (card, k) {
       card.classList.toggle('is-current', k === i);
@@ -375,6 +416,21 @@
         dot.removeAttribute('aria-current');
       }
     });
+    // 回到定格的卡：恢复进度条；自动播放开着就稍停后接着播，暂停着就保持定格，等读者点“播放”
+    const card = cards[i];
+    if (changed && card.classList.contains('is-held')) {
+      const progress = fillAnimation(i);
+      if (progress) progress.currentTime = heldProgress[i];
+      if (playing) {
+        root.classList.add('is-resuming');
+        resumeTimer = setTimeout(function () {
+          card.classList.remove('is-held');
+          stopResume();
+        }, RESUME_MS);
+      } else {
+        card.classList.remove('is-held');
+      }
+    }
   }
 
   // 自动播放是否真的在走：用户开着、轮播在屏幕里、标签页在前台

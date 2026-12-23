@@ -367,6 +367,11 @@
   --art-play: running;
 }
 
+/* 播到一半被切走的卡定格在原处（js/guide.js 的 .is-held） */
+.showcase .showcase__card.is-held .showcase__art {
+  --art-play: paused;
+}
+
 /* ---------- 字墙（2026-12-19，用户要求，取代原来的横轴图样）：语言长廊卡片 ----------
    结构：.showcase__art--wall > .wall > .wall__row ×19 > .wall__line > .wall__item ×11（js/guide.js 的 buildWall 生成，共 209 条；
    内容是 16 条“年份·语言名”按固定随机序重复）。没有脚本时 HTML 里只有 16 条，按 4×4 静态显示。
@@ -464,7 +469,7 @@
    半径从 0 起步时一开始几乎不花钱，也像对焦一样自然（2026-12-19，用户反馈“出现得太突兀，行程拉长，慢慢变糊”）。
    只在“正在播放的当前卡”上挂；其余状态（没在播放、播完停住、别的卡）仍是一直都在的完整模糊。
    backwards：等待期间停在透明的第一帧；暂停时与字墙同步停住。 */
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .wall-vignette {
+.showcase:not(.is-idle) .showcase__card:is(.is-held, .showcase:not(.is-finished) .is-current:not(.is-seen)) .wall-vignette {
   animation: wall-vignette-in 2.8s calc(var(--art-delay) + 2.9s) cubic-bezier(0.45, 0, 0.55, 1) backwards;
   animation-play-state: var(--art-play);
 }
@@ -615,7 +620,7 @@
 
 /* 动画只在“自动播放开着或暂停在中途 + 这张是当前卡 + 这张还没播过”时挂上；backwards：等待期间停在第一帧。
    播过的卡（脚本给它加了 .is-seen）再回来就不再播，直接是尾帧，不会硬切回第一帧；点“重播”会清掉所有 .is-seen（2026-12-20，用户要求） */
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .wall.is-built {
+.showcase:not(.is-idle) .showcase__card:is(.is-held, .showcase:not(.is-finished) .is-current:not(.is-seen)) .wall.is-built {
   animation: wall-zoom 6s var(--art-delay) cubic-bezier(0.45, 0, 0.2, 1) backwards;
   animation-play-state: var(--art-play);
 }
@@ -625,7 +630,7 @@
    飞入的字（.is-fly）自己的淡入 wall-fade 0.35 秒不变。 */
 
 /* 空位：开头是空的（backwards 让等待期间停在透明的第一帧），由飞入的字补上 */
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .wall.is-built .wall__item.is-fly {
+.showcase:not(.is-idle) .showcase__card:is(.is-held, .showcase:not(.is-finished) .is-current:not(.is-seen)) .wall.is-built .wall__item.is-fly {
   animation:
     wall-fly var(--t, 0.7s) calc(var(--art-delay) + var(--d, 0s)) cubic-bezier(0.25, 0.6, 0.2, 1) backwards,
     wall-fade 0.35s calc(var(--art-delay) + var(--d, 0s)) ease-out backwards;
@@ -634,7 +639,7 @@
 }
 
 /* 只有够近的字（脚本加了 is-blur）才做模糊动画；模糊半径远处本来就小，不做，省一半 filter 重绘 */
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .wall.is-built .wall__item.is-fly.is-blur {
+.showcase:not(.is-idle) .showcase__card:is(.is-held, .showcase:not(.is-finished) .is-current:not(.is-seen)) .wall.is-built .wall__item.is-fly.is-blur {
   animation:
     wall-fly var(--t, 0.7s) calc(var(--art-delay) + var(--d, 0s)) cubic-bezier(0.25, 0.6, 0.2, 1) backwards,
     wall-fade 0.35s calc(var(--art-delay) + var(--d, 0s)) ease-out backwards,
@@ -841,6 +846,11 @@
   animation-play-state: running;
 }
 
+/* 回到定格的卡时，进度条和图样一起稍停再走 */
+.showcase.is-running.is-resuming .showcase__dot.is-active .showcase__dot-fill {
+  animation-play-state: paused;
+}
+
 /* 暂停时当前条停在当前进度（靠上面的 animation-play-state: paused），按播放从这里接着走；
    只有两种情况显示走满：播完一轮（.is-finished），以及自动播放从没开始过（.is-idle，例如系统要求减少动态效果） */
 .showcase.is-finished .showcase__dot.is-active .showcase__dot-fill,
@@ -952,7 +962,7 @@
 
 /* 时钟：本身看不见，只给脚本计时（动画见 js/guide.js），暂停、等待、重播沿用轮播那一套 */
 .tool-clock { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.showcase:not(.is-idle):not(.is-finished) .showcase__card.is-current:not(.is-seen) .tool-clock {
+.showcase:not(.is-idle) .showcase__card:is(.is-held, .showcase:not(.is-finished) .is-current:not(.is-seen)) .tool-clock {
   animation: tool-clock 5.5s linear var(--art-delay) backwards;
   animation-play-state: var(--art-play);
 }
