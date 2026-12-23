@@ -1020,8 +1020,24 @@
     });
   }
 
-  // 静止画面就是进度 1，与动画最后一帧是同一段代码画出来的
-  function rest() { draw(1); }
+  const card = art.closest('.showcase__card');
+  const showcase = art.closest('.showcase');
+  const mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+  // 静止画面：自动播放用过、这张还没开始播时停在首帧（进度 0），滑进来到开播之间不跳变；
+  // 其余情况（播过、整轮播完、从没开过自动播放、减少动态效果）停在完整版图（进度 1）。
+  // 两种画面与动画首尾帧是同一段代码画出来的
+  function rest() {
+    const waiting = !(mqReduce && mqReduce.matches) &&
+      !showcase.matches('.is-idle, .is-finished') &&
+      !card.matches('.has-played, .is-seen');
+    draw(waiting ? 0 : 1);
+  }
+
+  // 没在逐帧绘制时，状态或窗口宽度变了要重画静止画面（首帧的偏移量按像素算）
+  function refresh() {
+    if (!frame) rest();
+  }
 
   function tick() {
     const anim = clock.getAnimations().filter(function (a) { return a.animationName !== 'map-arm'; })[0];
@@ -1043,6 +1059,10 @@
     cancelAnimationFrame(frame);
     tick();
   });
+  const observer = new MutationObserver(refresh);
+  observer.observe(card, { attributes: true, attributeFilter: ['class'] });
+  observer.observe(showcase, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', refresh);
   rest();
 })();
 
