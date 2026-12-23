@@ -28,5 +28,6 @@
 .num-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-s); margin: 0; padding: 0; list-style: none; }
 .num-card { flex: 1 1 12rem; max-width: 20rem; padding: var(--space-m); text-align: center; background: #fff; border: 1px solid var(--line); border-radius: 1.25rem; }
 .num-card__big { margin-block: var(--space-xs); font-family: var(--font-display); font-size: var(--step-4); line-height: 1.1; color: var(--accent); }
+.num-card__big { font-variant-numeric: tabular-nums; }
 .num-card__note { color: var(--ink-soft); font-size: var(--step--1); }
 .outro .stack > p + p { margin-top: var(--space-xs); }
