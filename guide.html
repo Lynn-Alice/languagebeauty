@@ -177,6 +177,32 @@
           </li>
           <li class="showcase__card" role="group" aria-roledescription="slide" aria-label="第 2 张，共 7 张">
             <h3 class="showcase__title">语言版图</h3>
+            <!-- 只放中心和五个分类名；静止与无脚本时是完整版图，播放时由 js/guide.js 按 .map-clock 的时间逐帧绘制。坐标以 1000×625 为准 -->
+            <div class="showcase__art showcase__art--map" data-art="map" role="img" aria-label="语言版图：从 Languages 向外分出 Web、Server、Apps、Systems、Data &amp; AI 五类">
+              <span class="map-clock" aria-hidden="true"></span>
+              <div class="showcase__back">
+                <div class="map" aria-hidden="true">
+                  <svg class="map__lines" viewBox="0 0 1000 625">
+                    <path class="map__line" d="M500 360L500 170"/>
+                    <path class="map__line" d="M500 360L770 313"/>
+                    <path class="map__line" d="M500 360L660 515"/>
+                    <path class="map__line" d="M500 360L340 515"/>
+                    <path class="map__line" d="M500 360L230 313"/>
+                  </svg>
+                  <span class="map__dot" style="left: 50%; top: 27.2%; --tone: 100%"></span>
+                  <span class="map__label" style="left: 50%; top: 22.4%">Web</span>
+                  <span class="map__dot" style="left: 77%; top: 50.08%; --tone: 85%"></span>
+                  <span class="map__label" style="left: 77%; top: 56.48%">Server</span>
+                  <span class="map__dot" style="left: 66%; top: 82.4%; --tone: 70%"></span>
+                  <span class="map__label" style="left: 66%; top: 88.8%">Apps</span>
+                  <span class="map__dot" style="left: 34%; top: 82.4%; --tone: 85%"></span>
+                  <span class="map__label" style="left: 34%; top: 88.8%">Systems</span>
+                  <span class="map__dot" style="left: 23%; top: 50.08%; --tone: 70%"></span>
+                  <span class="map__label" style="left: 23%; top: 56.48%">Data &amp; AI</span>
+                  <span class="map__root" style="left: 50%; top: 57.6%">Languages</span>
+                </div>
+              </div>
+            </div>
           </li>
           <li class="showcase__card" role="group" aria-roledescription="slide" aria-label="第 3 张，共 7 张">
             <h3 class="showcase__title">名从何来</h3>

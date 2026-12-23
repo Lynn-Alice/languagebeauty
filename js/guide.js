@@ -940,6 +940,112 @@
   });
 })();
 
+/* ---------- 语言版图卡片：一个进度、一条曲线，长镜头里旋开（时间取自 .map-clock） ---------- */
+(function () {
+  'use strict';
+
+  const art = document.querySelector('[data-art="map"]');
+  if (!art || !art.getAnimations) return;
+
+  const clock = art.querySelector('.map-clock');
+  const stage = art.querySelector('.map');
+  const lines = Array.prototype.slice.call(art.querySelectorAll('.map__line'));
+  const dots = Array.prototype.slice.call(art.querySelectorAll('.map__dot'));
+  const labels = Array.prototype.slice.call(art.querySelectorAll('.map__label'));
+  const root = art.querySelector('.map__root');
+  const DURATION = 6; // 秒，与 css/guide.css 里 map-clock 的时长一致
+  const ORIGIN = [500, 360];
+  const NEAR = 0.7;                 // 起点离中心的远近（终点为 1）
+  const TURN = -45 * Math.PI / 180; // 起点比终点少转的角度
+  // 各节点的终点（1000×625 坐标），与 guide.html 一致；五个点大致落在同一个椭圆上
+  const ENDS = [[500, 170], [770, 313], [660, 515], [340, 515], [230, 313]];
+  const RX = 270;
+  const RY = 180;
+  let frame = 0;
+
+  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+  function ease(x, x1, y1, x2, y2) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    function at(s, a, b) { return 3 * a * s * (1 - s) * (1 - s) + 3 * b * s * s * (1 - s) + s * s * s; }
+    let low = 0;
+    let high = 1;
+    for (let i = 0; i < 20; i++) {
+      const mid = (low + high) / 2;
+      if (at(mid, x1, x2) < x) low = mid; else high = mid;
+    }
+    return at(low, y1, y2);
+  }
+
+  function place(el, dx, dy, scale) {
+    el.style.transform = 'translate(-50%, -50%) translate(' + dx + 'px, ' + dy + 'px) scale(' + scale + ')';
+  }
+
+  // g：唯一的进度，0 = 首帧，1 = 完整版图。画面上的一切只由它决定，中途没有分段
+  function draw(g) {
+    const unit = stage.clientWidth / 1000;
+    const cam = 1 - g; // 1 = 镜头贴近，0 = 拉远到位
+    const rootScale = 1 + 0.5 * cam;
+    const reach = mix(NEAR, 1, g);
+    const turn = TURN * cam;
+    const seen = clamp01((g - 0.1) / 0.6);
+    const shown = seen * seen * (3 - 2 * seen);
+    place(root, 0, 0, rootScale);
+
+    ENDS.forEach(function (end, i) {
+      const u = (end[0] - ORIGIN[0]) / RX;
+      const v = (end[1] - ORIGIN[1]) / RY;
+      const angle = Math.atan2(v, u) + turn;
+      const r = Math.hypot(u, v) * reach;
+      const x = ORIGIN[0] + RX * r * Math.cos(angle);
+      const y = ORIGIN[1] + RY * r * Math.sin(angle);
+      const dx = (x - end[0]) * unit;
+      const dy = (y - end[1]) * unit;
+      place(dots[i], dx, dy, 1 + cam);
+      place(labels[i], dx, dy, rootScale);
+      labels[i].style.opacity = shown;
+      labels[i].style.filter = shown < 1 ? 'blur(' + (6 * (1 - shown)).toFixed(2) + 'px)' : '';
+
+      // 枝条从中心字样的外沿弯向圆点，弯向旋转的反方向；首帧到尾帧始终是弧线
+      const vx = x - ORIGIN[0];
+      const vy = y - ORIGIN[1];
+      const k = Math.min(1, 1 / Math.hypot(vx / (125 * rootScale), vy / (36 * rootScale)));
+      const sx = ORIGIN[0] + vx * k;
+      const sy = ORIGIN[1] + vy * k;
+      const cx = (sx + x) / 2 + (y - sy) * 0.14;
+      const cy = (sy + y) / 2 - (x - sx) * 0.14;
+      lines[i].setAttribute('d', 'M' + sx + ' ' + sy + 'Q' + cx + ' ' + cy + ' ' + x + ' ' + y);
+      lines[i].style.strokeWidth = 2 + 1.5 * cam;
+    });
+  }
+
+  // 静止画面就是进度 1，与动画最后一帧是同一段代码画出来的
+  function rest() { draw(1); }
+
+  function tick() {
+    const anim = clock.getAnimations().filter(function (a) { return a.animationName !== 'map-arm'; })[0];
+    if (!anim) { // 没在播：停在完整版图
+      frame = 0;
+      rest();
+      return;
+    }
+    const passed = (anim.currentTime - anim.effect.getTiming().delay) / 1000;
+    if (anim.animationName === 'map-rewind') {
+      draw(1 - ease(passed, 0.6, 0, 0.15, 1)); // 直接从尾帧平稳地收回首帧，手感同第 1 张卡
+    } else {
+      draw(ease(passed / DURATION, 0.45, 0, 0.2, 1)); // 曲线同第 1 张卡的镜头
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  clock.addEventListener('animationstart', function () {
+    cancelAnimationFrame(frame);
+    tick();
+  });
+  rest();
+})();
+
 /* ---------- 图标行两侧的小箭头：那一侧还有入口时才显示，点一下翻过一屏 ---------- */
 (function () {
   'use strict';
