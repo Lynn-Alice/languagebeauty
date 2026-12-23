@@ -46,12 +46,12 @@
     const textBottom = Math.max(
       0,
       ...intro
-        .filter((el) => !el.classList.contains('code-card'))
+        .filter((el) => !el.matches('.code-card, .pair'))
         .map((el) => el.getBoundingClientRect().bottom)
     );
 
     intro.forEach((el) => {
-      const isCard = el.classList.contains('code-card');
+      const isCard = el.matches('.code-card, .pair');
       let lag = 0;
       if (isCard) {
         const below = el.getBoundingClientRect().top >= textBottom - 2;
