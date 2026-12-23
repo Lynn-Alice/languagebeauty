@@ -749,10 +749,12 @@
   const clock = art.querySelector('.tool-clock');
   const box = art.querySelector('.showcase__back');
   const tools = Array.prototype.slice.call(art.querySelectorAll('.tool'));
+  const inks = tools.map(function (el) { return el.querySelector('svg'); });
   const GAP = 0.14;    // 相邻两张的间距（以卡片宽为单位）
   const MAGNIFY = 0.7; // 焦点处额外放大的倍数
   const CLOSE = 0.32;  // 贴近时卡片的基准宽度（占画面宽）
   const LEAD = 0.13;   // 起步时第一张偏左多少（占画面宽），扫过中归零
+  const BLUR = 2.5;    // 图案动态模糊上限（屏幕上的像素）；卡片边框始终清晰
   // 视角（度）：略微侧看，前方的卡片向远处收
   const TURN_X = 8;
   const TURN_Y = 20;
@@ -761,6 +763,11 @@
 
   function clamp01(v) { return Math.min(1, Math.max(0, v)); }
   function mix(a, b, k) { return a + (b - a) * k; }
+  // v 在 from～to 之间时由 0 柔和地升到 1
+  function soft(v, from, to) {
+    const k = clamp01((v - from) / (to - from));
+    return k * k * (3 - 2 * k);
+  }
   // 按 cubic-bezier(x1, y1, x2, y2) 取 from～to 之间的进度
   function curve(t, from, to, x1, y1, x2, y2) {
     const x = clamp01((t - from) / (to - from));
@@ -794,6 +801,7 @@
     tools.forEach(function (el) {
       el.style.transform = el.style.transformOrigin = el.style.zIndex = '';
     });
+    inks.forEach(function (ink) { ink.style.filter = ''; });
   }
 
   function draw(t) {
@@ -807,7 +815,13 @@
     const cam = mix(1, CLOSE * W / w, zoom);
     const focus = focusAt(t);
     const sweep = focus / 5;
-    const back = curve(t, 3.6, 5.5, 0.45, 0, 0.15, 1); // 拉远时一路放慢
+    function backAt(at) { return curve(at, 3.6, 5.5, 0.45, 0, 0.15, 1); }
+    const back = backAt(t); // 拉远时一路放慢
+    // 模糊跟着扫过的速度走，慢下来和拉远时自动变清晰
+    const speed = (focusAt(t + 0.03) - focusAt(t - 0.03)) / 0.06; // 张 / 秒
+    const smear = BLUR * soft(speed, 0.3, 3) * (1 - back);
+    // 归位时焦点已经不动，改按每张卡自己收回的速度给模糊，落稳前自动清晰
+    const pull = (backAt(t + 0.03) - backAt(t - 0.03)) / 0.06;
 
     const sizes = tools.map(function (el, i) {
       const d = Math.min(2, Math.abs(i - focus));
@@ -828,14 +842,25 @@
       // 1 = 在长排里，0 = 叠放；扫完后从特写直接回到叠放
       const row = zoom * (1 - back);
       const turn = row;
-      const x = mix((i - 2.5) * 0.36 * w, centers[i] - camX, row);
+      const stackX = (i - 2.5) * 0.36 * w;
+      const stackY = (i - 2.5) * 0.14 * h;
+      const rowX = centers[i] - camX;
+      const rowY = base - h * sizes[i] / 2;
+      const x = mix(stackX, rowX, row);
       // 放大时底边对齐，向上长高
-      const y = mix((i - 2.5) * 0.14 * h, base - h * sizes[i] / 2, row);
+      const y = mix(stackY, rowY, row);
+      // 这张卡收回时要走的路程（含缩小），换算成每秒几个画面宽
+      const travel = Math.hypot(rowX - stackX, rowY - stackY) + Math.abs(sizes[i] - 1) * w / 2;
+      const retreat = BLUR * soft(travel * pull / W, 0, 2.3);
       el.style.transformOrigin = '0 0';
       el.style.transform = 'perspective(' + 1.6 * W + 'px) rotateZ(' + TURN_Z * turn + 'deg) rotateX(' + TURN_X * turn + 'deg) rotateY(' + TURN_Y * turn + 'deg) ' +
         'translate3d(' + x + 'px,' + y + 'px,0) scale(' + mix(1, sizes[i], row) + ') translate(-50%,-50%)';
       // 扫到最后时越靠后越大，层次与叠放一致，收回时不用换层
       el.style.zIndex = row > 0.7 ? Math.round(sizes[i] * 100) : i + 1;
+      // 焦点那张几乎保持清楚；滤镜会随缩放放大，所以除以缩放倍数
+      const blur = Math.max(smear * (0.2 + 0.8 * Math.min(1, Math.abs(i - focus))), retreat);
+      // 播放中滤镜一直挂着（可以是 0），避免开关滤镜时画面跳一下；停住时由 rest() 清掉
+      inks[i].style.filter = 'blur(' + (blur / Math.max(1, sizes[i])).toFixed(2) + 'px)';
     });
   }
 
