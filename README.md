@@ -16,6 +16,8 @@
 
 项目根目录里新建项目时就有的 `package.json`、`index.js`，网站本身不依赖它们。
 
+Windows 演示机上可以双击 `demo.bat`：它用单独的临时配置打开 Chrome 并忽略显卡屏蔽名单，不改动平时的浏览器设置。
+
 ## 页面规划（草案，可调整）
 
 | 页面 | 文件 | 内容 |
@@ -46,6 +48,7 @@ languagebeauty/
 ├── numbers.html      数里行间（从时间看语言）
 ├── editors.html      执笔之器（写代码的工具如何更懂你）
 ├── _template.html    新页面模板（复制它来建新页面）
+├── demo.bat          Windows 演示机启动脚本
 ├── css/
 │   ├── base.css      响应式框架：设计令牌、布局积木、导航栏、页脚（所有页面共用）
 │   ├── home.css      首页专用样式
