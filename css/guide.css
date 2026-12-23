@@ -55,7 +55,7 @@
   align-items: flex-start; /* 名称在同一条线上 */
   gap: 2.625rem; /* 横向间距 42px，与 Apple 图标行一致 */
   margin: -0.375rem 0; /* 与上下内边距抵消，位置不变 */
-  /* 图标行铺到页面两边，首尾用内边距与标题左缘对齐；上下留给悬停抬起和焦点框 */
+  /* 图标行铺到页面两边，首尾用内边距与标题左缘对齐；上下留给悬停放大和焦点框 */
   padding: 0.375rem calc(max(0px, (100% - 90rem) / 2) + max(var(--gutter), min(6.3vw, 5.67rem), env(safe-area-inset-right, 0px)))
     0.375rem calc(max(0px, (100% - 90rem) / 2) + max(var(--gutter), min(6.3vw, 5.67rem), env(safe-area-inset-left, 0px)));
   scroll-padding-inline: 4.5rem; /* 键盘聚焦的入口不被箭头挡住 */
@@ -207,7 +207,7 @@
 /* 悬停效果只给有鼠标的设备 */
 @media (hover: hover) {
   a.guide-item:hover .guide-item__icon {
-    transform: translateY(-4px);
+    transform: scale(1.08);
   }
 
   a.guide-item:hover .guide-item__name {
