@@ -45,46 +45,96 @@
     <section class="section guide-hero">
       <div class="container">
         <h1 class="guide-title">探索</h1>
-
-        <!-- 还没做的页面不放链接（用 span + aria-disabled + is-soon），做好后改成 a 标签 -->
-        <nav aria-label="页面入口">
-          <ul class="guide-row">
-
-            <li>
-              <a class="guide-item" href="languages.html">
-                <svg class="guide-item__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 14 8 24l10 10"/>
-                  <path d="M30 14l10 10-10 10"/>
-                  <path d="M27 10 21 38"/>
-                </svg>
-                <span class="guide-item__name">语言长廊</span>
-              </a>
-            </li>
-
-            <li>
-              <a class="guide-item" href="compare.html">
-                <svg class="guide-item__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="8" y="11" width="32" height="7" rx="3.5"/>
-                  <rect x="8" y="21" width="22" height="7" rx="3.5"/>
-                  <rect x="8" y="31" width="12" height="7" rx="3.5"/>
-                </svg>
-                <span class="guide-item__name">同题异写</span>
-                <span class="guide-item__tag">新</span>
-              </a>
-            </li>
-
-            <li>
-              <a class="guide-item" href="beauty.html">
-                <svg class="guide-item__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M24 6c1.5 10 8 16.5 18 18-10 1.5-16.5 8-18 18-1.5-10-8-16.5-18-18 10-1.5 16.5-8 18-18z"/>
-                </svg>
-                <span class="guide-item__name">美的维度</span>
-              </a>
-            </li>
-
-          </ul>
-        </nav>
       </div>
+
+      <!-- 还没做的页面不放链接（用 span + aria-disabled + is-soon），做好后改成 a 标签 -->
+      <nav class="guide-nav" aria-label="页面入口">
+        <ul class="guide-row">
+
+          <li>
+            <a class="guide-item" href="languages.html">
+              <svg class="guide-item__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 14 8 24l10 10"/>
+                <path d="M30 14l10 10-10 10"/>
+                <path d="M27 10 21 38"/>
+              </svg>
+              <span class="guide-item__name">语言长廊</span>
+            </a>
+          </li>
+
+          <li>
+            <a class="guide-item" href="family.html">
+              <svg class="guide-item__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="24" cy="12" r="5"/>
+                <circle cx="11" cy="33" r="5"/>
+                <circle cx="37" cy="33" r="5"/>
+                <circle cx="24" cy="28" r="2.5"/>
+                <path d="M24 17v8.5"/>
+                <path d="M22 29.5 15.5 31.5"/>
+                <path d="M26 29.5l6.5 2"/>
+              </svg>
+              <span class="guide-item__name">语言版图</span>
+            </a>
+          </li>
+
+          <li>
+            <a class="guide-item" href="names.html">
+              <svg class="guide-item__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 11a2 2 0 0 1 2-2h13l15 15-15 15L9 24z"/>
+                <circle cx="17" cy="17" r="2.5"/>
+              </svg>
+              <span class="guide-item__name">名从何来</span>
+            </a>
+          </li>
+
+          <li>
+            <a class="guide-item" href="numbers.html">
+              <svg class="guide-item__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 9l-4 30"/>
+                <path d="M33 9l-4 30"/>
+                <path d="M11 19h29"/>
+                <path d="M8 29h29"/>
+              </svg>
+              <span class="guide-item__name">数里行间</span>
+            </a>
+          </li>
+
+          <li>
+            <a class="guide-item" href="compare.html">
+              <svg class="guide-item__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="8" y="11" width="32" height="7" rx="3.5"/>
+                <rect x="8" y="21" width="22" height="7" rx="3.5"/>
+                <rect x="8" y="31" width="12" height="7" rx="3.5"/>
+              </svg>
+              <span class="guide-item__name">同题异写</span>
+            </a>
+          </li>
+
+          <li>
+            <a class="guide-item" href="beauty.html">
+              <svg class="guide-item__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M24 6c1.5 10 8 16.5 18 18-10 1.5-16.5 8-18 18-1.5-10-8-16.5-18-18 10-1.5 16.5-8 18-18z"/>
+              </svg>
+              <span class="guide-item__name">美的维度</span>
+            </a>
+          </li>
+
+          <li>
+            <a class="guide-item" href="editors.html">
+              <svg class="guide-item__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 29 24 7l10 22-5 7H19z"/>
+                <path d="M24 7v17"/>
+                <path d="M19 41h10"/>
+                <circle cx="24" cy="27" r="3"/>
+              </svg>
+              <span class="guide-item__name">执笔之器</span>
+            </a>
+          </li>
+
+        </ul>
+        <button class="guide-arrow guide-arrow--prev" type="button" aria-label="向左查看更多入口" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button class="guide-arrow guide-arrow--next" type="button" aria-label="向右查看更多入口" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      </nav>
     </section>
 
     <!-- 展示轮播：七张大卡片，对应七个页面（只展示，不跳转；卡片内容待做）。

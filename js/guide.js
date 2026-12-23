@@ -738,3 +738,34 @@
   setActive(0);
   sync();
 })();
+
+/* ---------- 图标行两侧的小箭头：那一侧还有入口时才显示，点一下翻过一屏 ---------- */
+(function () {
+  'use strict';
+
+  const nav = document.querySelector('.guide-nav');
+  if (!nav) return;
+
+  const row = nav.querySelector('.guide-row');
+  const prev = nav.querySelector('.guide-arrow--prev');
+  const next = nav.querySelector('.guide-arrow--next');
+  const last = row.lastElementChild;
+
+  function update() {
+    prev.hidden = row.scrollLeft <= 1;
+    next.hidden = last.getBoundingClientRect().right <= nav.getBoundingClientRect().right + 1;
+  }
+
+  function page(direction) {
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 减去两侧箭头占掉的宽度，避免翻页后有入口正好落在箭头下面被跳过
+    const distance = Math.max(row.clientWidth - 2 * (next.offsetWidth || prev.offsetWidth) - last.offsetWidth, last.offsetWidth);
+    row.scrollBy({ left: direction * distance, behavior: smooth ? 'smooth' : 'auto' });
+  }
+
+  prev.addEventListener('click', function () { page(-1); });
+  next.addEventListener('click', function () { page(1); });
+  row.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();

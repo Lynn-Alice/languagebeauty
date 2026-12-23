@@ -52,12 +52,92 @@
 /* ---------- 一排图标入口 ---------- */
 .guide-row {
   display: flex;
-  flex-wrap: wrap; /* 放不下时自动换行，不写断点 */
-  align-items: flex-start; /* 名称在同一条线上，小标签（有的没有）往下延伸 */
-  gap: var(--space-m) 2.625rem; /* 横向间距 42px，与 Apple 图标行一致 */
-  margin: 0;
-  padding: 0;
+  align-items: flex-start; /* 名称在同一条线上 */
+  gap: 2.625rem; /* 横向间距 42px，与 Apple 图标行一致 */
+  margin: -0.375rem 0; /* 与上下内边距抵消，位置不变 */
+  /* 图标行铺到页面两边，首尾用内边距与标题左缘对齐；上下留给悬停抬起和焦点框 */
+  padding: 0.375rem calc(max(0px, (100% - 90rem) / 2) + max(var(--gutter), min(6.3vw, 5.67rem), env(safe-area-inset-right, 0px)))
+    0.375rem calc(max(0px, (100% - 90rem) / 2) + max(var(--gutter), min(6.3vw, 5.67rem), env(safe-area-inset-left, 0px)));
+  scroll-padding-inline: 4.5rem; /* 键盘聚焦的入口不被箭头挡住 */
+  overflow-x: auto; /* 尺寸固定，放不下时保持一排、左右滑动 */
+  scrollbar-width: none;
   list-style: none;
+}
+
+.guide-row > li {
+  flex: none;
+}
+
+/* 两侧的小箭头：对照 Apple 图标行，只在那一侧还有内容时出现（由 js/guide.js 控制），带一道柔和阴影 */
+.guide-nav {
+  position: relative;
+}
+
+.guide-arrow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  width: 4.5rem;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.guide-arrow[hidden] {
+  display: none;
+}
+
+/* 箭头不居中，贴近阴影那一侧：对照 Apple，箭头中心离阴影边缘约 19px、离页面边缘约 53px */
+.guide-arrow svg {
+  width: 1.25rem; /* 图形约 6 × 12px */
+  height: 1.25rem;
+}
+
+.guide-arrow--prev {
+  justify-content: flex-end;
+}
+
+.guide-arrow--prev svg {
+  margin-right: 0.5625rem;
+}
+
+.guide-arrow--next {
+  justify-content: flex-start;
+}
+
+.guide-arrow--next svg {
+  margin-left: 0.5625rem;
+}
+
+.guide-arrow::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.75rem;
+  pointer-events: none;
+}
+
+.guide-arrow--prev {
+  left: 0;
+}
+
+.guide-arrow--prev::before {
+  left: 100%;
+  background: radial-gradient(100% 50% at 0 50%, rgb(0 0 0 / 0.1), transparent);
+}
+
+.guide-arrow--next {
+  right: 0;
+}
+
+.guide-arrow--next::before {
+  right: 100%;
+  background: radial-gradient(100% 50% at 100% 50%, rgb(0 0 0 / 0.1), transparent);
 }
 
 .guide-item {
@@ -72,14 +152,14 @@
 }
 
 .guide-item__icon {
-  width: 4rem; /* 64px，图形实际高约 50px；4.5rem 时约 56px（偏大），3.5rem 时约 44px（偏小）；Apple 的图形高约 40～60px */
-  height: 4rem;
+  width: 4.5rem; /* 72px，图形实际高约 54px，对照 Apple 图标行（约 44～60px），不随窗口变化 */
+  height: 4.5rem;
   color: var(--accent);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .guide-item__name {
-  font-size: clamp(0.75rem, 0.7rem + 0.12vw, 0.8125rem); /* 12 ~ 13px；Apple 中文名称实测约 12px，原先是 16 ~ 18px */
+  font-size: 0.75rem; /* 12px，与 Apple 中文名称一致 */
   font-weight: 600;
   transition: color 0.2s ease;
 }
