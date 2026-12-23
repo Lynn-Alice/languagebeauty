@@ -12,6 +12,17 @@
    → 把页面独有的样式写进 css/<页面名>.css
    ========================================================= */
 
+/* ---------- 0. 自带字体（排在苹果字体之后，供没有这些字体的电脑使用） ---------- */
+/* 裁剪方法见 tools/build_fonts.py，许可证见 fonts/licenses/ */
+@font-face { font-family: "LB Sans"; src: url("../fonts/sans.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+@font-face { font-family: "LB Sans SC"; src: url("../fonts/sans-sc.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+@font-face { font-family: "LB Serif"; src: url("../fonts/serif.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+@font-face { font-family: "LB Serif SC"; src: url("../fonts/serif-sc.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+@font-face { font-family: "LB Mono"; src: url("../fonts/mono.woff2") format("woff2"); font-weight: 400; font-display: block; }
+/* Windows 版 Chrome 会把 "Courier" 换成 "Courier New"，所以用 local() 取苹果的 Courier */
+@font-face { font-family: "LB Code"; src: local("Courier"), url("../fonts/code.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "LB Code"; src: local("Courier Bold"), local("Courier-Bold"), url("../fonts/code.woff2") format("woff2"); font-weight: 700; font-display: block; }
+
 /* ---------- 1. 设计令牌 ---------- */
 :root {
   color-scheme: light;
@@ -32,10 +43,10 @@
   --code-comment: #a39b8f;
 
   /* 字体：想换风格时只改这里 */
-  --font-code: "Courier", "Courier New", "Nimbus Mono PS", monospace;
+  --font-code: "LB Code", "PingFang SC", "LB Sans SC", monospace;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
-    "Helvetica Neue", "Microsoft YaHei", sans-serif;
-  --font-display: "Iowan Old Style", "Songti SC", "Noto Serif SC",
+    "LB Sans", "LB Sans SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --font-display: "Iowan Old Style", "Songti SC", "LB Serif", "LB Serif SC", "Noto Serif SC",
     "Source Han Serif SC", Georgia, serif;
 
   /* 流式字号：clamp(最小值, 随屏宽变化的值, 最大值)

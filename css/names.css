@@ -15,7 +15,7 @@
 .name-card--4 { grid-column: span 4; }
 .name-card--6 { grid-column: span 6; }
 .name-card__from { color: var(--accent); font-size: var(--step--1); }
-.name-card h3 { font-family: Georgia, "Songti SC", serif; font-size: var(--step-3); font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
+.name-card h3 { font-family: Georgia, "Songti SC", "LB Serif SC", serif; font-size: var(--step-3); font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
 .name-card em { font-style: normal; color: var(--accent); }
 .name-card__story { color: var(--ink-soft); margin-top: var(--space-s); }
 

@@ -6,7 +6,7 @@
 .node { cursor: pointer; transition: opacity 0.3s; }
 .node text { fill: var(--leaf); font-size: 22px; text-anchor: middle; dominant-baseline: middle;
   paint-order: stroke; stroke: var(--bg); stroke-width: 10px; }
-.node--cat text, .node--root text { fill: var(--ink); font-size: 36px; font-family: Georgia, "Songti SC", serif; }
+.node--cat text, .node--root text { fill: var(--ink); font-size: 36px; font-family: Georgia, "Songti SC", "LB Serif SC", serif; }
 .node--root { cursor: default; }
 .node--root text { font-size: 72px; }
 .node text.node__use { font-size: 17px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }

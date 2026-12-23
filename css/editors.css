@@ -1,6 +1,6 @@
 /* 执笔之器专用样式（先引入 base.css、languages.css） */
 /* 本页的代码字体：不用打字机风的 Courier */
-.page-editors { --font-code: ui-monospace, "SF Mono", Menlo, "PingFang SC", monospace; }
+.page-editors { --font-code: ui-monospace, "SF Mono", Menlo, "LB Mono", "PingFang SC", "LB Sans SC", monospace; }
 .editors-hero { padding-top: var(--space-l); padding-bottom: var(--space-m); }
 .era__grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-l); align-items: center; }
 .era__num { font-family: var(--font-display); font-size: var(--step-3); font-weight: 600; line-height: 1; color: var(--accent); margin-bottom: var(--space-s); }

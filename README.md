@@ -18,6 +18,10 @@
 
 Windows 演示机上可以双击 `demo.bat`：它用单独的临时配置打开 Chrome 并忽略显卡屏蔽名单，不改动平时的浏览器设置。
 
+### 自带字体
+
+`fonts/` 里是开源字体（思源黑体、思源宋体、Inter、Gelasio、Courier Prime、DejaVu Sans Mono），排在苹果系统字体之后，供没有这些字体的电脑使用；许可证见 `fonts/licenses/`。字体按网站现有文字裁剪过，**改了文案后要重新运行 `tools/build_fonts.py`**（用法见脚本开头），否则新增的字会换成系统字体。
+
 ## 页面规划（草案，可调整）
 
 | 页面 | 文件 | 内容 |
@@ -49,6 +53,8 @@ languagebeauty/
 ├── editors.html      执笔之器（写代码的工具如何更懂你）
 ├── _template.html    新页面模板（复制它来建新页面）
 ├── demo.bat          Windows 演示机启动脚本
+├── fonts/            自带开源字体与许可证
+├── tools/            build_fonts.py：裁剪字体
 ├── css/
 │   ├── base.css      响应式框架：设计令牌、布局积木、导航栏、页脚（所有页面共用）
 │   ├── home.css      首页专用样式
