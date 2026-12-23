@@ -1159,8 +1159,43 @@
     const waiting = !(mqReduce && mqReduce.matches) &&
       !showcase.matches('.is-idle, .is-finished') &&
       !card.matches('.has-played, .is-seen');
-    box.style.transform = '';
+    clearRewind();
     draw(waiting ? 0 : 1);
+  }
+
+  // 倒带时临时复制的现名（上移淡出的那一份）
+  let ghosts = [];
+
+  function clearRewind() {
+    ghosts.forEach(function (el) { el.remove(); });
+    ghosts = [];
+    Array.prototype.forEach.call(words, function (el) { el.style.opacity = el.style.transform = ''; });
+  }
+
+  // 倒带：从上到下逐行换回旧名，动作同 Oak → Java（现名上移淡出、旧名从下升起），不划线
+  function rewind(passed) {
+    if (!ghosts.length) {
+      draw(1);
+      ghosts = Array.prototype.map.call(words, function (el) {
+        const ghost = el.cloneNode(true);
+        ghost.style.position = 'absolute';
+        ghost.style.left = el.offsetLeft + 'px';
+        ghost.style.top = el.offsetTop + 'px';
+        ghost.style.width = el.offsetWidth + 'px';
+        return ghost;
+      });
+      draw(0); // 原来的元素换成旧名
+      ghosts.forEach(function (ghost) { words[0].parentNode.appendChild(ghost); });
+    }
+    ghosts.forEach(function (ghost, i) {
+      const from = i * 0.25; // 秒；三行各 0.5s，合计 1s
+      const out = move(passed, from, from + 0.3);
+      const rise = move(passed, from + 0.1, from + 0.5);
+      ghost.style.opacity = 1 - out;
+      ghost.style.transform = 'translateY(' + -0.5 * out + 'em)';
+      words[i].style.opacity = rise;
+      words[i].style.transform = 'translateY(' + 0.5 * (1 - rise) + 'em)';
+    });
   }
 
   function refresh() {
@@ -1176,12 +1211,9 @@
     }
     const passed = (anim.currentTime - anim.effect.getTiming().delay) / 1000;
     if (anim.animationName === 'names-rewind') {
-      // 倒带不逐步倒放：整组翻过去，转到侧面看不见时换成首帧，再翻回来
-      const k = ease(passed, 0.6, 0, 0.15, 1);
-      draw(k < 0.5 ? 1 : 0);
-      box.style.transform = 'perspective(1000px) rotateX(' + (k < 0.5 ? 180 * k : 180 * k - 180) + 'deg)';
+      rewind(passed);
     } else {
-      box.style.transform = '';
+      clearRewind();
       draw(clamp01(passed / DURATION));
     }
     frame = requestAnimationFrame(tick);
