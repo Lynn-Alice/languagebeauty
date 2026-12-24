@@ -25,7 +25,6 @@
     if (e >= 1) return 1;
     return e < 0.5 ? 2 * e * e : (4 - 2 * e) * e - 1;
   }
-  const SETTLE_MS = 150;            // 程序触发的滚动停下后，等多久再恢复"按滚动位置判断当前张"
 
   /* ---------- 语言长廊卡片的字墙（2026-12-19，用户要求，取代原来的横轴图样） ----------
      数据源是 guide.html 里 [data-wall] 下的 16 条“年份·语言名”。这里用固定随机序把它们重复排成 ROWS 行 × PER_ROW 列（共 209 条），
@@ -216,7 +215,7 @@
   let everPlayed = playing; // 自动播放是否开始过；从没开始过（例如系统要求减少动态效果）时，当前条显示走满，不显示成空条
   let visible = true;       // 轮播是否在屏幕里
   let navigating = false;   // 正在由脚本滚动：这期间不根据滚动位置改当前张，避免 7 → 1 时圆点一路闪过
-  let settleTimer = 0;
+  let releaseFrame = 0;     // 到达目标位置后，等待解除 navigating 的帧编号
   let rewindTimer = 0;      // 倒带过渡的计时器（2026-12-20）
   const REWIND_MS = 1000;   // 倒带过渡时长，取首页重播的 REWIND_MS（js/home.js），要和 css/guide.css 里 wall-rewind 等倒带动画的时长对上
   const REPLAY_DELAY = '0.3s'; // 倒带停稳后到正式开播之间的短暂停顿（首页重播也是推回起点后先静一小会儿）：没有滑入过程，不需要原来的 0.8 秒
@@ -456,11 +455,22 @@
     return Math.max(0, Math.min(COUNT - 1, i));
   }
 
-  function armSettle() {
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(function () {
-      navigating = false;
-    }, SETTLE_MS);
+  // 到达目标位置后才解除 navigating。等两帧：最后一次程序滚动的事件在下一帧派发，早于第二次回调。
+  // 不用定时器：掉帧时定时器会先到期，把程序自己的滚动当成读者在拖动
+  function releaseNavigating() {
+    cancelAnimationFrame(releaseFrame);
+    releaseFrame = requestAnimationFrame(function () {
+      releaseFrame = requestAnimationFrame(function () {
+        releaseFrame = 0;
+        navigating = false;
+      });
+    });
+  }
+
+  // 滚动位置是否就停在当前张上（最后一张可能受最大滚动距离限制）
+  function aligned() {
+    const target = Math.min(index * step(), track.scrollWidth - track.clientWidth);
+    return Math.abs(track.scrollLeft - target) <= 1;
   }
 
   // 停掉脚本滚动动画，并恢复整张吸附
@@ -475,7 +485,7 @@
   function takeOver() {
     stopSlide();
     navigating = false;
-    clearTimeout(settleTimer);
+    cancelAnimationFrame(releaseFrame);
   }
 
   // 用贝塞尔曲线把 scrollLeft 滚到 left。动画期间临时关掉吸附，否则每一帧都会被吸回最近的一张
@@ -498,6 +508,7 @@
         slideFrame = 0;
         track.scrollLeft = left;
         track.style.scrollSnapType = '';
+        releaseNavigating();
       }
     }
     slideFrame = requestAnimationFrame(frame);
@@ -516,13 +527,14 @@
     leaveFinished(i);
     setActive(i);
     navigating = true;
-    armSettle(); // 目标位置就是当前位置时不会有滚动事件，靠这个定时器解除标记
+    cancelAnimationFrame(releaseFrame); // 上一次跳转的解除不能作用到这一次
     if (smooth && !reduced()) {
       slideTo(i * step());
     } else {
       stopSlide();
       track.scrollLeft = i * step();
     }
+    if (!slideFrame) releaseNavigating(); // 直接跳转，或本来就在目标位置
   }
 
   // 自动播放：走到下一张；第 7 张走完就停在最后一张，不再回到第一张
@@ -539,10 +551,7 @@
 
   // 用手滑动时，按滚动位置判断当前是哪一张
   track.addEventListener('scroll', function () {
-    if (navigating) {
-      armSettle();
-      return;
-    }
+    if (navigating || aligned()) return;
     // 不是脚本在滚，是读者用手、触控板拖动：立刻暂停自动播放（按钮变成“播放”，当前卡的动画和圆点填充条都停在当前帧）
     if (playing) {
       playing = false;
