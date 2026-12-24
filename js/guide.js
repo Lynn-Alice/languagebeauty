@@ -823,7 +823,8 @@
   const MAGNIFY = 0.7; // 焦点处额外放大的倍数
   const CLOSE = 0.32;  // 贴近时卡片的基准宽度（占画面宽）
   const LEAD = 0.13;   // 起步时第一张偏左多少（占画面宽），扫过中归零
-  const BLUR = 2.5;    // 图案动态模糊上限（屏幕上的像素）；卡片边框始终清晰
+  // 图案动态模糊上限（屏幕上的像素）；卡片边框始终清晰。WebKit 里模糊重画跟不上运动，不加
+  const BLUR = navigator.vendor === 'Apple Computer, Inc.' ? 0 : 2.5;
   // 视角（度）：略微侧看，前方的卡片向远处收
   const TURN_X = 8;
   const TURN_Y = 20;
@@ -929,7 +930,7 @@
       // 焦点那张几乎保持清楚；滤镜会随缩放放大，所以除以缩放倍数
       const blur = Math.max(smear * (0.2 + 0.8 * Math.min(1, Math.abs(i - focus))), retreat);
       // 播放中滤镜一直挂着（可以是 0），避免开关滤镜时画面跳一下；停住时由 rest() 清掉
-      inks[i].style.filter = 'blur(' + (blur / Math.max(1, sizes[i])).toFixed(2) + 'px)';
+      inks[i].style.filter = BLUR ? 'blur(' + (blur / Math.max(1, sizes[i])).toFixed(2) + 'px)' : '';
     });
   }
 
