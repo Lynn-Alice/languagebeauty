@@ -1263,7 +1263,7 @@
   rest();
 })();
 
-/* ---------- 数里行间卡片：五种语言按年龄赛跑，运镜参照执笔之器卡（时间取自 .years-clock） ---------- */
+/* ---------- 数里行间卡片：五种语言沿跑道按年龄赛跑，镜头在后上方追着跑（时间取自 .years-clock） ---------- */
 (function () {
   'use strict';
 
@@ -1280,15 +1280,10 @@
   const RUNNERS = [['Lisp', 1958, 100], ['C', 1972, 62], ['Python', 1991, 48], ['Java', 1995, 36], ['Rust', 2015, 26]];
   const MAX = NOW - RUNNERS[0][1];
   const END = 5.5;   // 秒，与 css/guide.css 里 years-clock 的时长一致
-  const CLOSE = 1.5; // 贴近时的放大倍数
   let frame = 0;
 
   function clamp01(v) { return Math.min(1, Math.max(0, v)); }
   function mix(a, b, k) { return a + (b - a) * k; }
-  function soft(v, from, to) {
-    const k = clamp01((v - from) / (to - from));
-    return k * k * (3 - 2 * k);
-  }
   // 按 cubic-bezier 取 from～to 之间的进度
   function curve(t, from, to, x1, y1, x2, y2) {
     const x = clamp01((t - from) / (to - from));
@@ -1302,8 +1297,8 @@
     return at(low, y1, y2);
   }
 
-  // 领跑者跑过的年数：[时刻, 年数, 当时的速度（年 / 秒）]，起步快起来，末段独自放慢冲线
-  const PATH = [[0.4, 0, 0], [1.4, 9, 16], [3, 44, 18], [4.8, MAX, 0]];
+  // 领跑者跑过的年数：[时刻, 年数, 当时的速度（年 / 秒）]。猛冲起步，掠过停下的柱子时放慢，再冲刺收住
+  const PATH = [[0.3, 0, 0], [1.2, 14, 16], [2, 24, 9], [2.9, 40, 22], [3.6, 52, 10], [4.8, MAX, 0]];
   function yearsAt(t) {
     if (t <= PATH[0][0]) return 0;
     for (let i = 1; i < PATH.length; i++) {
@@ -1324,51 +1319,87 @@
     return parent.appendChild(el);
   }
   const svg = add(box, 'svg', { class: 'race', 'aria-hidden': 'true' });
-  const world = add(svg, 'g');
+  // 地面上每 10 年一道刻度线，迎面掠过
+  const marks = [];
+  for (let y = 0; y <= MAX + 20; y += 10) marks.push({ years: y, el: add(svg, 'line', { class: 'race__mark' }) });
   const rows = RUNNERS.map(function (item) {
-    const bar = add(world, 'rect');
-    bar.style.fill = 'color-mix(in srgb, var(--accent) ' + item[2] + '%, var(--card-bg))';
-    const label = add(world, 'text');
-    const age = add(label, 'tspan', { class: 'race__age' });
-    add(label, 'tspan', { dx: '0.4em' }).textContent = item[0];
-    return { bar: bar, label: label, age: age, years: NOW - item[1] };
+    const bar = add(svg, 'polygon');
+    bar.style.fill = bar.style.stroke = 'color-mix(in srgb, var(--accent) ' + item[2] + '%, var(--card-bg))';
+    return { bar: bar, name: item[0], years: NOW - item[1] };
+  });
+  rows.forEach(function (row) {
+    row.age = add(svg, 'text', { class: 'race__age' });
+    row.label = add(svg, 'text');
+    row.label.textContent = row.name;
   });
 
-  // years：领跑者的年数；zoom：镜头贴近的程度，0 = 全景
-  function paint(years, zoom) {
+  // years：领跑者的年数；over：0 = 在后上方追着跑，1 = 拉高俯视全局
+  function paint(years, over) {
     const W = box.clientWidth;
     const H = box.clientHeight;
-    const gap = 0.6 * H / rows.length;
-    const h = Math.min(0.52 * gap, 0.075 * W);
-    const x0 = 0.08 * W;
-    const length = 0.64 * W;
-    const top = 0.3 * H;
+    const unit = 0.18 * W;                           // 目标点处一条跑道间距的像素
+    const D = 2.2 * Math.min(2.3, Math.max(1, H / W * 1.6)); // 镜头到目标点的距离（窄屏放远，地平线才够高）
+    const pitch = mix(30, 90, over) * Math.PI / 180; // 俯角
+    const cos = Math.cos(pitch);
+    const sin = Math.sin(pitch);
+    const perYear = mix(6.5 / MAX, 0.5 * H / unit / MAX, over); // 一年在地面上的长度
+    const target = mix(years * perYear, MAX * perYear / 2, over);
+    const cy = mix(0.66, 0.62, over) * H;
+    const near = cos > 0.01 ? target - (D - 0.6) / cos : -Infinity; // 比这更靠后的部分已到镜头身后
+    function project(x, z) {
+      const depth = D + (z - target) * cos;
+      const k = unit * D / depth;
+      return { x: W / 2 + x * k, y: cy - (z - target) * sin * k, k: k };
+    }
+
+    marks.forEach(function (mark) {
+      const z = mark.years * perYear;
+      mark.el.style.display = z < near || (over > 0.5 && mark.years > MAX) ? 'none' : '';
+      if (z < near) return;
+      const a = project(-2.6, z);
+      const b = project(2.6, z);
+      mark.el.setAttribute('x1', a.x);
+      mark.el.setAttribute('y1', a.y);
+      mark.el.setAttribute('x2', b.x);
+      mark.el.setAttribute('y2', b.y);
+      mark.el.style.opacity = clamp01(a.k / unit) * (1 - 0.6 * over);
+    });
+
     rows.forEach(function (row, i) {
       const value = Math.min(years, row.years);
-      const y = top + gap * (i + 0.5);
-      const width = Math.max(h, length * value / MAX);
-      row.bar.setAttribute('x', x0);
-      row.bar.setAttribute('y', y - h / 2);
-      row.bar.setAttribute('width', width);
-      row.bar.setAttribute('height', h);
-      row.bar.setAttribute('rx', h / 2);
-      row.label.setAttribute('x', x0 + width + 0.3 * h);
-      row.label.setAttribute('y', y);
-      row.label.style.fontSize = 0.68 * h + 'px';
+      const x = i - 2;
+      const HALF = 0.27; // 半个柱宽
+      const R = 0.14;    // 圆角半径
+      const end = Math.max(value * perYear, 2 * R);
+      const gone = end <= near;
+      row.bar.style.display = row.age.style.display = row.label.style.display = gone ? 'none' : '';
+      if (gone) return;
+      // 圆角矩形：在地面上依次描四个角（圆心横坐标、纵向位置、起始角），再逐点做透视
+      const points = [];
+      [[HALF - R, end - R, 0], [R - HALF, end - R, 0.5], [R - HALF, R, 1], [HALF - R, R, 1.5]].forEach(function (corner) {
+        for (let n = 0; n <= 8; n++) {
+          const a = Math.PI * (corner[2] + n / 16);
+          const p = project(x + corner[0] + R * Math.cos(a), Math.max(near, corner[1] + R * Math.sin(a)));
+          points.push(p.x.toFixed(1) + ',' + p.y.toFixed(1));
+        }
+      });
+      row.bar.setAttribute('points', points.join(' '));
+      // 名字和数字固定在跑道中线上居中，数字变化时不会左右晃
+      const tip = project(x, end);
+      const size = Math.min(0.24 * tip.k, 0.075 * W);
+      row.age.setAttribute('x', tip.x);
+      row.age.setAttribute('y', tip.y - 1.7 * size);
+      row.age.style.fontSize = 1.15 * size + 'px';
       row.age.textContent = Math.round(value);
+      row.label.setAttribute('x', tip.x);
+      row.label.setAttribute('y', tip.y - 0.65 * size);
+      row.label.style.fontSize = 0.85 * size + 'px';
     });
-    // 镜头盯住最前端；其余语言停下后，逐渐移向 Lisp 那一行
-    const fx = x0 + Math.max(h, length * years / MAX);
-    const fy = mix(top + gap * 2, top + gap, 0.7 * soft(years, 35, 58));
-    const s = mix(1, CLOSE, zoom);
-    world.setAttribute('transform', 'translate(' + (0.54 * W - fx * s) * zoom + ' ' + (0.58 * H - fy * s) * zoom + ') scale(' + s + ')');
-    svg.style.transform = zoom ? 'perspective(' + 1.6 * W + 'px) rotateX(' + 6 * zoom + 'deg) rotateY(' + 14 * zoom + 'deg)' : '';
   }
 
-  // t：正式动画走到第几秒。扎近与拉远和中段重叠，中途不停
+  // t：正式动画走到第几秒
   function draw(t) {
-    const zoom = curve(t, 0, 1.2, 0.45, 0, 0.15, 1) * (1 - curve(t, 3.6, END, 0.45, 0, 0.15, 1));
-    paint(yearsAt(t), zoom);
+    paint(yearsAt(t), curve(t, 3.7, END, 0.45, 0, 0.15, 1));
   }
 
   // 静止画面：还没开始播停在首帧，其余停在尾帧
@@ -1391,9 +1422,11 @@
       return;
     }
     const passed = (anim.currentTime - anim.effect.getTiming().delay) / 1000;
-    // 倒带：停在全景，横条一起收回起点
-    if (anim.animationName === 'years-rewind') paint(MAX * (1 - curve(passed, 0, 1, 0.6, 0, 0.15, 1)), 0);
-    else draw(passed);
+    // 倒带：横条收回起点，镜头同时从俯视退回首帧的位置
+    if (anim.animationName === 'years-rewind') {
+      const k = curve(passed, 0, 1, 0.6, 0, 0.15, 1);
+      paint(MAX * (1 - k), 1 - k);
+    } else draw(passed);
     frame = requestAnimationFrame(tick);
   }
 
