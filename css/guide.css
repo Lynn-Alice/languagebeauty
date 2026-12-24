@@ -972,6 +972,8 @@
 .rename__old { position: relative; opacity: 0; }
 .rename__cut { position: absolute; left: -0.04em; right: -0.04em; top: 54%; height: max(2px, 0.04em); background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .rename__letter, .rename__borrow, .rename__script { display: inline-block; }
+/* 上下移动的文字单独成层，避免逐帧按整像素对齐造成的一格一格跳动 */
+.rename__word, .rename__old, .rename__new, .rename__borrow, .rename__prefix { will-change: transform, opacity; }
 .rename__script { position: relative; }
 .rename__prefix { position: absolute; right: 100%; top: 0; display: none; }
 .rename.is-live .rename__prefix { display: block; }

@@ -1110,17 +1110,21 @@
     return ease((t - from) / (to - from), 0.6, 0, 0.2, 1);
   }
 
+  // 滚动换词：at 是偏移了几个行高（负数向上）；裁切框反向移动，只在原来那一行里露出
+  function roll(el, at) {
+    el.style.transform = 'translateY(' + 100 * at + '%)';
+    el.style.clipPath = at ? 'inset(' + -100 * at + '% -0.1em ' + 100 * at + '% -0.1em)' : '';
+  }
+
   // p：唯一的进度，0 = 旧名，1 = 现名。三行依次进行、前后衔接，不做缩放
   function draw(p) {
     const t = p * DURATION;
 
     cut.style.transform = 'scaleX(' + move(t, 0, 0.5) + ')';
-    const out = move(t, 0.4, 0.95);
-    old.style.opacity = 1 - out;
-    old.style.transform = 'translateY(' + -0.5 * out + 'em)';
-    const rise = move(t, 0.6, 1.45);
-    now.style.opacity = rise;
-    now.style.transform = 'translateY(' + 0.5 * (1 - rise) + 'em)';
+    const turn = ease((t - 0.4) / 0.9, 0.4, 0, 0.2, 1); // 旧名滚出、现名滚入，同一条曲线
+    old.style.opacity = now.style.opacity = 1;
+    roll(old, -turn);
+    roll(now, 1 - turn);
 
     // 第一行的 Java 分出一份落到第二行，顶掉 Live
     const fly = move(t, 1.45, 2.6);
@@ -1169,10 +1173,10 @@
   function clearRewind() {
     ghosts.forEach(function (el) { el.remove(); });
     ghosts = [];
-    Array.prototype.forEach.call(words, function (el) { el.style.opacity = el.style.transform = ''; });
+    Array.prototype.forEach.call(words, function (el) { el.style.transform = el.style.clipPath = ''; });
   }
 
-  // 倒带：从上到下逐行换回旧名，动作同 Oak → Java（现名上移淡出、旧名从下升起），不划线
+  // 倒带：从上到下逐行换回旧名（现名向上滚出、旧名从下滚入），不划线
   function rewind(passed) {
     if (!ghosts.length) {
       draw(1);
@@ -1189,12 +1193,9 @@
     }
     ghosts.forEach(function (ghost, i) {
       const from = i * 0.25; // 秒；三行各 0.5s，合计 1s
-      const out = move(passed, from, from + 0.3);
-      const rise = move(passed, from + 0.1, from + 0.5);
-      ghost.style.opacity = 1 - out;
-      ghost.style.transform = 'translateY(' + -0.5 * out + 'em)';
-      words[i].style.opacity = rise;
-      words[i].style.transform = 'translateY(' + 0.5 * (1 - rise) + 'em)';
+      const turn = ease((passed - from) / 0.5, 0.4, 0, 0.2, 1);
+      roll(ghost, -turn);
+      roll(words[i], 1 - turn);
     });
   }
 
