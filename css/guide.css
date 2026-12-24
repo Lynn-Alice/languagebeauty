@@ -941,6 +941,8 @@
 .map__dot { width: 2.2cqw; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--accent) var(--tone), var(--card-bg)); }
 .map__label { font-size: 3cqw; color: var(--ink-soft); }
 .map__root { font-size: 4cqw; color: var(--card-ink); }
+/* 试验：当前卡上的圆点和文字单独成层，减少移动时按整像素对齐造成的细碎抖动 */
+.showcase__card.is-current .map span { will-change: transform; }
 
 @media (max-width: 48rem) {
   .map__label { font-size: 4cqw; }
