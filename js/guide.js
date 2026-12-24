@@ -222,6 +222,7 @@
   let scrollFrame = 0;
   let slideFrame = 0;       // 脚本滚动动画的 requestAnimationFrame 编号，0 表示没有在滚
   const dots = [];
+  let draggedAt = -1000;    // 读者最近一次手动滚动的时刻
   let anchor = 0;           // 上次停稳处（以“张”为单位）：手动滚到它左边才算往回翻
 
   root.style.setProperty('--showcase-dur', AUTOPLAY_MS + 'ms');
@@ -452,6 +453,11 @@
     return cards[1].offsetLeft - cards[0].offsetLeft;
   }
 
+  // 第 i 张的滚动位置：直接量这一张。offsetLeft 是整数，用间距乘张数会把舍入误差累积起来
+  function positionOf(i) {
+    return cards[i].offsetLeft - cards[0].offsetLeft;
+  }
+
   function clamp(i) {
     return Math.max(0, Math.min(COUNT - 1, i));
   }
@@ -470,8 +476,8 @@
 
   // 滚动位置是否就停在当前张上（最后一张可能受最大滚动距离限制）
   function aligned() {
-    const target = Math.min(index * step(), track.scrollWidth - track.clientWidth);
-    return Math.abs(track.scrollLeft - target) <= 1;
+    const target = Math.min(positionOf(index), track.scrollWidth - track.clientWidth);
+    return Math.abs(track.scrollLeft - target) <= 2;
   }
 
   // 停掉脚本滚动动画，并恢复整张吸附
@@ -532,10 +538,10 @@
     navigating = true;
     cancelAnimationFrame(releaseFrame); // 上一次跳转的解除不能作用到这一次
     if (smooth && !reduced()) {
-      slideTo(i * step());
+      slideTo(positionOf(i));
     } else {
       stopSlide();
-      track.scrollLeft = i * step();
+      track.scrollLeft = positionOf(i);
     }
     if (!slideFrame) releaseNavigating(); // 直接跳转，或本来就在目标位置
   }
@@ -549,7 +555,7 @@
       sync();
       return;
     }
-    if (!navigating && !aligned()) { // 读者正滑到一半：稍后再看，免得抢手势、连跳两张
+    if (performance.now() - draggedAt < 300) { // 读者正在滑（只看时间，不看位置，避免一直等下去）：稍后再看，免得抢手势、连跳两张
       const at = index;
       setTimeout(function () {
         if (index === at && playing) advance();
@@ -566,6 +572,7 @@
       anchor = index;
       return;
     }
+    draggedAt = performance.now();
     // 读者用手、触控板拖动：往后翻不打断播放；往回翻立刻暂停（当前卡的动画和圆点填充条停在当前帧）
     if (playing && track.scrollLeft < anchor * step() - 4) {
       playing = false;
