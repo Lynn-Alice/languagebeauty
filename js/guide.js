@@ -222,6 +222,7 @@
   let scrollFrame = 0;
   let slideFrame = 0;       // 脚本滚动动画的 requestAnimationFrame 编号，0 表示没有在滚
   const dots = [];
+  let anchor = 0;           // 上次停稳处（以“张”为单位）：手动滚到它左边才算往回翻
 
   root.style.setProperty('--showcase-dur', AUTOPLAY_MS + 'ms');
   root.style.setProperty('--showcase-move', MOVE_MS + 'ms');
@@ -274,7 +275,7 @@
     dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 张，共 ' + COUNT + ' 张');
     dot.innerHTML = '<span class="showcase__dot-mark"><span class="showcase__dot-fill"></span></span>';
     dot.addEventListener('click', function () {
-      playing = false; // 手动选卡即暂停，和用手拖动一致
+      if (i <= index) playing = false; // 往后选卡接着播；往回选（或点当前张）暂停
       goTo(i, true);
       sync();
     });
@@ -483,6 +484,7 @@
 
   // 读者用手、触控板接管时：停掉动画，之后按滚动位置判断当前张
   function takeOver() {
+    if (slideFrame) anchor = track.scrollLeft / step(); // 半路接管：从当前位置判断方向
     stopSlide();
     navigating = false;
     cancelAnimationFrame(releaseFrame);
@@ -526,6 +528,7 @@
     i = clamp(i);
     leaveFinished(i);
     setActive(i);
+    anchor = i;
     navigating = true;
     cancelAnimationFrame(releaseFrame); // 上一次跳转的解除不能作用到这一次
     if (smooth && !reduced()) {
@@ -546,14 +549,25 @@
       sync();
       return;
     }
+    if (!navigating && !aligned()) { // 读者正滑到一半：稍后再看，免得抢手势、连跳两张
+      const at = index;
+      setTimeout(function () {
+        if (index === at && playing) advance();
+      }, 300);
+      return;
+    }
     goTo(index + 1, true);
   }
 
   // 用手滑动时，按滚动位置判断当前是哪一张
   track.addEventListener('scroll', function () {
-    if (navigating || aligned()) return;
-    // 不是脚本在滚，是读者用手、触控板拖动：立刻暂停自动播放（按钮变成“播放”，当前卡的动画和圆点填充条都停在当前帧）
-    if (playing) {
+    if (navigating) return;
+    if (aligned()) {
+      anchor = index;
+      return;
+    }
+    // 读者用手、触控板拖动：往后翻不打断播放；往回翻立刻暂停（当前卡的动画和圆点填充条停在当前帧）
+    if (playing && track.scrollLeft < anchor * step() - 4) {
       playing = false;
       sync();
     }
