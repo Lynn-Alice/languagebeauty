@@ -1241,6 +1241,151 @@
   rest();
 })();
 
+/* ---------- 数里行间卡片：五种语言按年龄赛跑，运镜参照执笔之器卡（时间取自 .years-clock） ---------- */
+(function () {
+  'use strict';
+
+  const art = document.querySelector('[data-art="years"]');
+  if (!art || !art.getAnimations) return;
+
+  const card = art.closest('.showcase__card');
+  const showcase = art.closest('.showcase');
+  const mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const clock = art.querySelector('.years-clock');
+  const box = art.querySelector('.showcase__back');
+  const NOW = new Date().getFullYear();
+  // 起算年份与 numbers.html 一致；从上到下由老到新
+  const RUNNERS = [['Lisp', 1958, 100], ['C', 1972, 62], ['Python', 1991, 48], ['Java', 1995, 36], ['Rust', 2015, 26]];
+  const MAX = NOW - RUNNERS[0][1];
+  const END = 5.5;   // 秒，与 css/guide.css 里 years-clock 的时长一致
+  const CLOSE = 1.5; // 贴近时的放大倍数
+  let frame = 0;
+
+  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+  function soft(v, from, to) {
+    const k = clamp01((v - from) / (to - from));
+    return k * k * (3 - 2 * k);
+  }
+  // 按 cubic-bezier 取 from～to 之间的进度
+  function curve(t, from, to, x1, y1, x2, y2) {
+    const x = clamp01((t - from) / (to - from));
+    function at(s, a, b) { return 3 * a * s * (1 - s) * (1 - s) + 3 * b * s * s * (1 - s) + s * s * s; }
+    let low = 0;
+    let high = 1;
+    for (let i = 0; i < 20; i++) {
+      const mid = (low + high) / 2;
+      if (at(mid, x1, x2) < x) low = mid; else high = mid;
+    }
+    return at(low, y1, y2);
+  }
+
+  // 领跑者跑过的年数：[时刻, 年数, 当时的速度（年 / 秒）]，起步快起来，末段独自放慢冲线
+  const PATH = [[0.4, 0, 0], [1.4, 9, 16], [3, 44, 18], [4.8, MAX, 0]];
+  function yearsAt(t) {
+    if (t <= PATH[0][0]) return 0;
+    for (let i = 1; i < PATH.length; i++) {
+      const a = PATH[i - 1];
+      const b = PATH[i];
+      if (t > b[0]) continue;
+      const d = b[0] - a[0];
+      const s = (t - a[0]) / d;
+      return (2 * s * s * s - 3 * s * s + 1) * a[1] + (s * s * s - 2 * s * s + s) * d * a[2] +
+        (3 * s * s - 2 * s * s * s) * b[1] + (s * s * s - s * s) * d * b[2];
+    }
+    return MAX;
+  }
+
+  function add(parent, name, attrs) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+    Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+    return parent.appendChild(el);
+  }
+  const svg = add(box, 'svg', { class: 'race', 'aria-hidden': 'true' });
+  const world = add(svg, 'g');
+  const rows = RUNNERS.map(function (item) {
+    const bar = add(world, 'rect');
+    bar.style.fill = 'color-mix(in srgb, var(--accent) ' + item[2] + '%, var(--card-bg))';
+    const label = add(world, 'text');
+    const age = add(label, 'tspan', { class: 'race__age' });
+    add(label, 'tspan', { dx: '0.4em' }).textContent = item[0];
+    return { bar: bar, label: label, age: age, years: NOW - item[1] };
+  });
+
+  // years：领跑者的年数；zoom：镜头贴近的程度，0 = 全景
+  function paint(years, zoom) {
+    const W = box.clientWidth;
+    const H = box.clientHeight;
+    const gap = 0.6 * H / rows.length;
+    const h = Math.min(0.52 * gap, 0.075 * W);
+    const x0 = 0.08 * W;
+    const length = 0.64 * W;
+    const top = 0.3 * H;
+    rows.forEach(function (row, i) {
+      const value = Math.min(years, row.years);
+      const y = top + gap * (i + 0.5);
+      const width = Math.max(h, length * value / MAX);
+      row.bar.setAttribute('x', x0);
+      row.bar.setAttribute('y', y - h / 2);
+      row.bar.setAttribute('width', width);
+      row.bar.setAttribute('height', h);
+      row.bar.setAttribute('rx', h / 2);
+      row.label.setAttribute('x', x0 + width + 0.3 * h);
+      row.label.setAttribute('y', y);
+      row.label.style.fontSize = 0.68 * h + 'px';
+      row.age.textContent = Math.round(value);
+    });
+    // 镜头盯住最前端；其余语言停下后，逐渐移向 Lisp 那一行
+    const fx = x0 + Math.max(h, length * years / MAX);
+    const fy = mix(top + gap * 2, top + gap, 0.7 * soft(years, 35, 58));
+    const s = mix(1, CLOSE, zoom);
+    world.setAttribute('transform', 'translate(' + (0.54 * W - fx * s) * zoom + ' ' + (0.58 * H - fy * s) * zoom + ') scale(' + s + ')');
+    svg.style.transform = zoom ? 'perspective(' + 1.6 * W + 'px) rotateX(' + 6 * zoom + 'deg) rotateY(' + 14 * zoom + 'deg)' : '';
+  }
+
+  // t：正式动画走到第几秒。扎近与拉远和中段重叠，中途不停
+  function draw(t) {
+    const zoom = curve(t, 0, 1.2, 0.45, 0, 0.15, 1) * (1 - curve(t, 3.6, END, 0.45, 0, 0.15, 1));
+    paint(yearsAt(t), zoom);
+  }
+
+  // 静止画面：还没开始播停在首帧，其余停在尾帧
+  function rest() {
+    const waiting = !(mqReduce && mqReduce.matches) &&
+      !showcase.matches('.is-idle, .is-finished') &&
+      !card.matches('.has-played, .is-seen');
+    draw(waiting ? 0 : END);
+  }
+
+  function refresh() {
+    if (!frame) rest();
+  }
+
+  function tick() {
+    const anim = clock.getAnimations().filter(function (a) { return a.animationName !== 'years-arm'; })[0];
+    if (!anim) {
+      frame = 0;
+      rest();
+      return;
+    }
+    const passed = (anim.currentTime - anim.effect.getTiming().delay) / 1000;
+    // 倒带：停在全景，横条一起收回起点
+    if (anim.animationName === 'years-rewind') paint(MAX * (1 - curve(passed, 0, 1, 0.6, 0, 0.15, 1)), 0);
+    else draw(passed);
+    frame = requestAnimationFrame(tick);
+  }
+
+  clock.addEventListener('animationstart', function () {
+    cancelAnimationFrame(frame);
+    tick();
+  });
+  const observer = new MutationObserver(refresh);
+  observer.observe(card, { attributes: true, attributeFilter: ['class'] });
+  observer.observe(showcase, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', refresh);
+  rest();
+})();
+
 /* ---------- 图标行两侧的小箭头：那一侧还有入口时才显示，点一下翻过一屏 ---------- */
 (function () {
   'use strict';
