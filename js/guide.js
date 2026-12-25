@@ -1731,7 +1731,9 @@
   const mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const DURATION = 6; // 秒，与 css/guide.css 里 light-clock 的时长一致
   const CODE = 'print("Hello, World!")';
-  const WORDS = ['简洁', '表达力', '抽象', '一致性', '约束'];
+  const WORDS = ['Simplicity', 'Expressiveness', 'Abstraction', 'Consistency', 'Constraint'];
+  // 英文衬线斜体：Mac 上是 Didot，其他系统依次回退到全站自带的衬线字体
+  const WORD_FONT = 'Didot, "Bodoni 72", "Iowan Old Style", "LB Serif", serif';
   let frame = 0;
 
   function clamp01(v) { return Math.min(1, Math.max(0, v)); }
@@ -1786,7 +1788,9 @@
     const narrow = W < 600;
     const cx = cw / 2;
     const cy = H * 0.59;
-    const R = narrow ? Math.min(W * 0.41, H * 0.31) : Math.min(W * 0.36, H * 0.32); // 正五边形半径
+    // 五个词排在一个向卡片四周撑开的椭圆上
+    const RX = W * (narrow ? 0.29 : 0.31);
+    const RY = Math.min(W * 0.5, H * 0.33);
     const size = W * (narrow ? 0.046 : 0.027);
     const r0 = narrow ? W * 0.33 : H * 0.27; // 首帧圆光斑半径
 
@@ -1794,16 +1798,20 @@
     const flood = smooth((g - 0.78) / 0.22);
     const phi = -45 + 375 * g; // 从正上方起顺时针，单位为度
     const rad = phi * Math.PI / 180;
-    const ux = Math.sin(rad);
-    const uy = -Math.cos(rad);
+    const vx = RX * Math.sin(rad);
+    const vy = -RY * Math.cos(rad);
+    const reach = Math.hypot(vx, vy);
+    const ux = vx / reach;
+    const uy = vy / reach;
     const zoom = mix(1.25, 1, g);
     const started = smooth(g / 0.1);
+    const near = mix(1.1, 1, g) / zoom; // 词的推近幅度比代码小，免得出框
     const spots = WORDS.map(function (word, i) {
       const at = i * 72;
       return {
         word: word,
-        x: cx + R * Math.sin(at * Math.PI / 180),
-        y: cy - R * Math.cos(at * Math.PI / 180),
+        x: cx + RX * near * Math.sin(at * Math.PI / 180),
+        y: cy - RY * near * Math.cos(at * Math.PI / 180),
         lit: smooth((phi - at + 50) / 55) * started
       };
     });
@@ -1817,10 +1825,11 @@
     }
     const image = lampCtx.createImageData(lw, lh);
     const data = image.data;
-    const d = R * tilt;
+    const d = reach * tilt;
     const ra = r0 * mix(1, 1.05, tilt);
     const rb = r0 * mix(1, 0.6, tilt);
-    const all = mix(r0, R * 1.55, flood);
+    const all = mix(r0, RY * 1.55, flood);
+    const wide = mix(1, RY / RX, flood); // 铺开时由正圆变为横向更宽
     const glow = Math.pow(W * 0.065, 2);
     let n = 0;
     for (let j = 0; j < lh; j++) {
@@ -1845,13 +1854,13 @@
             dark *= 1 - 0.2 * tilt * haze;
           }
         }
-        if (flood > 0) dark *= 1 - 0.2 * flood * (1 - smooth((r / all - 0.72) / 0.4));
+        if (flood > 0) dark *= 1 - 0.2 * flood * (1 - smooth((Math.hypot(dx * wide, dy) / all - 0.72) / 0.4));
         for (let k = 0; k < spots.length; k++) {
           const s = spots[k];
           if (s.lit <= 0.001) continue;
           const ax = dx + cx - s.x;
           const ay = dy + cy - s.y;
-          dark *= 1 - 0.14 * s.lit * Math.exp(-(ax * ax + ay * ay) / glow);
+          dark *= 1 - 0.14 * s.lit * Math.exp(-(ax * ax / 3 + ay * ay) / glow);
         }
         const light = 1 - dark;
         const grain = ((i * 73 + j * 151) % 17) / 17 - 0.5; // 打散色阶
@@ -1900,8 +1909,8 @@
     ctx.fillText(CODE, cx, cy);
 
     // 五个维度：按正五边形排在暗处，光到了才显出来
-    const sans = window.getComputedStyle(art).fontFamily;
-    ctx.font = '600 ' + Math.max(13, W * 0.026) + 'px ' + sans;
+    const wordSize = Math.max(narrow ? 15 : 18, W * (narrow ? 0.045 : 0.043)) * near;
+    ctx.font = 'italic ' + wordSize + 'px ' + WORD_FONT;
     spots.forEach(function (s) {
       if (s.lit <= 0.001) return;
       ctx.fillStyle = 'rgba(250,249,245,' + s.lit + ')';
