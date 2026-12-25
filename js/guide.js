@@ -1501,14 +1501,14 @@
   }
   function smooth(x) { return x * x * (3 - 2 * x); }
 
-  // typed：第一行打出的字数比例；steps：已挪动的字母数（0～4，可为小数）；v：当前写法（0～3，可为小数）；lift：单词上移进度
+  // typed：第一行打出的字数比例；steps：已挪动的字母数（0～4，可为小数）；v：当前写法（0～3，可为小数）；lift：单词起跳进度
   function paint(typed, steps, v, lift) {
     const W = box.clientWidth;
     const H = box.clientHeight;
     const big = Math.min(0.2 * W, 0.22 * H);
     const small = Math.min(0.88 * W / 26, 0.055 * H); // 按最长的 Rust 一行定字号
     word.style.fontSize = big + 'px';
-    word.style.top = mix(0.6, 0.47, lift) * H + 'px';
+    word.style.top = 0.47 * H + 'px';
     code.style.fontSize = small + 'px';
     code.style.top = 0.8 * H + 'px';
     nameRow.style.fontSize = 0.72 * small + 'px';
@@ -1524,7 +1524,10 @@
       const x = mix(slot(widths, i, s), slot(widths, i, s + 1), move);
       const dx = x - (el.offsetLeft - letters[0].offsetLeft);
       const raised = i === s ? up : 0;
-      el.style.transform = 'translate(' + dx + 'px, ' + -0.75 * big * raised + 'px) scale(' + (1 - 0.3 * raised) + ')';
+      // 起跳：从左到右依次弹起，冲过落点一点再落回
+      const r = clamp01((lift - 0.08 * i) / 0.68) - 1;
+      const low = -(3.2 * r * r * r + 2.2 * r * r) * 0.13 * H;
+      el.style.transform = 'translate(' + dx + 'px, ' + (low - 0.75 * big * raised) + 'px) scale(' + (1 - 0.3 * raised) + ')';
       // 抬起的字母染陶土色，H 落位后保留
       const tint = i === 0 ? clamp01(steps) : raised;
       el.style.color = 'color-mix(in srgb, var(--accent) ' + Math.round(100 * tint) + '%, var(--card-ink))';
@@ -1585,7 +1588,7 @@
     }, 0);
     paint(typedAt(t), steps,
       span(t, 2.3, 2.8) + span(t, 3.4, 3.9) + span(t, 4.5, 5.05),
-      span(t, 0.2, 1.4));
+      clamp01(t / 0.55));
   }
 
   // 倒带：退格删掉当前代码，字母原路换回，单词落回正中
