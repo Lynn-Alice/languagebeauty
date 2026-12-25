@@ -1003,11 +1003,12 @@
 .showcase__art--years { position: absolute; inset: 0; min-height: 0; margin: 0; border-radius: inherit; -webkit-mask-image: none; mask-image: none; }
 /* 上缘淡出：镜头贴近时横条不压到标题 */
 .showcase__art--years > .showcase__back { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; -webkit-mask-image: linear-gradient(transparent 14%, #000 26%); mask-image: linear-gradient(transparent 14%, #000 26%); }
-.race { display: block; width: 100%; height: 100%; text-rendering: geometricPrecision; font-family: Georgia, "Songti SC", "LB Serif SC", serif; font-variant-numeric: lining-nums tabular-nums; }
+.race { display: block; width: 100%; height: 100%; text-rendering: geometricPrecision; font-family: var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
 .race text { fill: var(--card-ink); text-anchor: middle; }
 .race polygon { stroke-width: 4px; stroke-linejoin: round; }
 .race__mark { stroke: var(--line); stroke-width: 2px; }
 .race .race__age { font-weight: 700; }
+.race .race__unit { fill: var(--ink-soft); }
 
 /* 时钟，用法同 .map-clock */
 .years-clock { position: absolute; width: 1px; height: 1px; opacity: 0; }

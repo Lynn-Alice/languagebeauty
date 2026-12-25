@@ -1313,6 +1313,8 @@
   });
   rows.forEach(function (row) {
     row.age = add(svg, 'text', { class: 'race__age' });
+    row.unit = add(svg, 'text', { class: 'race__unit' });
+    row.unit.textContent = 'years old';
     row.label = add(svg, 'text');
     row.label.textContent = row.name;
   });
@@ -1326,9 +1328,9 @@
     const pitch = mix(30, 90, over) * Math.PI / 180; // 俯角
     const cos = Math.cos(pitch);
     const sin = Math.sin(pitch);
-    const perYear = mix(6.5 / MAX, 0.5 * H / unit / MAX, over); // 一年在地面上的长度
+    const perYear = mix(6.5 / MAX, 0.4 * H / unit / MAX, over); // 一年在地面上的长度
     const target = mix(years * perYear, MAX * perYear / 2, over);
-    const cy = mix(0.66, 0.62, over) * H;
+    const cy = mix(0.66, 0.72, over) * H;
     const near = cos > 0.01 ? target - (D - 0.6) / cos : -Infinity; // 比这更靠后的部分已到镜头身后
     const side = mix(mix(1.3, -1.1, pan), 0, over);   // 镜头的横向位置（以跑道为单位），只平移不转向
     function project(x, z) {
@@ -1357,7 +1359,7 @@
       const R = 0.14;    // 圆角半径
       const end = Math.max(value * perYear, 2 * R);
       const gone = end <= near;
-      row.bar.style.display = row.age.style.display = row.label.style.display = gone ? 'none' : '';
+      row.bar.style.display = row.age.style.display = row.unit.style.display = row.label.style.display = gone ? 'none' : '';
       if (gone) return;
       // 圆角矩形：在地面上依次描四个角（圆心横坐标、纵向位置、起始角），再逐点做透视
       const points = [];
@@ -1372,10 +1374,14 @@
       // 名字和数字固定在跑道中线上居中，数字变化时不会左右晃
       const tip = project(x, end);
       const size = Math.min(0.24 * tip.k, 0.075 * W);
+      // 数字、单位、语言名各占一行、各自居中，数字变化时另外两行不动
       row.age.setAttribute('x', tip.x);
-      row.age.setAttribute('y', tip.y - 1.7 * size);
+      row.age.setAttribute('y', tip.y - 2.35 * size);
       row.age.style.fontSize = 1.15 * size + 'px';
       row.age.textContent = Math.round(value);
+      row.unit.setAttribute('x', tip.x);
+      row.unit.setAttribute('y', tip.y - 1.7 * size);
+      row.unit.style.fontSize = 0.5 * size + 'px';
       row.label.setAttribute('x', tip.x);
       row.label.setAttribute('y', tip.y - 0.65 * size);
       row.label.style.fontSize = 0.85 * size + 'px';
