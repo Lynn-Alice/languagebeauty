@@ -1158,7 +1158,7 @@
 /* 时钟，用法同 .map-clock */
 .light-clock { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .showcase:not(.is-idle) .showcase__card:is(.is-held, .showcase:not(.is-finished) .is-current:not(.is-seen)) .light-clock {
-  animation: light-clock 7s linear var(--art-delay) backwards, light-arm 1ms linear;
+  animation: light-clock 8.3s linear calc(var(--art-delay) + 0.3s) backwards, light-arm 1ms linear;
   animation-play-state: var(--art-play), running;
 }
 .showcase__card.is-rewinding .light-clock { animation: light-rewind 1s linear forwards; }

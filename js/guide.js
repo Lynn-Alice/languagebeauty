@@ -274,6 +274,8 @@
     dot.type = 'button';
     dot.className = 'showcase__dot';
     dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 张，共 ' + COUNT + ' 张');
+    // 个别卡片停得更久（guide.html 里的 data-stay，毫秒），进度条跟着放慢
+    if (cards[i].dataset.stay) dot.style.setProperty('--showcase-dur', cards[i].dataset.stay + 'ms');
     dot.innerHTML = '<span class="showcase__dot-mark"><span class="showcase__dot-fill"></span></span>';
     dot.addEventListener('click', function () {
       if (i <= index) playing = false; // 往后选卡接着播；往回选（或点当前张）暂停
@@ -1745,12 +1747,12 @@
   const title = card.querySelector('.showcase__title');
   const mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   // 正放：扫光与镜头在 MOTION 秒走完；DAY_AT 起闪光灯瞬间全白，在白光下换成亮场，再慢慢淡出。
-  // css/guide.css 里 light-clock 的时长（7 秒）要盖住整段闪光
+  // css/guide.css 里 light-clock 的时长（8.3 秒）要盖住整段闪光；本卡停留时间见 guide.html 的 data-stay
   const MOTION = 5.2;
   const DAY_AT = 4.8;
   const FLASH_IN = 0.06; // 亮起
-  const FLASH_HOLD = 0.25; // 全白停留（眼前一片白）
-  const FLASH_OUT = 1.8; // 淡出（视觉慢慢恢复）
+  const FLASH_HOLD = 0.5; // 全白停留（眼前一片白，什么都看不见）
+  const FLASH_OUT = 2.8; // 视觉恢复
   const DUSK_TIME = 0.4; // 倒带（共 1 秒）：先叠化回暗场，再倒回首帧
   const CODE = 'print("Hello, World!")';
   const WORDS = ['Simplicity', 'Expressiveness', 'Abstraction', 'Consistency', 'Constraint'];
@@ -1831,6 +1833,9 @@
     ctx.globalAlpha = 1;
   }
 
+  // 闪光后的视觉恢复：u 从 0 到 1。起初白色退得很慢，中段画面浮现，末尾放缓收住
+  function glare(u) { return 1 - smooth(Math.pow(clamp01(u), 1.8)); }
+
   // 光转到 phi 时代码影子的形态；back（0～1）让它回到普通影子
   function shapeAt(phi, back) {
     let i = 0;
@@ -1894,9 +1899,13 @@
   // 正俯视：镜头和灯都在代码正上方。g 是唯一的进度，
   // 0 = 首帧（光与视线平行，只见圆光斑），1 = 灯回正（只照中间的代码，五个词留在暗处）
   // day 是明暗外观：0 = 暗场，1 = 亮场。它按时间单独给出，切换时画面保持静止
-  // white 是闪光层的浓度：0 = 没有，1 = 全白
-  function draw(g, day, white) {
+  // white 是闪光层中央的浓度：0 = 没有，1 = 全白；edge 是四周的浓度，恢复时比中央退得早
+  function draw(g, day, white, edge) {
     flash.style.opacity = white || 0;
+    if (white) {
+      const rim = 'rgba(255,255,255,' + clamp01(edge / white).toFixed(3) + ')';
+      flash.style.background = 'radial-gradient(55% 50% at 50% 55%, #fff 25%, ' + rim + ' 100%)';
+    }
     const W = card.clientWidth;
     const H = card.clientHeight;
     if (!W || !H) return;
@@ -2065,8 +2074,11 @@
     } else {
       // 缓起长收，中段不过快
       const since = passed - DAY_AT;
-      const white = since < FLASH_IN ? clamp01(since / FLASH_IN) : 1 - smooth((since - FLASH_IN - FLASH_HOLD) / FLASH_OUT);
-      draw(ease(passed / MOTION, 0.42, 0, 0.25, 1), since >= FLASH_IN ? 1 : 0, white);
+      const rising = since < FLASH_IN;
+      const u = (since - FLASH_IN - FLASH_HOLD) / FLASH_OUT;
+      const white = rising ? clamp01(since / FLASH_IN) : glare(u);
+      const edge = rising ? white : glare(u * 1.2); // 直视处的残影消得最晚
+      draw(ease(passed / MOTION, 0.42, 0, 0.25, 1), rising ? 0 : 1, white, edge);
     }
     frame = requestAnimationFrame(tick);
   }
