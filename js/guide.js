@@ -1713,6 +1713,240 @@
   rest();
 })();
 
+/* ---------- 美的维度卡片：正俯视，一个进度决定灯的偏转、镜头和五个词（时间取自 .light-clock） ---------- */
+(function () {
+  'use strict';
+
+  const art = document.querySelector('[data-art="light"]');
+  if (!art || !art.getAnimations) return;
+
+  const clock = art.querySelector('.light-clock');
+  const canvas = art.querySelector('.light__canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  art.classList.add('is-live');
+
+  const card = art.closest('.showcase__card');
+  const showcase = art.closest('.showcase');
+  const mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const DURATION = 6; // 秒，与 css/guide.css 里 light-clock 的时长一致
+  const CODE = 'print("Hello, World!")';
+  const WORDS = ['简洁', '表达力', '抽象', '一致性', '约束'];
+  let frame = 0;
+
+  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+  function smooth(v) { const k = clamp01(v); return k * k * (3 - 2 * k); }
+  function ease(x, x1, y1, x2, y2) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    function at(s, a, b) { return 3 * a * s * (1 - s) * (1 - s) + 3 * b * s * s * (1 - s) + s * s * s; }
+    let low = 0;
+    let high = 1;
+    for (let i = 0; i < 20; i++) {
+      const mid = (low + high) / 2;
+      if (at(mid, x1, x2) < x) low = mid; else high = mid;
+    }
+    return at(low, y1, y2);
+  }
+
+  // 光单独算在一张小画布上再放大：边缘天然柔和，不会出现硬边
+  const lamp = document.createElement('canvas');
+  const lampCtx = lamp.getContext('2d');
+  const CELL = 6; // 小画布一个像素对应的画面像素
+
+  // 地面的细颗粒：让光落在有质感的表面上，而不是一块光滑色片
+  const grit = document.createElement('canvas');
+  grit.width = grit.height = 128;
+  (function () {
+    const g2 = grit.getContext('2d');
+    const img = g2.createImageData(128, 128);
+    let seed = 7;
+    for (let p = 0; p < img.data.length; p += 4) {
+      seed = (seed * 16807) % 2147483647;
+      img.data[p] = img.data[p + 1] = img.data[p + 2] = 64 + seed % 128;
+      img.data[p + 3] = 255;
+    }
+    g2.putImageData(img, 0, 0);
+  })();
+
+  // 正俯视：镜头和灯都在代码正上方。g 是唯一的进度，
+  // 0 = 首帧（光与视线平行，只见圆光斑），1 = 尾帧（灯回正，圆光铺开照亮五个维度）
+  function draw(g) {
+    const W = card.clientWidth;
+    const H = card.clientHeight;
+    if (!W || !H) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = W * 1.4;
+    if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+
+    const narrow = W < 600;
+    const cx = cw / 2;
+    const cy = H * 0.59;
+    const R = narrow ? Math.min(W * 0.41, H * 0.31) : Math.min(W * 0.36, H * 0.32); // 正五边形半径
+    const size = W * (narrow ? 0.046 : 0.027);
+    const r0 = narrow ? W * 0.33 : H * 0.27; // 首帧圆光斑半径
+
+    const tilt = smooth(g / 0.18) * (1 - smooth((g - 0.82) / 0.18)); // 灯偏离竖直的程度
+    const flood = smooth((g - 0.78) / 0.22);
+    const phi = -45 + 375 * g; // 从正上方起顺时针，单位为度
+    const rad = phi * Math.PI / 180;
+    const ux = Math.sin(rad);
+    const uy = -Math.cos(rad);
+    const zoom = mix(1.25, 1, g);
+    const started = smooth(g / 0.1);
+    const spots = WORDS.map(function (word, i) {
+      const at = i * 72;
+      return {
+        word: word,
+        x: cx + R * Math.sin(at * Math.PI / 180),
+        y: cy - R * Math.cos(at * Math.PI / 180),
+        lit: smooth((phi - at + 50) / 55) * started
+      };
+    });
+
+    // 一、光场
+    const lw = Math.ceil(cw / CELL);
+    const lh = Math.ceil(H / CELL);
+    if (lamp.width !== lw || lamp.height !== lh) {
+      lamp.width = lw;
+      lamp.height = lh;
+    }
+    const image = lampCtx.createImageData(lw, lh);
+    const data = image.data;
+    const d = R * tilt;
+    const ra = r0 * mix(1, 1.05, tilt);
+    const rb = r0 * mix(1, 0.6, tilt);
+    const all = mix(r0, R * 1.55, flood);
+    const glow = Math.pow(W * 0.065, 2);
+    let n = 0;
+    for (let j = 0; j < lh; j++) {
+      const dy = (j * CELL + CELL / 2 - cy) / zoom;
+      for (let i = 0; i < lw; i++, n += 4) {
+        const dx = (i * CELL + CELL / 2 - cx) / zoom;
+        const r = Math.sqrt(dx * dx + dy * dy);
+        // 代码正下方始终留光，影子才看得见
+        let dark = 1 - mix(0.46, 0.26, tilt) * (1 - 0.45 * flood) *
+          (1 - smooth((r / r0 - mix(0.8, 0.4, flood)) / mix(0.34, 1.3, flood)));
+        const along = dx * ux + dy * uy;
+        const side = dy * ux - dx * uy;
+        if (tilt > 0.001) {
+          const e = Math.hypot((along - d) / ra, side / rb);
+          dark *= 1 - 0.4 * tilt * (1 - smooth((e - 0.72) / 0.42));
+          // 光束：空气里的一道薄雾，从中心向光斑逐渐变宽
+          const t = along / Math.max(d, 1);
+          if (t > 0 && t < 1.6) {
+            const half = size * 0.4 + rb * 0.8 * Math.min(t, 1);
+            const haze = (1 - smooth((Math.abs(side) / half - 0.6) / 0.6)) *
+              smooth(t / 0.7) * (1 - smooth((t - 0.8) / 0.8));
+            dark *= 1 - 0.2 * tilt * haze;
+          }
+        }
+        if (flood > 0) dark *= 1 - 0.2 * flood * (1 - smooth((r / all - 0.72) / 0.4));
+        for (let k = 0; k < spots.length; k++) {
+          const s = spots[k];
+          if (s.lit <= 0.001) continue;
+          const ax = dx + cx - s.x;
+          const ay = dy + cy - s.y;
+          dark *= 1 - 0.14 * s.lit * Math.exp(-(ax * ax + ay * ay) / glow);
+        }
+        const light = 1 - dark;
+        const grain = ((i * 73 + j * 151) % 17) / 17 - 0.5; // 打散色阶
+        data[n] = 20 + 232 * light + grain;
+        data[n + 1] = 20 + 218 * Math.pow(light, 1.1) + grain;
+        data[n + 2] = 19 + 200 * Math.pow(light, 1.22) + grain;
+        data[n + 3] = 255;
+      }
+    }
+    lampCtx.putImageData(image, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(lamp, 0, 0, lw * CELL, lh * CELL);
+    ctx.save();
+    ctx.globalCompositeOperation = 'overlay';
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = ctx.createPattern(grit, 'repeat');
+    ctx.fillRect(0, 0, cw, H);
+    ctx.restore();
+
+    // 二、代码与五个维度
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-cx, -cy);
+
+    const family = window.getComputedStyle(art).getPropertyValue('--font-code') || 'monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = size + 'px ' + family;
+
+    // 影子：稍大、边缘发虚，往光偏去的反方向滑开。
+    // 文字本体画到画布外，只留下 shadow（Safari 不支持 ctx.filter）
+    const far = cw * 3;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.85)';
+    ctx.shadowBlur = size * 0.45 * zoom * dpr;
+    ctx.shadowOffsetX = far * zoom * dpr;
+    ctx.translate(cx - ux * tilt * size * 1.2, cy - uy * tilt * size * 1.2 + size * 0.55);
+    ctx.scale(1.16, 1.16);
+    ctx.fillStyle = '#000';
+    ctx.fillText(CODE, -far / 1.16, 0);
+    ctx.restore();
+
+    ctx.fillStyle = '#faf9f5';
+    ctx.fillText(CODE, cx, cy);
+
+    // 五个维度：按正五边形排在暗处，光到了才显出来
+    const sans = window.getComputedStyle(art).fontFamily;
+    ctx.font = '600 ' + Math.max(13, W * 0.026) + 'px ' + sans;
+    spots.forEach(function (s) {
+      if (s.lit <= 0.001) return;
+      ctx.fillStyle = 'rgba(250,249,245,' + s.lit + ')';
+      ctx.fillText(s.word, s.x, s.y);
+    });
+    ctx.restore();
+  }
+
+  // 静止画面：与语言版图卡同一套判断，还没开始播停在首帧，其余停在尾帧
+  function rest() {
+    const waiting = !(mqReduce && mqReduce.matches) &&
+      !showcase.matches('.is-idle, .is-finished') &&
+      !card.matches('.has-played, .is-seen');
+    draw(waiting ? 0 : 1);
+  }
+
+  function refresh() {
+    if (!frame) rest();
+  }
+
+  function tick() {
+    const anim = clock.getAnimations().filter(function (a) { return a.animationName !== 'light-arm'; })[0];
+    if (!anim) {
+      frame = 0;
+      rest();
+      return;
+    }
+    const passed = (anim.currentTime - anim.effect.getTiming().delay) / 1000;
+    if (anim.animationName === 'light-rewind') draw(1 - ease(passed, 0.6, 0, 0.15, 1));
+    else draw(ease(passed / DURATION, 0.42, 0, 0.25, 1)); // 缓起长收，中段不过快
+    frame = requestAnimationFrame(tick);
+  }
+
+  clock.addEventListener('animationstart', function () {
+    cancelAnimationFrame(frame);
+    tick();
+  });
+  const observer = new MutationObserver(refresh);
+  observer.observe(card, { attributes: true, attributeFilter: ['class'] });
+  observer.observe(showcase, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', refresh);
+  if (document.fonts) document.fonts.ready.then(refresh);
+  rest();
+})();
+
 /* ---------- 图标行两侧的小箭头：那一侧还有入口时才显示，点一下翻过一屏 ---------- */
 (function () {
   'use strict';
