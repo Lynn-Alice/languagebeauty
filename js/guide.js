@@ -1328,9 +1328,9 @@
     const pitch = mix(30, 90, over) * Math.PI / 180; // 俯角
     const cos = Math.cos(pitch);
     const sin = Math.sin(pitch);
-    const perYear = mix(6.5 / MAX, 0.4 * H / unit / MAX, over); // 一年在地面上的长度
+    const perYear = mix(6.5 / MAX, 0.48 * H / unit / MAX, over); // 一年在地面上的长度
     const target = mix(years * perYear, MAX * perYear / 2, over);
-    const cy = mix(0.66, 0.72, over) * H;
+    const cy = mix(0.66, 0.685, over) * H;
     const near = cos > 0.01 ? target - (D - 0.6) / cos : -Infinity; // 比这更靠后的部分已到镜头身后
     const side = mix(mix(1.3, -1.1, pan), 0, over);   // 镜头的横向位置（以跑道为单位），只平移不转向
     function project(x, z) {
