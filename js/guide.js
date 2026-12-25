@@ -1434,7 +1434,7 @@
   rest();
 })();
 
-/* ---------- 同题异写卡片：打出代码，Hello 分四步翻转，每挪一个字母换一种写法（时间取自 .flip-clock） ---------- */
+/* ---------- 同题异写卡片：打出代码，Hello 接力翻转成 olleH，每起跳一个字母换一种写法（时间取自 .flip-clock） ---------- */
 (function () {
   'use strict';
 
@@ -1483,8 +1483,6 @@
     }
     return at(low, 0, 1);
   }
-  function span(t, from, to) { return ease((t - from) / (to - from)); }
-
   // 上下滚动换内容：at 为偏移的行高数，裁切框反向移动
   function roll(el, at) {
     const shown = Math.abs(at) < 1;
@@ -1493,17 +1491,12 @@
     el.style.clipPath = shown && at ? 'inset(' + -100 * at + '% -0.2em ' + 100 * at + '% -0.2em)' : '';
   }
 
-  // 挪过 s 次后第 i 个字母的左边缘：排列为原序 s…4，接着倒序 s-1…0
-  function slot(widths, i, s) {
-    let x = 0;
-    for (let j = s; j < (i >= s ? i : widths.length); j++) x += widths[j];
-    for (let j = s - 1; i < s && j > i; j--) x += widths[j];
-    return x;
-  }
   function smooth(x) { return x * x * (3 - 2 * x); }
+  // 四次起跳共用进度 u：每跳占 0.37，间隔 0.21，前一个字母还在空中时下一个已经起跳
+  function hop(u, i) { return clamp01((u - 0.21 * i) / 0.37); }
 
-  // typed：第一行打出的字数比例；steps：已挪动的字母数（0～4，可为小数）；v：当前写法（0～3，可为小数）；lift：单词起跳进度
-  function paint(typed, steps, v, lift) {
+  // typed：第一行打出的字数比例；u：翻转总进度；v：当前写法（0～3，可为小数）；lift：单词起跳进度；back：倒带翻面进度（正放时不传）
+  function paint(typed, u, v, lift, back) {
     const W = box.clientWidth;
     const H = box.clientHeight;
     const big = Math.min(0.2 * W, 0.22 * H);
@@ -1515,24 +1508,31 @@
     nameRow.style.fontSize = 0.72 * small + 'px';
     nameRow.style.top = 0.715 * H + 'px';
 
-    // 每一步把最前面的字母从上方抛到后面：先抬起再横移，其余字母同时左移补位
+    // 前四个字母依次从上方抛到后面：先抬起再横移，其余字母随之连续左移补位
     const widths = letters.map(function (el) { return el.offsetWidth; });
-    const s = Math.min(3, Math.floor(steps));
-    const q = smooth(steps - s);
-    const move = smooth(clamp01((q - 0.15) / 0.7));
-    const up = Math.pow(Math.max(0, Math.sin(Math.PI * q)), 0.6);
+    const turning = back !== undefined;
+    if (turning) u = back < 0.5 ? 1 : 0; // 侧对时（看不见字）换回原词
+    const qs = [0, 1, 2, 3].map(function (i) { return hop(u, i); });
+    const moves = qs.map(function (q) { return smooth(clamp01((q - 0.15) / 0.7)); });
     letters.forEach(function (el, i) {
-      const x = mix(slot(widths, i, s), slot(widths, i, s + 1), move);
+      let base = 0; // 尚未离开的字母排在前面时的左边缘
+      for (let j = 0; j < i; j++) base += widths[j] * (1 - (j < 4 ? moves[j] : 0));
+      let target = 0; // 抛到后面的落点
+      for (let j = i + 1; j < widths.length; j++) target += widths[j];
+      const x = i < 4 ? mix(base, target, moves[i]) : base;
       const dx = x - (el.offsetLeft - letters[0].offsetLeft);
-      const raised = i === s ? up : 0;
+      const raised = i < 4 ? Math.pow(Math.max(0, Math.sin(Math.PI * qs[i])), 0.6) : 0;
       // 起跳：从左到右依次弹起，冲过落点一点再落回
       const r = clamp01((lift - 0.08 * i) / 0.68) - 1;
-      const low = -(3.2 * r * r * r + 2.2 * r * r) * 0.13 * H;
+      const low = turning ? 0.13 * H * back : -(3.2 * r * r * r + 2.2 * r * r) * 0.13 * H;
       el.style.transform = 'translate(' + dx + 'px, ' + (low - 0.75 * big * raised) + 'px) scale(' + (1 - 0.3 * raised) + ')';
       // 抬起的字母染陶土色，H 落位后保留
-      const tint = i === 0 ? clamp01(steps) : raised;
+      const tint = i === 0 ? qs[0] : raised;
       el.style.color = 'color-mix(in srgb, var(--accent) ' + Math.round(100 * tint) + '%, var(--card-ink))';
     });
+    // 倒带：整个单词绕竖轴翻一次面
+    const angle = turning ? 180 * (back < 0.5 ? back : back - 1) : 0;
+    word.style.transform = angle ? 'perspective(' + 6 * big + 'px) rotateY(' + angle + 'deg)' : '';
 
     // 代码行：四种写法共用同一个 "Hello"，随每行长度平滑挪位
     str.textContent = STRING;
@@ -1565,7 +1565,7 @@
       roll(el, i - v);
       el.style.opacity = clamp01((typed - 0.3) * 3);
     });
-    cursor.style.display = typed < 1 || steps === 0 ? 'block' : 'none';
+    cursor.style.display = typed < 1 || u === 0 ? 'block' : 'none';
     cursor.classList.toggle('is-blinking', typed === 0);
     cursor.style.left = x - preLength * cw + count * cw + 'px';
   }
@@ -1582,19 +1582,17 @@
     return n / WEIGHTS.length;
   }
 
-  // t：正式动画走到第几秒。四步挪字母各配一种写法，换写法与上一步的收尾重叠
+  // t：正式动画走到第几秒。整段翻转只用一个进度，代码跟着每次起跳换写法
   function draw(t) {
-    const steps = [[1.35, 2.45], [2.55, 3.55], [3.65, 4.65], [4.75, 5.9]].reduce(function (sum, p) {
-      return sum + clamp01((t - p[0]) / (p[1] - p[0]));
-    }, 0);
-    paint(typedAt(t), steps,
-      span(t, 2.3, 2.8) + span(t, 3.4, 3.9) + span(t, 4.5, 5.05),
-      clamp01(t / 0.55));
+    const p = clamp01((t - 1.35) / 4.4);
+    const u = mix(p, smooth(p), 0.5); // 缓起缓收，中段不停顿
+    const v = [1, 2, 3].reduce(function (sum, i) { return sum + smooth(clamp01(hop(u, i) / 0.5)); }, 0);
+    paint(typedAt(t), u, v, clamp01(t / 0.55));
   }
 
-  // 倒带：退格删掉当前代码，字母原路换回，单词落回正中
+  // 倒带：退格删掉当前代码，同时单词一个动作翻回 Hello 并落回正中
   function rewind(k) {
-    paint(1 - clamp01(k / 0.65), 4 * (1 - clamp01((k - 0.1) / 0.7)), 3, 1 - ease((k - 0.45) / 0.55));
+    paint(1 - clamp01(k / 0.65), 0, 3, 1, ease(k));
     if (k >= 1) paint(0, 0, 0, 0);
   }
 
