@@ -1753,8 +1753,9 @@
   const FLASH_IN = 0.06; // 亮起
   const FLASH_HOLD = 0.5; // 全白停留（眼前一片白，什么都看不见）
   const FLASH_OUT = 2.8; // 视觉恢复
-  // 倒带：像切换深色模式那样暗下来，同时推近回首帧，两者共用一个进度
-  const DUSK_TIME = 0.6;
+  // 倒带：像切换深色模式那样暗下来，同时推近回首帧，两者共用一个进度。
+  // 时长和曲线同首页重播（js/home.js 的 REWIND_MS、rewindEase），末段长长地减速到停下
+  const DUSK_TIME = 1;
   const CODE = 'print("Hello, World!")';
   const WORDS = ['Simplicity', 'Expressiveness', 'Abstraction', 'Consistency', 'Constraint'];
   // 代码影子的形态：at 是光的角度（度）；drop 灯偏到位时影子伸出多远（字号倍数）、tall 拉长、blur 虚化（字号倍数）、
@@ -2093,7 +2094,7 @@
     draw(0, 0);
     const origin = '50% ' + (card.clientWidth < 600 ? 59 : 55) + '%'; // 与 draw 里的代码中心一致
     last.style.transformOrigin = canvas.style.transformOrigin = origin;
-    const timing = { duration: DUSK_TIME * 1000, easing: 'cubic-bezier(0.42, 0, 0.58, 1)', fill: 'forwards' };
+    const timing = { duration: DUSK_TIME * 1000, easing: 'cubic-bezier(0.6, 0, 0.15, 1)', fill: 'forwards' };
     swap = [
       last.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.25)' }], timing),
       canvas.animate([{ transform: 'scale(0.8)' }, { transform: 'scale(1)' }], timing)
@@ -2131,7 +2132,7 @@
     if (anim.animationName === 'light-rewind') {
       if (!swap) startSwap();
       // 标题是网页文字，单独跟着同一条曲线换色
-      title.style.setProperty('--lit', (1 - ease(passed / DUSK_TIME, 0.42, 0, 0.58, 1)).toFixed(3));
+      title.style.setProperty('--lit', (1 - ease(passed / DUSK_TIME, 0.6, 0, 0.15, 1)).toFixed(3));
     } else {
       endSwap();
       // 缓起长收，中段不过快
