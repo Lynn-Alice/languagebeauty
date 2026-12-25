@@ -1263,7 +1263,7 @@
   rest();
 })();
 
-/* ---------- 数里行间卡片：五种语言沿跑道按年龄赛跑，镜头在后上方追着跑（时间取自 .years-clock） ---------- */
+/* ---------- 数里行间卡片：五种语言沿跑道按年龄赛跑，镜头在后上方追着跑，同时从 Rust 一侧向左平移（时间取自 .years-clock） ---------- */
 (function () {
   'use strict';
 
@@ -1297,22 +1297,6 @@
     return at(low, y1, y2);
   }
 
-  // 领跑者跑过的年数：[时刻, 年数, 当时的速度（年 / 秒）]。猛冲起步，掠过停下的柱子时放慢，再冲刺收住
-  const PATH = [[0.3, 0, 0], [1.2, 14, 16], [2, 24, 9], [2.9, 40, 22], [3.6, 52, 10], [4.8, MAX, 0]];
-  function yearsAt(t) {
-    if (t <= PATH[0][0]) return 0;
-    for (let i = 1; i < PATH.length; i++) {
-      const a = PATH[i - 1];
-      const b = PATH[i];
-      if (t > b[0]) continue;
-      const d = b[0] - a[0];
-      const s = (t - a[0]) / d;
-      return (2 * s * s * s - 3 * s * s + 1) * a[1] + (s * s * s - 2 * s * s + s) * d * a[2] +
-        (3 * s * s - 2 * s * s * s) * b[1] + (s * s * s - s * s) * d * b[2];
-    }
-    return MAX;
-  }
-
   function add(parent, name, attrs) {
     const el = document.createElementNS('http://www.w3.org/2000/svg', name);
     Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, attrs[k]); });
@@ -1333,8 +1317,8 @@
     row.label.textContent = row.name;
   });
 
-  // years：领跑者的年数；over：0 = 在后上方追着跑，1 = 拉高俯视全局
-  function paint(years, over) {
+  // years：领跑者的年数；pan：0 = 镜头在 Rust 一侧，1 = 移到左侧；over：0 = 在后上方追着跑，1 = 拉高俯视全局
+  function paint(years, pan, over) {
     const W = box.clientWidth;
     const H = box.clientHeight;
     const unit = 0.18 * W;                           // 目标点处一条跑道间距的像素
@@ -1346,18 +1330,19 @@
     const target = mix(years * perYear, MAX * perYear / 2, over);
     const cy = mix(0.66, 0.62, over) * H;
     const near = cos > 0.01 ? target - (D - 0.6) / cos : -Infinity; // 比这更靠后的部分已到镜头身后
+    const side = mix(mix(1.3, -1.1, pan), 0, over);   // 镜头的横向位置（以跑道为单位），只平移不转向
     function project(x, z) {
       const depth = D + (z - target) * cos;
       const k = unit * D / depth;
-      return { x: W / 2 + x * k, y: cy - (z - target) * sin * k, k: k };
+      return { x: W / 2 + (x - side) * k, y: cy - (z - target) * sin * k, k: k };
     }
 
     marks.forEach(function (mark) {
       const z = mark.years * perYear;
       mark.el.style.display = z < near || (over > 0.5 && mark.years > MAX) ? 'none' : '';
       if (z < near) return;
-      const a = project(-2.6, z);
-      const b = project(2.6, z);
+      const a = project(mix(-4.5, -2.6, over), z);
+      const b = project(mix(4.5, 2.6, over), z);
       mark.el.setAttribute('x1', a.x);
       mark.el.setAttribute('y1', a.y);
       mark.el.setAttribute('x2', b.x);
@@ -1397,9 +1382,10 @@
     });
   }
 
-  // t：正式动画走到第几秒
+  // t：正式动画走到第几秒。前进和平移用同一条贯穿全程的曲线，俯视看是一条向左上的直线
   function draw(t) {
-    paint(yearsAt(t), curve(t, 3.7, END, 0.45, 0, 0.15, 1));
+    const run = curve(t, 0.3, 4.8, 0.45, 0.05, 0.35, 1);
+    paint(MAX * run, run, curve(t, 3.7, END, 0.45, 0, 0.15, 1));
   }
 
   // 静止画面：还没开始播停在首帧，其余停在尾帧
@@ -1425,7 +1411,7 @@
     // 倒带：横条收回起点，镜头同时从俯视退回首帧的位置
     if (anim.animationName === 'years-rewind') {
       const k = curve(passed, 0, 1, 0.6, 0, 0.15, 1);
-      paint(MAX * (1 - k), 1 - k);
+      paint(MAX * (1 - k), 1 - k, 1 - k);
     } else draw(passed);
     frame = requestAnimationFrame(tick);
   }
