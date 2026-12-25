@@ -1505,13 +1505,12 @@
     el.style.clipPath = shown && at ? 'inset(' + -100 * at + '% -0.2em ' + 100 * at + '% -0.2em)' : '';
   }
 
-  // 吞下 → 蓄力快切 → 吐出。switches 为代码换写法的起点（秒），越来越密，最后停在 JavaScript
-  const SWITCHES = [2, 2.32, 2.58, 2.8, 2.98, 3.13, 3.26];
+  // 吞下 → 越切越快冲到顶 → 戛然而止 → 静一下 → 打个嗝吐出。switches 为代码换写法的起点（秒），越来越密，最后停在 JavaScript
+  const SWITCHES = [2, 2.36, 2.66, 2.9, 3.09, 3.24, 3.36];
   function easeIn(x) { const k = clamp01(x); return k * k * k; }
-  function outBack(x) { const k = clamp01(x) - 1; return 1 + 2.2 * k * k * k + 1.2 * k * k; }
 
   // s.typed：代码打出的字数比例；s.eat：按当前从左到右的位置，每个字母进肚的程度（0 在原位，1 在点里）；
-  // s.charge：蓄力（圆胀大、代码放大）；s.from/to/f：代码从哪种写法滚到哪种；s.lift / s.sink：起跳与落回正中
+  // s.charge：蓄力（代码上移放大）；s.beat：代码切换节拍；s.from/to/f：代码从哪种写法滚到哪种；s.lift / s.sink：起跳与落回正中
   function paint(s) {
     const W = box.clientWidth;
     const H = box.clientHeight;
@@ -1535,34 +1534,32 @@
       const r = clamp01((s.lift - 0.08 * i) / 0.68) - 1;
       return -(3.2 * r * r * r + 2.2 * r * r) * 0.13 * H;
     }
+    // 圆点位置：place 为 0 时在单词右边，为 1 时在单词正中
+    const c = s.charge;
+    const x = mix(homeX, total / 2, s.place);
+    const y = mix(homeY + low(4), 0.6 * big, s.place);
     let run = 0;
     let full = 0;
-    let gulp = 0;
     order.forEach(function (i, k) {
       const el = letters[i];
       const eat = s.eat[k];
       const cx = run + widths[i] / 2;
       run += widths[i];
       full += clamp01(eat) / 5;
-      gulp += 0.16 * Math.sin(Math.PI * clamp01((eat - 0.7) / 0.3));
-      const dx = mix(cx, homeX, eat) - widths[i] / 2 - (el.offsetLeft - letters[0].offsetLeft);
-      const dy = low(i) + (homeY - 0.6 * big) * eat;
+      const dx = mix(cx, x, eat) - widths[i] / 2 - (el.offsetLeft - letters[0].offsetLeft);
+      const dy = mix(low(i), y - 0.6 * big, eat);
       el.style.opacity = clamp01((1 - eat) / 0.35);
       el.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(' + (1 - 0.85 * eat) + ')';
     });
 
-    // 圆点：吃得越多越鼓；蓄力时挪到正中胀成一个淡淡的大圆，代码压在它上面
-    const c = s.charge;
-    const move = ease(c * 2);
-    const size = mix(d * (1 + 0.7 * full), 0.66 * H, c);
-    const x = mix(homeX, total / 2, move);
-    const y = mix(homeY + low(4), 0.52 * H - (0.47 * H - 0.6 * big), move);
-    const pulse = 0.06 * c * Math.sin(s.clock * (14 + 20 * c));
+    // 圆点只是配角：始终是小点，吞完略鼓；代码每换一次轻轻跳一下，吐字前打个嗝
+    const size = d * (1 + 0.35 * full + 0.45 * s.swell); // swell：静场时憋着慢慢鼓起
+    const wide = 0.14 * s.beat * c + 0.35 * s.hiccup;
+    const tall = -0.1 * s.beat * c - 0.28 * s.hiccup;
     dot.style.width = dot.style.height = size + 'px';
     dot.style.top = '0px';
-    dot.style.opacity = mix(1, 0.16, ease(c * 1.6));
-    dot.style.transform = 'translate(' + (x - size / 2) + 'px, ' + (y - size / 2) + 'px) scale(' +
-      (1 + gulp + pulse) + ', ' + (1 + gulp - pulse) + ')';
+    dot.style.transform = 'translate(' + (x - size / 2) + 'px, ' +
+      (y - size / 2 - 0.25 * d * s.beat * c) + 'px) scale(' + (1 + wide) + ', ' + (1 + tall) + ')';
     dot.classList.toggle('is-blinking', s.typed === 0);
 
     // 代码行：四种写法共用同一个 "Hello"，随每行长度平滑挪位
@@ -1609,10 +1606,12 @@
     }
     const limit = Math.min(room(s.from, 1 - s.f * s.f * s.f), room(s.to, Math.min(1, 3 * s.f)));
     const scale = mix(1, Math.max(1, limit), c);
-    const shake = 0.14 * small * Math.pow(c, 4) * Math.sin(s.clock * 70);
-    const lift = (0.52 * H - (0.8 * H + 0.8 * small)) * move;
-    code.style.transform = 'translate(' + shake + 'px, ' + lift + 'px) scale(' + scale + ')';
-    nameRow.style.transform = 'translate(' + shake + 'px, ' + (lift - (scale - 1) * small) + 'px)';
+    const shake = 0.07 * small * Math.pow(c, 4) * Math.sin(s.clock * 70);
+    const lift = (0.69 * H - (0.8 * H + 0.8 * small)) * ease(2 * c);
+    // 静场时代码跟着圆点微微鼓起，打嗝时一起颤一下
+    const breath = scale * (1 + 0.06 * s.swell + 0.04 * s.hiccup);
+    code.style.transform = 'translate(' + shake + 'px, ' + lift + 'px) scale(' + breath + ')';
+    nameRow.style.transform = 'translate(' + shake + 'px, ' + (lift - (breath - 1) * small) + 'px) scale(' + (1 + 0.06 * s.swell) + ')';
   }
 
   // 打到第几个字
@@ -1632,7 +1631,7 @@
     const flipped = t >= 3.5;
     const eat = [0, 1, 2, 3, 4].map(function (k) {
       if (!flipped) return easeIn((t - 0.95 - 0.13 * (4 - k)) / 0.42); // 从右边的 o 吞起
-      return 1 - outBack((t - 3.85 - 0.17 * k) / 0.45); // 先吐出 o，飞到最左边
+      return Math.pow(1 - clamp01((t - 4.45 - 0.02 * k) / 0.3), 3); // 静一下之后一口气吐出 // 先吐出 o，飞到最左边
     });
     let n = 0;
     while (n < SWITCHES.length && t >= SWITCHES[n]) n += 1;
@@ -1644,9 +1643,15 @@
     let from = n ? (n - 1) % 4 : 0;
     const to = n % 4;
     if (f === 1) { from = to; f = 0; }
+    let beat = 0; // 跟着代码切换的节拍（0～1）
+    SWITCHES.forEach(function (at) { beat += Math.sin(Math.PI * clamp01((t - at) / 0.14)); });
     paint({
-      typed: typedAt(t), flipped: flipped, eat: eat, clock: t, from: from, to: to, f: f,
-      charge: span(t, 1.8, 3.3) * (1 - span(t, 3.5, 3.85)), lift: clamp01(t / 0.55)
+      beat: beat, typed: typedAt(t), flipped: flipped, eat: eat, clock: t, from: from, to: to, f: f,
+      // 蓄力只加速不收尾，到 3.5s 顶点一瞬间缩回
+      charge: Math.pow(clamp01((t - 1.8) / 1.7), 1.6) * Math.pow(1 - clamp01((t - 3.5) / 0.1), 3),
+      place: flipped ? (t < 4.45 ? 1 : Math.pow(1 - clamp01((t - 4.45) / 0.3), 3)) : span(t, 1.8, 2.4),
+      swell: span(t, 3.5, 4.35) * (1 - span(t, 4.45, 4.7)),
+      hiccup: Math.sin(Math.PI * clamp01((t - 4.28) / 0.17)), lift: clamp01(t / 0.55)
     });
   }
 
@@ -1661,7 +1666,7 @@
       return flipped ? easeIn((k - 0.04 * (4 - j)) / 0.28) : 1 - ease((k - 0.5 - 0.05 * j) / 0.28);
     });
     paint({
-      typed: 1 - clamp01(k / 0.65), flipped: flipped, eat: eat, clock: k, from: 3, to: 3, f: 0,
+      beat: 0, hiccup: 0, swell: 0, place: 0, typed: 1 - clamp01(k / 0.65), flipped: flipped, eat: eat, clock: k, from: 3, to: 3, f: 0,
       charge: 0, lift: 1, sink: ease((k - 0.45) / 0.55)
     });
   }
