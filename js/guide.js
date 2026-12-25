@@ -435,6 +435,14 @@
         card.classList.remove('is-held');
       }
     }
+    // 自动播放开着时回到播过的卡：按钮此时已是“暂停”，读者没有“播放”可点，所以等卡片基本滑到位后自动倒带重播
+    if (changed && playing && card.classList.contains('is-seen')) {
+      root.classList.add('is-resuming');
+      resumeTimer = setTimeout(function () {
+        stopResume();
+        if (playing && !card.classList.contains('is-rewinding')) rewindCurrent();
+      }, RESUME_MS);
+    }
   }
 
   // 自动播放是否真的在走：用户开着、轮播在屏幕里、标签页在前台
