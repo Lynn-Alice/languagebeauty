@@ -1609,8 +1609,8 @@
     }
     const limit = Math.min(room(s.from, 1 - s.f * s.f * s.f), room(s.to, Math.min(1, 3 * s.f)));
     const scale = mix(1, Math.max(1, limit), c);
-    const shake = 0.07 * small * Math.pow(c, 4) * Math.sin(s.clock * 70);
-    const lift = (0.69 * H - (0.8 * H + 0.8 * small)) * ease(2 * c);
+    const shake = 0.07 * small * s.shake * Math.pow(c, 4) * Math.sin(s.clock * 70);
+    const lift = (0.69 * H - (0.8 * H + 0.8 * small)) * s.rise;
     // 静场时代码跟着圆点微微鼓起，打嗝时一起颤一下
     const breath = scale * (1 + 0.06 * s.swell + 0.04 * s.hiccup);
     code.style.transform = 'translate(' + shake + 'px, ' + lift + 'px) scale(' + breath + ')';
@@ -1634,7 +1634,7 @@
     const flipped = t >= 3.5;
     const eat = [0, 1, 2, 3, 4].map(function (k) {
       if (!flipped) return easeIn((t - 0.95 - 0.13 * (4 - k)) / 0.42); // 从右边的 o 吞起
-      return Math.pow(1 - clamp01((t - 4.45 - 0.02 * k) / 0.3), 3); // 静一下之后一口气吐出 // 先吐出 o，飞到最左边
+      return Math.pow(1 - clamp01((t - 4.55 - 0.02 * k) / 0.3), 3); // 静一下之后一口气吐出 // 先吐出 o，飞到最左边
     });
     let n = 0;
     while (n < SWITCHES.length && t >= SWITCHES[n]) n += 1;
@@ -1648,13 +1648,15 @@
     if (f === 1) { from = to; f = 0; }
     let beat = 0; // 跟着代码切换的节拍（0～1）
     SWITCHES.forEach(function (at) { beat += Math.sin(Math.PI * clamp01((t - at) / 0.14)); });
+    const charge = t < 4
+      ? Math.pow(clamp01((t - 1.8) / 1.7), 1.6) : 1 - span(t, 4, 4.4);
     paint({
       beat: beat, typed: typedAt(t), flipped: flipped, eat: eat, clock: t, from: from, to: to, f: f,
-      // 蓄力只加速不收尾，到 3.5s 顶点一瞬间缩回
-      charge: Math.pow(clamp01((t - 1.8) / 1.7), 1.6) * Math.pow(1 - clamp01((t - 3.5) / 0.1), 3),
-      place: flipped ? (t < 4.45 ? 1 : Math.pow(1 - clamp01((t - 4.45) / 0.3), 3)) : span(t, 1.8, 2.4),
-      swell: span(t, 3.5, 4.35) * (1 - span(t, 4.45, 4.7)),
-      hiccup: Math.sin(Math.PI * clamp01((t - 4.28) / 0.17)), lift: clamp01(t / 0.55)
+      // 蓄力只加速不收尾；到顶后和圆点一起再鼓一下（swell），4s 起用同一条曲线嗖地缩回原处
+      charge: charge, rise: t < 4 ? ease(2 * charge) : charge, shake: 1 - span(t, 3.4, 3.6),
+      place: flipped ? (t < 4.55 ? 1 : Math.pow(1 - clamp01((t - 4.55) / 0.3), 3)) : span(t, 1.8, 2.4),
+      swell: span(t, 3.45, 4) * (1 - span(t, 4, 4.4)),
+      hiccup: Math.sin(Math.PI * clamp01((t - 4.4) / 0.17)), lift: clamp01(t / 0.55)
     });
   }
 
@@ -1669,7 +1671,7 @@
       return flipped ? easeIn((k - 0.04 * (4 - j)) / 0.28) : 1 - ease((k - 0.5 - 0.05 * j) / 0.28);
     });
     paint({
-      beat: 0, hiccup: 0, swell: 0, place: 0, typed: 1 - clamp01(k / 0.65), flipped: flipped, eat: eat, clock: k, from: 3, to: 3, f: 0,
+      beat: 0, hiccup: 0, swell: 0, rise: 0, shake: 0, place: 0, typed: 1 - clamp01(k / 0.65), flipped: flipped, eat: eat, clock: k, from: 3, to: 3, f: 0,
       charge: 0, lift: 1, sink: ease((k - 0.45) / 0.55)
     });
   }
