@@ -1722,7 +1722,7 @@
   rest();
 })();
 
-/* ---------- 美的维度卡片：正俯视，一个进度决定灯的偏转、镜头和五个词，停稳后整卡叠化到亮场（时间取自 .light-clock） ---------- */
+/* ---------- 美的维度卡片：正俯视，一个进度决定灯的偏转、镜头和五个词，停稳后闪光灯一闪进入亮场（时间取自 .light-clock） ---------- */
 (function () {
   'use strict';
 
@@ -1736,14 +1736,21 @@
   art.classList.add('is-live');
 
   const card = art.closest('.showcase__card');
+  // 闪光层盖在整张卡片上，标题也一起变白
+  const flash = document.createElement('div');
+  flash.className = 'light__flash';
+  flash.setAttribute('aria-hidden', 'true');
+  card.appendChild(flash);
   const showcase = art.closest('.showcase');
   const title = card.querySelector('.showcase__title');
   const mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  const DURATION = 6; // 秒，与 css/guide.css 里 light-clock 的时长一致
-  // 正放：扫光与镜头在 MOTION 秒停稳，停一拍，从 DAY_AT 起叠化到亮场
+  // 正放：扫光与镜头在 MOTION 秒走完；DAY_AT 起闪光灯瞬间全白，在白光下换成亮场，再慢慢淡出。
+  // css/guide.css 里 light-clock 的时长（7 秒）要盖住整段闪光
   const MOTION = 5.2;
-  const DAY_AT = 5.5;
-  const DAY_TIME = 0.5;
+  const DAY_AT = 4.8;
+  const FLASH_IN = 0.06; // 亮起
+  const FLASH_HOLD = 0.25; // 全白停留（眼前一片白）
+  const FLASH_OUT = 1.8; // 淡出（视觉慢慢恢复）
   const DUSK_TIME = 0.4; // 倒带（共 1 秒）：先叠化回暗场，再倒回首帧
   const CODE = 'print("Hello, World!")';
   const WORDS = ['Simplicity', 'Expressiveness', 'Abstraction', 'Consistency', 'Constraint'];
@@ -1887,7 +1894,9 @@
   // 正俯视：镜头和灯都在代码正上方。g 是唯一的进度，
   // 0 = 首帧（光与视线平行，只见圆光斑），1 = 灯回正（只照中间的代码，五个词留在暗处）
   // day 是明暗外观：0 = 暗场，1 = 亮场。它按时间单独给出，切换时画面保持静止
-  function draw(g, day) {
+  // white 是闪光层的浓度：0 = 没有，1 = 全白
+  function draw(g, day, white) {
+    flash.style.opacity = white || 0;
     const W = card.clientWidth;
     const H = card.clientHeight;
     if (!W || !H) return;
@@ -2055,7 +2064,9 @@
       draw(1 - ease(back, 0.6, 0, 0.15, 1), 1 - smooth(passed / DUSK_TIME));
     } else {
       // 缓起长收，中段不过快
-      draw(ease(passed / MOTION, 0.42, 0, 0.25, 1), smooth((passed - DAY_AT) / DAY_TIME));
+      const since = passed - DAY_AT;
+      const white = since < FLASH_IN ? clamp01(since / FLASH_IN) : 1 - smooth((since - FLASH_IN - FLASH_HOLD) / FLASH_OUT);
+      draw(ease(passed / MOTION, 0.42, 0, 0.25, 1), since >= FLASH_IN ? 1 : 0, white);
     }
     frame = requestAnimationFrame(tick);
   }

@@ -1147,6 +1147,9 @@
 .showcase__art--light > .showcase__back { position: absolute; inset: 0; }
 /* 画布左右各多出 20%，切换卡片时的视差不会露边 */
 .light__canvas { position: absolute; top: 0; left: -20%; width: 140%; max-width: none; height: 100%; }
+/* 闪光灯：浓度由 js/guide.js 给出；isolation 让它的层级只在卡片内部起作用，不盖住轮播控件 */
+.showcase__card:has(.showcase__art--light) { isolation: isolate; }
+.light__flash { position: absolute; inset: 0; z-index: 5; background: #fff; opacity: 0; pointer-events: none; }
 /* 没有脚本时 */
 .light__fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--card-ink); }
 .light__fallback code { font-family: var(--font-code); }
@@ -1155,7 +1158,7 @@
 /* 时钟，用法同 .map-clock */
 .light-clock { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .showcase:not(.is-idle) .showcase__card:is(.is-held, .showcase:not(.is-finished) .is-current:not(.is-seen)) .light-clock {
-  animation: light-clock 6s linear var(--art-delay) backwards, light-arm 1ms linear;
+  animation: light-clock 7s linear var(--art-delay) backwards, light-arm 1ms linear;
   animation-play-state: var(--art-play), running;
 }
 .showcase__card.is-rewinding .light-clock { animation: light-rewind 1s linear forwards; }
