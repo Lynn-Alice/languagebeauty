@@ -1079,6 +1079,42 @@
   }
 }
 
+/* ---------- 同题异写卡片：翻转字符串（画面在 js/guide.js） ---------- */
+.showcase__art--flip { position: absolute; inset: 0; min-height: 0; margin: 0; border-radius: inherit; -webkit-mask-image: none; mask-image: none; }
+.showcase__art--flip > .showcase__back { position: absolute; inset: 0; }
+/* 没有脚本时：结果、语言名、代码自上而下居中排列 */
+.flip { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 8%; }
+.flip p { margin: 0; line-height: 1.3; white-space: pre; }
+.flip__word { font-family: var(--font-display); font-weight: 600; font-size: 18cqw; color: var(--card-ink); }
+.flip__word span { display: inline-block; }
+.flip__names { font-family: var(--font-code); font-size: 2.4cqw; color: var(--ink-soft); }
+.flip__names span:not(:first-child), .flip__pre, .flip__posts span:not(:first-child), .flip__cursor { display: none; }
+.flip__code { font-family: var(--font-code); font-size: 3.4cqw; color: var(--code-text); font-variant-ligatures: none; }
+.flip__str { color: var(--code-string); }
+/* 脚本接管后：单词、语言名、代码各自定位，逐帧移动 */
+.flip.is-live { display: block; position: relative; padding: 0; }
+.flip.is-live .flip__word { position: absolute; left: 50%; translate: -50% -50%; line-height: 1.2; }
+.flip.is-live .flip__names, .flip.is-live .flip__code { position: absolute; left: 0; width: 100%; height: 1.6em; line-height: 1.6; }
+.flip.is-live .flip__names span { display: block; position: absolute; left: 0; width: 100%; text-align: center; }
+.flip.is-live .flip__pre, .flip.is-live .flip__str, .flip.is-live .flip__posts span { display: block; position: absolute; top: 0; }
+.flip.is-live .flip__cursor { position: absolute; top: 0.2em; width: 2px; height: 1.2em; background: var(--accent); }
+
+.flip__cursor.is-blinking { animation: flip-blink 1.1s steps(1) infinite; }
+@keyframes flip-blink { 50% { opacity: 0; } }
+
+/* 时钟，用法同 .map-clock */
+.flip-clock { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.showcase:not(.is-idle) .showcase__card:is(.is-held, .showcase:not(.is-finished) .is-current:not(.is-seen)) .flip-clock {
+  animation: flip-clock 6.2s linear var(--art-delay) backwards, flip-arm 1ms linear;
+  animation-play-state: var(--art-play), running;
+}
+
+.showcase__card.is-rewinding .flip-clock { animation: flip-rewind 1s linear forwards; }
+
+@keyframes flip-clock { from { transform: none; } to { transform: none; } }
+@keyframes flip-arm { from { transform: none; } to { transform: none; } }
+@keyframes flip-rewind { from { transform: none; } to { transform: none; } }
+
 /* 系统开启"减少动态效果"时圆点不做拉长动画，图样不做镜头动画（脚本也不会自动播放） */
 @media (prefers-reduced-motion: reduce) {
   .showcase__dot,
@@ -1092,6 +1128,7 @@
   .map-clock,
   .names-clock,
   .years-clock,
+  .flip-clock,
   .tool-clock {
     animation: none !important;
   }

@@ -230,6 +230,17 @@
           </li>
           <li class="showcase__card" role="group" aria-roledescription="slide" aria-label="第 5 张，共 7 张">
             <h3 class="showcase__title">同题异写</h3>
+            <!-- 翻转字符串：没有脚本时显示结果与 Ruby 写法；播放时由 js/guide.js 按 .flip-clock 的时间逐帧绘制 -->
+            <div class="showcase__art showcase__art--flip" data-art="flip" role="img" aria-label="同题异写：把 Hello 翻转成 olleH，依次用 Ruby、Python、Rust、JavaScript 来写">
+              <span class="flip-clock" aria-hidden="true"></span>
+              <div class="showcase__back">
+                <div class="flip" aria-hidden="true">
+                  <p class="flip__word"><span>o</span><span>l</span><span>l</span><span>e</span><span>H</span></p>
+                  <p class="flip__names"><span>Ruby</span><span>Python</span><span>Rust</span><span>JavaScript</span></p>
+                  <p class="flip__code"><span class="flip__pre">[...</span><span class="flip__str">"Hello"</span><span class="flip__posts"><span>.reverse</span><span>[::-1]</span><span>.chars().rev().collect::&lt;String&gt;()</span><span>].reverse().join("")</span></span><span class="flip__cursor"></span></p>
+                </div>
+              </div>
+            </div>
           </li>
           <li class="showcase__card" role="group" aria-roledescription="slide" aria-label="第 6 张，共 7 张">
             <h3 class="showcase__title">美的维度</h3>

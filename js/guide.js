@@ -1433,6 +1433,193 @@
   rest();
 })();
 
+/* ---------- 同题异写卡片：打出代码，Hello 翻转，再换四种写法（时间取自 .flip-clock） ---------- */
+(function () {
+  'use strict';
+
+  const art = document.querySelector('[data-art="flip"]');
+  if (!art || !art.getAnimations) return;
+
+  const card = art.closest('.showcase__card');
+  const showcase = art.closest('.showcase');
+  const mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const clock = art.querySelector('.flip-clock');
+  const box = art.querySelector('.flip');
+  const word = art.querySelector('.flip__word');
+  // 页面里写的是结果 olleH（无脚本时显示）；脚本按原词 Hello 的顺序排回去
+  const letters = Array.prototype.slice.call(word.children).reverse();
+  letters.forEach(function (el) { word.appendChild(el); });
+  const nameRow = art.querySelector('.flip__names');
+  const names = nameRow.children;
+  const code = art.querySelector('.flip__code');
+  const pre = art.querySelector('.flip__pre');
+  const str = art.querySelector('.flip__str');
+  const posts = art.querySelector('.flip__posts').children;
+  const cursor = art.querySelector('.flip__cursor');
+  const STRING = '"Hello"';
+  const PRE = pre.textContent;
+  const LINES = Array.prototype.map.call(posts, function (el, i) {
+    return { pre: i === 3 ? PRE : '', post: el.textContent };
+  });
+  const DURATION = 6.2; // 秒，与 css/guide.css 里 flip-clock 的时长一致
+  // 打字节奏：每个字符的停留权重，引号闭合后和点号后稍作停顿
+  const WEIGHTS = [1.6, 0.9, 0.8, 1.1, 0.8, 1, 1.3, 2.6, 1.5, 0.9, 0.8, 1, 0.8, 0.9, 1.1];
+  let frame = 0;
+
+  box.classList.add('is-live');
+
+  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+  function ease(x) { // cubic-bezier(0.55, 0, 0.25, 1)
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    function at(s, a, b) { return 3 * a * s * (1 - s) * (1 - s) + 3 * b * s * s * (1 - s) + s * s * s; }
+    let low = 0;
+    let high = 1;
+    for (let i = 0; i < 20; i++) {
+      const mid = (low + high) / 2;
+      if (at(mid, 0.55, 0.25) < x) low = mid; else high = mid;
+    }
+    return at(low, 0, 1);
+  }
+  function span(t, from, to) { return ease((t - from) / (to - from)); }
+
+  // 上下滚动换内容：at 为偏移的行高数，裁切框反向移动
+  function roll(el, at) {
+    const shown = Math.abs(at) < 1;
+    el.style.visibility = shown ? '' : 'hidden';
+    el.style.transform = shown ? 'translateY(' + 100 * at + '%)' : '';
+    el.style.clipPath = shown && at ? 'inset(' + -100 * at + '% -0.2em ' + 100 * at + '% -0.2em)' : '';
+  }
+
+  // typed：第一行打出的字数比例；flip：字母换位进度；v：当前写法（0～3，可为小数）；lift：单词上移进度
+  function paint(typed, flip, v, lift) {
+    const W = box.clientWidth;
+    const H = box.clientHeight;
+    const big = Math.min(0.2 * W, 0.22 * H);
+    const small = Math.min(0.88 * W / 26, 0.055 * H); // 按最长的 Rust 一行定字号
+    word.style.fontSize = big + 'px';
+    word.style.top = mix(0.6, 0.47, lift) * H + 'px';
+    code.style.fontSize = small + 'px';
+    code.style.top = 0.8 * H + 'px';
+    nameRow.style.fontSize = 0.72 * small + 'px';
+    nameRow.style.top = 0.715 * H + 'px';
+
+    // 字母两两沿弧线对调：前面掠过的放大，后面绕过的缩小变淡，中间的原地转身
+    const total = word.offsetWidth;
+    letters.forEach(function (el, i) {
+      const k = ease((flip - [0, 0.18, 0.1, 0.18, 0][i]) / 0.8);
+      const dx = (total - el.offsetLeft - el.offsetWidth - el.offsetLeft) * k;
+      const arc = Math.sin(Math.PI * k);
+      const front = i < 2 ? 1 : -1;
+      if (i === 2) {
+        el.style.transform = 'perspective(4em) rotateY(' + 360 * k + 'deg)';
+      } else {
+        el.style.transform = 'translate(' + dx + 'px, ' + -front * arc * (i % 4 ? 0.3 : 0.48) * big + 'px) scale(' + (1 + front * 0.22 * arc) + ')';
+        el.style.opacity = front < 0 ? 1 - 0.55 * arc : 1;
+        el.style.zIndex = front > 0 ? 1 : 0;
+      }
+      el.style.color = i === 0 ? 'color-mix(in srgb, var(--accent) ' + Math.round(100 * k) + '%, var(--card-ink))' : '';
+    });
+
+    // 代码行：四种写法共用同一个 "Hello"，随每行长度平滑挪位
+    str.textContent = STRING;
+    const cw = str.offsetWidth / STRING.length;
+    function start(i) { // 第 i 种写法里 "Hello" 的左边缘
+      const line = LINES[i];
+      return (W - (line.pre.length + STRING.length + line.post.length) * cw) / 2 + line.pre.length * cw;
+    }
+    const a = Math.floor(v);
+    const b = Math.min(3, a + 1);
+    const x = mix(start(a), start(b), v - a);
+    const first = LINES[0].post;
+    const full = v === 3 ? PRE + STRING + LINES[3].post : STRING + first;
+    const count = Math.round(typed * full.length);
+    const preLength = v === 3 ? PRE.length : 0;
+    const stringCount = Math.max(0, Math.min(STRING.length, count - preLength));
+    str.textContent = STRING.slice(0, stringCount);
+    str.style.left = x + 'px';
+    pre.textContent = v === 3 ? PRE.slice(0, count) : PRE;
+    pre.style.left = x - PRE.length * cw + 'px';
+    roll(pre, 3 - v);
+    Array.prototype.forEach.call(posts, function (el, i) {
+      const text = LINES[i].post;
+      el.textContent = (v === 0 && i === 0) || (v === 3 && i === 3)
+        ? text.slice(0, Math.max(0, count - preLength - STRING.length)) : text;
+      el.style.left = x + STRING.length * cw + 'px';
+      roll(el, i - v);
+    });
+    Array.prototype.forEach.call(names, function (el, i) {
+      roll(el, i - v);
+      el.style.opacity = clamp01((typed - 0.3) * 3);
+    });
+    cursor.style.display = typed < 1 || flip === 0 ? 'block' : 'none';
+    cursor.classList.toggle('is-blinking', typed === 0);
+    cursor.style.left = x - preLength * cw + count * cw + 'px';
+  }
+
+  // 打到第几个字
+  function typedAt(t) {
+    const sum = WEIGHTS.reduce(function (a, b) { return a + b; }, 0);
+    let left = clamp01(t / 1.25) * sum;
+    let n = 0;
+    while (n < WEIGHTS.length && left >= WEIGHTS[n] - 1e-6) {
+      left -= WEIGHTS[n];
+      n += 1;
+    }
+    return n / WEIGHTS.length;
+  }
+
+  // t：正式动画走到第几秒。各动作首尾重叠，合成一整段
+  function draw(t) {
+    paint(typedAt(t), clamp01((t - 1.3) / 1.8),
+      span(t, 3.15, 3.85) + span(t, 4.35, 5.05) + span(t, 5.5, 6.2),
+      span(t, 0.2, 1.4));
+  }
+
+  // 倒带：退格删掉当前代码，字母原路换回，单词落回正中
+  function rewind(k) {
+    paint(1 - clamp01(k / 0.65), 1 - clamp01((k - 0.1) / 0.7), 3, 1 - ease((k - 0.45) / 0.55));
+    if (k >= 1) paint(0, 0, 0, 0);
+  }
+
+  // 静止画面：还没开始播停在首帧，其余停在尾帧
+  function rest() {
+    const waiting = !(mqReduce && mqReduce.matches) &&
+      !showcase.matches('.is-idle, .is-finished') &&
+      !card.matches('.has-played, .is-seen');
+    draw(waiting ? 0 : DURATION);
+  }
+
+  function refresh() {
+    if (!frame) rest();
+  }
+
+  function tick() {
+    const anim = clock.getAnimations().filter(function (a) { return a.animationName !== 'flip-arm'; })[0];
+    if (!anim) {
+      frame = 0;
+      rest();
+      return;
+    }
+    const passed = (anim.currentTime - anim.effect.getTiming().delay) / 1000;
+    if (anim.animationName === 'flip-rewind') rewind(clamp01(passed));
+    else draw(Math.max(0, Math.min(DURATION, passed)));
+    frame = requestAnimationFrame(tick);
+  }
+
+  clock.addEventListener('animationstart', function () {
+    cancelAnimationFrame(frame);
+    tick();
+  });
+  const observer = new MutationObserver(refresh);
+  observer.observe(card, { attributes: true, attributeFilter: ['class'] });
+  observer.observe(showcase, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', refresh);
+  if (document.fonts) document.fonts.ready.then(refresh); // 字宽随字体加载而变
+  rest();
+})();
+
 /* ---------- 图标行两侧的小箭头：那一侧还有入口时才显示，点一下翻过一屏 ---------- */
 (function () {
   'use strict';
