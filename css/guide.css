@@ -924,6 +924,12 @@
   display: block;
 }
 
+/* 鼠标点出来的焦点不画框（标记由 js/guide.js 维护） */
+.showcase[data-pointer] .showcase__dot:focus-visible,
+.showcase[data-pointer] .showcase__toggle:focus-visible {
+  outline: none;
+}
+
 .showcase__dot:focus-visible,
 .showcase__toggle:focus-visible {
   outline: 2px solid var(--card-ink);

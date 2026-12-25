@@ -321,6 +321,15 @@
   controls.appendChild(toggle);
   root.appendChild(controls);
 
+  // 鼠标或手指点过控件后，焦点仍留在按钮上（空格照常可用），但随后按键盘时不画焦点框；
+  // 按 Tab 说明读者在用键盘找焦点，恢复显示
+  controls.addEventListener('pointerdown', function () {
+    root.setAttribute('data-pointer', '');
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') root.removeAttribute('data-pointer');
+  });
+
   /* ---------- 状态同步 ---------- */
 
   // 这张卡的图样动画一走出等待期（animationstart）就打上 .has-played；滚动驱动的视差不算。
