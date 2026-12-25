@@ -23,13 +23,13 @@ Writing code can be a grind, but if you stop now and then to look at the code it
 
 - **Colors**: ivory background `#faf9f5`, near-black text `#141413`, terracotta accent `#c15f3c`
 - **Layout**: oversized headings, generous whitespace, centered composition, and a translucent frosted-glass navigation bar (the home page has none; the menu appears from the Explore page on)
-- **Code colors**: terracotta strings `#b56b45`, dark brown-grey body text `#4f4840`, purple keywords `#946ca4`, green preprocessor directives `#7a9a7b`
+- **Code colors**: terracotta strings `#b56b45`, dark brown-gray body text `#4f4840`, purple keywords `#946ca4`, green preprocessor directives `#7a9a7b`
 
 ## Highlights
 
 - **Home page opening**: the camera pulls back from a single `Hello, World!` to a whole screen of code, with depth-of-field blur. It can be skipped or replayed smoothly.
 - **Seven showcase cards**: each one introduces a content page with an animation (see the table below).
-- **A moving light**: the "Dimensions of Beauty" card computes its light field on a canvas in real time, and the shadows of the code and the five words follow the lamp.
+- **A moving light**: the "Dimensions of Beauty" card computes its light field on a canvas in real time, and the shadows of the code and the five words follow the light.
 - **Fits many screens**: tested at 8 device sizes and 200% zoom, and respects the system's "reduce motion" setting.
 - **Zero dependencies**: plain HTML, CSS and JavaScript with no build or install step, plus bundled open-source fonts.
 
@@ -51,22 +51,22 @@ On a Windows demo machine, double-click `demo.bat`. It opens Chrome with a separ
 
 ### Bundled Fonts
 
-`fonts/` holds open-source fonts (Source Han Sans, Source Han Serif, Inter, Gelasio, Courier Prime and DejaVu Sans Mono). They rank after Apple's system fonts and serve computers that don't have those. Licenses are in `fonts/licenses/`. The fonts are subset to the text currently on the site, so **rerun `tools/build_fonts.py` after changing any copy** (see the top of the script for usage), or new characters will fall back to system fonts.
+`fonts/` holds open-source fonts (Source Han Sans, Source Han Serif, Inter, Gelasio, Courier Prime and DejaVu Sans Mono). They come after Apple's system fonts in the stack, for computers that don't have them. Licenses are in `fonts/licenses/`. The fonts are subset to the text currently on the site, so **rerun `tools/build_fonts.py` after changing any copy** (see the top of the script for usage), or new characters will fall back to system fonts.
 
 ## Pages
 
 | Page | File | Content |
 | --- | --- | --- |
-| Home | `index.html` | The `Hello, World!` pull-back opening and the theme introduction. No top menu; "进一步了解" (Learn more) leads to Explore |
-| Explore | `guide.html` | A row of icons linking to the other pages, followed by a carousel of seven large cards, one per content page. The top menu starts here (Explore itself is not in it) |
-| Language Gallery | `languages.html` | A timeline of C, Python, Java, JavaScript, Go, Rust and more: their origins, authors and design philosophies |
-| Same Problem, Different Code | `compare.html` | Three small problems (sum of even squares, string reversal, Fibonacci) solved side by side in several languages, with bar charts comparing lines, characters and tokens |
-| Dimensions of Beauty | `beauty.html` | Simplicity, expressiveness, abstraction, consistency, and the freedom that constraints bring, each with a code sample |
-| About | `about.html` | Project introduction, technical notes, design inspiration, references and closing words (not in the top menu; reached from the "关于" link in the footer of every page except Home) |
-| Language Map | `family.html` | Languages grouped by main use. Hover to see what each is for, click to jump to that group's story |
-| Where Names Come From | `names.html` | The stories behind sixteen language names, in three chapters by naming style |
-| Between the Numbers | `numbers.html` | Languages seen through time: age comparisons, an age bar chart, time to reach 1.0, and release cadence |
-| Tools of the Trade | `editors.html` | How coding tools came to understand us better, step by step (six scroll-driven chapters) |
+| Home (首页) | `index.html` | The `Hello, World!` pull-back opening and the theme introduction. No top menu; "进一步了解" (Learn more) leads to Explore |
+| Explore (探索) | `guide.html` | A row of icons linking to the other pages, followed by a carousel of seven large cards, one per content page. The top menu starts here (Explore itself is not in it) |
+| Language Gallery (语言长廊) | `languages.html` | A timeline of C, Python, Java, JavaScript, Go, Rust and more: their origins, authors and design philosophies |
+| Same Problem, Different Code (同题异写) | `compare.html` | Three small problems (sum of even squares, string reversal, Fibonacci) solved side by side in several languages, with bar charts comparing lines, characters and tokens |
+| Dimensions of Beauty (美的维度) | `beauty.html` | Simplicity, expressiveness, abstraction, consistency, and the freedom that constraints bring, each with a code sample |
+| About (关于) | `about.html` | Project introduction, technical notes, design inspiration, references and closing words (not in the top menu; reached from the "关于" link in the footer of every page except Home) |
+| Language Map (语言版图) | `family.html` | Languages grouped by main use. Hover to see what each is for, click to jump to that group's story |
+| Where Names Come From (名从何来) | `names.html` | The stories behind sixteen language names, in three chapters by naming style |
+| Between the Numbers (数里行间) | `numbers.html` | Languages seen through time: age comparisons, an age bar chart, time to reach 1.0, and release cadence |
+| Tools of the Trade (执笔之器) | `editors.html` | How coding tools came to understand us better, step by step (six scroll-driven chapters) |
 
 ## Project Structure
 
@@ -126,7 +126,7 @@ Naming convention: each page `xxx.html` pairs with `css/xxx.css` and `js/xxx.js`
 | 0.65 – 1.9 s | Surrounding code fades in line by line from the center outward, flashing through 4 random languages out of 15 (Python, Java, C, C++, C#, JavaScript, PHP, Go, Rust, Swift, Ruby, SQL, Objective-C, Kotlin, TypeScript), in a different order every time. The rhythm follows `cubic-bezier(0.45, 0, 0.55, 1)`: slow, fast, then slow (lights up at about 0.65 s, switches at about 1.16 s, 1.39 s and 1.9 s, intervals of about 0.51 / 0.24 / 0.51 s). The code freezes after the last switch at 1.9 s |
 | Throughout | `Hello, World!` sits on its own layer, fixed at the center at full brightness, while the surrounding code stays at about 50% for contrast |
 | Throughout (depth of field) | The closer to `Hello, World!`, the sharper; the farther, the blurrier (4 stacked Gaussian blur layers, like a lens vignette). The sharp area grows as the camera pulls back and stops with it |
-| About 2.1 – 3.5 s | As the camera starts its final deceleration, the title emerges over about 1.4 s, driven by the zoom progress (eyebrow → heading → subheading → "Learn more" button), while the replay button and the progressive blur behind the title fade in. The code is already frozen, and camera, title and code come to rest together |
+| About 2.1 – 3.5 s | As the camera starts its final deceleration, the title emerges over about 1.4 s, driven by the zoom progress (eyebrow → heading → subheading → "进一步了解" (Learn more) button), while the replay button and the progressive blur behind the title fade in. The code is already frozen, and camera, title and code come to rest together |
 | After settling | The code behind the title is progressively blurred and faded into a soft background. About 0.6 s later, the background languages begin rotating slowly in this round's random order (every 3.2 s, eventually covering all 15) |
 
 Extras: click the screen or press `Esc` to skip. After the animation, a small round replay button appears at the top right. With "reduce motion" enabled, the final frame is shown directly (with no replay button).
@@ -164,7 +164,7 @@ The core idea: **fluid first, breakpoints as a fallback**. Pages should grow int
 | Font size | `--step--1` – `--step-4` | From 13px small text to 88px page headings, fluid with screen width |
 | Spacing | `--space-xs` – `--space-xl` | Use `--space-xl` for vertical padding between sections |
 | Width | `--container-narrow` / `--container` / `--container-wide` | Reading / default / banner |
-| Color | `--bg` `--ink` `--ink-soft` `--accent` | Ivory background, near-black text, grey text, terracotta |
+| Color | `--bg` `--ink` `--ink-soft` `--accent` | Ivory background, near-black text, gray text, terracotta |
 
 ### Breakpoint Convention
 
