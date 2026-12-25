@@ -341,9 +341,11 @@
     const card = cards[index];
     if (!card.classList.contains('is-seen') || reduced()) return;
     card.classList.add('is-rewinding');
+    root.classList.add('is-resuming'); // 倒带不占停留时间：这期间圆点进度条停住
     clearTimeout(rewindTimer);
     rewindTimer = setTimeout(function () {
       rewindTimer = 0;
+      root.classList.remove('is-resuming');
       card.classList.remove('is-rewinding', 'is-seen', 'has-played');
       const art = card.querySelector('.showcase__art');
       if (art) art.style.setProperty('--art-delay', REPLAY_DELAY);
