@@ -1105,7 +1105,7 @@
 /* 时钟，用法同 .map-clock */
 .flip-clock { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .showcase:not(.is-idle) .showcase__card:is(.is-held, .showcase:not(.is-finished) .is-current:not(.is-seen)) .flip-clock {
-  animation: flip-clock 6.2s linear calc(var(--art-delay) - 0.2s) backwards, flip-arm 1ms linear;
+  animation: flip-clock 5.9s linear calc(var(--art-delay) + 0.3s) backwards, flip-arm 1ms linear;
   animation-play-state: var(--art-play), running;
 }
 

@@ -1461,7 +1461,7 @@
   const LINES = Array.prototype.map.call(posts, function (el, i) {
     return { pre: i === 3 ? PRE : '', post: el.textContent };
   });
-  const DURATION = 6.2; // 秒，与 css/guide.css 里 flip-clock 的时长一致
+  const DURATION = 5.9; // 秒，与 css/guide.css 里 flip-clock 的时长一致
   // 打字节奏：每个字符的停留权重，引号闭合后和点号后稍作停顿
   const WEIGHTS = [1.6, 0.9, 0.8, 1.1, 0.8, 1, 1.3, 2.6, 1.5, 0.9, 0.8, 1, 0.8, 0.9, 1.1];
   let frame = 0;
@@ -1583,7 +1583,7 @@
 
   // t：正式动画走到第几秒。四步挪字母各配一种写法，换写法与上一步的收尾重叠
   function draw(t) {
-    const steps = [[1.35, 2.45], [2.55, 3.55], [3.65, 4.65], [4.8, 6.1]].reduce(function (sum, p) {
+    const steps = [[1.35, 2.45], [2.55, 3.55], [3.65, 4.65], [4.75, 5.9]].reduce(function (sum, p) {
       return sum + clamp01((t - p[0]) / (p[1] - p[0]));
     }, 0);
     paint(typedAt(t), steps,
