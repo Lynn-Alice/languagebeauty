@@ -1433,7 +1433,7 @@
   rest();
 })();
 
-/* ---------- 同题异写卡片：打出代码，Hello 翻转，再换四种写法（时间取自 .flip-clock） ---------- */
+/* ---------- 同题异写卡片：打出代码，Hello 分四步翻转，每挪一个字母换一种写法（时间取自 .flip-clock） ---------- */
 (function () {
   'use strict';
 
@@ -1492,8 +1492,17 @@
     el.style.clipPath = shown && at ? 'inset(' + -100 * at + '% -0.2em ' + 100 * at + '% -0.2em)' : '';
   }
 
-  // typed：第一行打出的字数比例；flip：字母换位进度；v：当前写法（0～3，可为小数）；lift：单词上移进度
-  function paint(typed, flip, v, lift) {
+  // 挪过 s 次后第 i 个字母的左边缘：排列为原序 s…4，接着倒序 s-1…0
+  function slot(widths, i, s) {
+    let x = 0;
+    for (let j = s; j < (i >= s ? i : widths.length); j++) x += widths[j];
+    for (let j = s - 1; i < s && j > i; j--) x += widths[j];
+    return x;
+  }
+  function smooth(x) { return x * x * (3 - 2 * x); }
+
+  // typed：第一行打出的字数比例；steps：已挪动的字母数（0～4，可为小数）；v：当前写法（0～3，可为小数）；lift：单词上移进度
+  function paint(typed, steps, v, lift) {
     const W = box.clientWidth;
     const H = box.clientHeight;
     const big = Math.min(0.2 * W, 0.22 * H);
@@ -1505,21 +1514,20 @@
     nameRow.style.fontSize = 0.72 * small + 'px';
     nameRow.style.top = 0.715 * H + 'px';
 
-    // 字母两两沿弧线对调：前面掠过的放大，后面绕过的缩小变淡，中间的原地转身
-    const total = word.offsetWidth;
+    // 每一步把最前面的字母从上方抛到后面：先抬起再横移，其余字母同时左移补位
+    const widths = letters.map(function (el) { return el.offsetWidth; });
+    const s = Math.min(3, Math.floor(steps));
+    const q = smooth(steps - s);
+    const move = smooth(clamp01((q - 0.15) / 0.7));
+    const up = Math.pow(Math.max(0, Math.sin(Math.PI * q)), 0.6);
     letters.forEach(function (el, i) {
-      const k = ease((flip - [0, 0.18, 0.1, 0.18, 0][i]) / 0.8);
-      const dx = (total - el.offsetLeft - el.offsetWidth - el.offsetLeft) * k;
-      const arc = Math.sin(Math.PI * k);
-      const front = i < 2 ? 1 : -1;
-      if (i === 2) {
-        el.style.transform = 'perspective(4em) rotateY(' + 360 * k + 'deg)';
-      } else {
-        el.style.transform = 'translate(' + dx + 'px, ' + -front * arc * (i % 4 ? 0.3 : 0.48) * big + 'px) scale(' + (1 + front * 0.22 * arc) + ')';
-        el.style.opacity = front < 0 ? 1 - 0.55 * arc : 1;
-        el.style.zIndex = front > 0 ? 1 : 0;
-      }
-      el.style.color = i === 0 ? 'color-mix(in srgb, var(--accent) ' + Math.round(100 * k) + '%, var(--card-ink))' : '';
+      const x = mix(slot(widths, i, s), slot(widths, i, s + 1), move);
+      const dx = x - (el.offsetLeft - letters[0].offsetLeft);
+      const raised = i === s ? up : 0;
+      el.style.transform = 'translate(' + dx + 'px, ' + -0.75 * big * raised + 'px) scale(' + (1 - 0.3 * raised) + ')';
+      // 抬起的字母染陶土色，H 落位后保留
+      const tint = i === 0 ? clamp01(steps) : raised;
+      el.style.color = 'color-mix(in srgb, var(--accent) ' + Math.round(100 * tint) + '%, var(--card-ink))';
     });
 
     // 代码行：四种写法共用同一个 "Hello"，随每行长度平滑挪位
@@ -1553,7 +1561,7 @@
       roll(el, i - v);
       el.style.opacity = clamp01((typed - 0.3) * 3);
     });
-    cursor.style.display = typed < 1 || flip === 0 ? 'block' : 'none';
+    cursor.style.display = typed < 1 || steps === 0 ? 'block' : 'none';
     cursor.classList.toggle('is-blinking', typed === 0);
     cursor.style.left = x - preLength * cw + count * cw + 'px';
   }
@@ -1570,16 +1578,19 @@
     return n / WEIGHTS.length;
   }
 
-  // t：正式动画走到第几秒。各动作首尾重叠，合成一整段
+  // t：正式动画走到第几秒。四步挪字母各配一种写法，换写法与上一步的收尾重叠
   function draw(t) {
-    paint(typedAt(t), clamp01((t - 1.3) / 1.8),
-      span(t, 3.15, 3.85) + span(t, 4.35, 5.05) + span(t, 5.5, 6.2),
+    const steps = [[1.35, 2.45], [2.55, 3.55], [3.65, 4.65], [4.8, 6.1]].reduce(function (sum, p) {
+      return sum + clamp01((t - p[0]) / (p[1] - p[0]));
+    }, 0);
+    paint(typedAt(t), steps,
+      span(t, 2.3, 2.8) + span(t, 3.4, 3.9) + span(t, 4.5, 5.05),
       span(t, 0.2, 1.4));
   }
 
   // 倒带：退格删掉当前代码，字母原路换回，单词落回正中
   function rewind(k) {
-    paint(1 - clamp01(k / 0.65), 1 - clamp01((k - 0.1) / 0.7), 3, 1 - ease((k - 0.45) / 0.55));
+    paint(1 - clamp01(k / 0.65), 4 * (1 - clamp01((k - 0.1) / 0.7)), 3, 1 - ease((k - 0.45) / 0.55));
     if (k >= 1) paint(0, 0, 0, 0);
   }
 
