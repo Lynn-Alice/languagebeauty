@@ -1757,16 +1757,16 @@
   const DUSK_TIME = 0.6;
   const CODE = 'print("Hello, World!")';
   const WORDS = ['Simplicity', 'Expressiveness', 'Abstraction', 'Consistency', 'Constraint'];
-  // 代码影子的形态：at 是光的角度（度）；drop 下移（字号倍数）、tall 纵向拉伸、blur 虚化（字号倍数）、
+  // 代码影子的形态：at 是光的角度（度）；drop 灯偏到位时影子伸出多远（字号倍数）、tall 拉长、blur 虚化（字号倍数）、
   // block 化为色块、echo 等距重影、box 被边框截住（后三项 0～1）
-  const PLAIN = { drop: 0.55, tall: 1, blur: 0.45, block: 0, echo: 0, box: 0 }; // 首帧与灯回正后
+  const PLAIN = { drop: 0.35, tall: 1, blur: 0.45, block: 0, echo: 0, box: 0 }; // 首帧与灯回正后
   const SHAPES = [
-    { at: -45, drop: 0.55, tall: 1, blur: 0.45, block: 0, echo: 0, box: 0 },
-    { at: 0, drop: 0.75, tall: 1, blur: 0.06, block: 0, echo: 0, box: 0 }, // 简洁：短而干净
-    { at: 72, drop: 1.9, tall: 2.6, blur: 0.16, block: 0, echo: 0, box: 0 }, // 表达力：拉长
-    { at: 144, drop: 1.6, tall: 1.5, blur: 0.12, block: 1, echo: 0, box: 0 }, // 抽象：色块
-    { at: 216, drop: 0.95, tall: 1, blur: 0.06, block: 0, echo: 1, box: 0 }, // 一致性：重影
-    { at: 288, drop: 1.6, tall: 2.2, blur: 0.1, block: 0, echo: 0, box: 1 } // 约束：截在框内
+    { at: -45, drop: 0.35, tall: 1, blur: 0.45, block: 0, echo: 0, box: 0 },
+    { at: 0, drop: 0.47, tall: 1, blur: 0.06, block: 0, echo: 0, box: 0 }, // 简洁：短而干净
+    { at: 72, drop: 1.2, tall: 1.9, blur: 0.16, block: 0, echo: 0, box: 0 }, // 表达力：拉长
+    { at: 144, drop: 1, tall: 1.3, blur: 0.12, block: 1, echo: 0, box: 0 }, // 抽象：色块
+    { at: 216, drop: 0.6, tall: 1, blur: 0.06, block: 0, echo: 1, box: 0 }, // 一致性：重影
+    { at: 288, drop: 1, tall: 1.7, blur: 0.1, block: 0, echo: 0, box: 1 } // 约束：截在框内
   ];
   // 代码按词法分段：[起始字符, 字符数]
   const TOKENS = [[0, 5], [5, 1], [6, 7], [14, 6], [20, 1]];
@@ -1854,53 +1854,67 @@
     return shape;
   }
 
-  // 代码的影子：灯的位置不动，所以影子固定在字的下方，只改变形状。
+  // 代码的影子：灯在哪一侧，影子就倒向反面；away 是影子方向乘以灯的偏离程度，为 0 时影子藏在字的正下方。
   // 本体画到画布外，只留下 shadow（Safari 不支持 ctx.filter）
-  function codeShadow(shape, cx, cy, size, far, scale, ink) {
+  function codeShadow(shape, away, cx, cy, size, far, scale, ink) {
     const total = ctx.measureText(CODE).width;
     const unit = total / CODE.length;
     const strength = mix(0.85, 0.26, ink);
+    // 一行字很宽，横向要多挪一些，方向才看得出来
+    const offX = away.x * size * 1.3;
+    const offY = away.y * size;
+    const stretchX = 1.08 * (1 + (shape.tall - 1) * 0.2 * away.x * away.x);
+    const stretchY = 1.08 * (1 + (shape.tall - 1) * away.y * away.y);
+    // 在影子方向上 reach 处盖一层
+    function stamp(reach, alpha) {
+      ctx.save();
+      ctx.translate(cx - far + offX * reach, cy + offY * reach);
+      ctx.scale(stretchX, stretchY);
+      if (shape.block < 0.999) {
+        ctx.globalAlpha = alpha * (1 - shape.block);
+        ctx.fillText(CODE, 0, 0);
+      }
+      if (shape.block > 0.001) {
+        ctx.globalAlpha = alpha * shape.block;
+        TOKENS.forEach(function (token) {
+          ctx.fillRect(-total / 2 + token[0] * unit, -size * 0.4, token[1] * unit - unit * 0.3, size * 0.8);
+        });
+      }
+      ctx.restore();
+    }
     ctx.save();
     if (shape.box > 0.001) {
-      // 边框下沿从远处收上来，把影子截住
+      // 裁剪范围从远处收拢到边框，影子伸向哪边都在框上截住
+      const spare = size * 6 * (1 - shape.box);
       ctx.beginPath();
-      ctx.rect(cx - total, cy - size * 3, total * 2, size * (4.5 + 6 * (1 - shape.box)));
+      ctx.rect(cx - total * 0.58 - spare, cy - size * 1.4 - spare, total * 1.16 + spare * 2, size * 2.8 + spare * 2);
       ctx.clip();
     }
     ctx.shadowColor = 'rgba(0,0,0,' + strength + ')';
     ctx.shadowBlur = size * shape.blur * scale;
     ctx.shadowOffsetX = far * scale;
     ctx.fillStyle = '#000';
+    // 拉长：从字下面到影子末端连续铺几层淡影，朝任何方向都看得出长度
+    const smear = clamp01((shape.tall - 1) / 0.9);
+    if (smear > 0.001) {
+      for (let j = 1; j <= 5; j++) stamp(shape.drop * j / 6, 0.3 * smear);
+    }
     const copies = shape.echo > 0.001 ? 4 : 1;
     for (let n = copies - 1; n >= 0; n--) {
       const fade = n ? shape.echo * (1 - n * 0.22) : 1;
-      ctx.save();
-      ctx.translate(cx, cy + size * (shape.drop + n * 0.55 * shape.echo));
-      ctx.scale(1.08, 1.08 * shape.tall);
-      const away = far / 1.08;
-      if (shape.block < 0.999) {
-        ctx.globalAlpha = fade * (1 - shape.block);
-        ctx.fillText(CODE, -away, 0);
-      }
-      if (shape.block > 0.001) {
-        ctx.globalAlpha = fade * shape.block;
-        TOKENS.forEach(function (token) {
-          ctx.fillRect(-total / 2 + token[0] * unit - away, -size * 0.4, token[1] * unit - unit * 0.3, size * 0.8);
-        });
-      }
-      ctx.restore();
+      stamp(shape.drop + n * 0.55 * shape.echo, fade);
     }
     ctx.restore();
     if (shape.box > 0.001) {
       ctx.save();
       ctx.strokeStyle = 'rgba(250,249,245,' + 0.5 * shape.box * (1 - ink) + ')';
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(cx - total * 0.58, cy - size * 1.1, total * 1.16, size * 2.6);
+      ctx.strokeRect(cx - total * 0.58, cy - size * 1.4, total * 1.16, size * 2.8);
       ctx.restore();
     }
   }
 
-  // 正俯视：镜头和灯都在代码正上方。g 是唯一的进度，
+  // 正俯视：镜头在代码正上方；灯从正上方偏出去绕一圈再回正，所有影子都按它的位置算。g 是唯一的进度，
   // 0 = 首帧（光与视线平行，只见圆光斑），1 = 灯回正（只照中间的代码，五个词留在暗处）
   // day 是明暗外观：0 = 暗场，1 = 亮场。它按时间单独给出，切换时画面保持静止
   // white 是闪光层中央的浓度：0 = 没有，1 = 全白；edge 是四周的浓度，恢复时比中央退得早
@@ -2027,19 +2041,25 @@
     ctx.font = size + 'px ' + family;
 
     const far = cw * 3;
-    codeShadow(shapeAt(phi, back), cx, cy, size, far, zoom * dpr, ink);
+    const away = { x: -Math.sin(rad) * tilt, y: Math.cos(rad) * tilt };
+    codeShadow(shapeAt(phi, back), away, cx, cy, size, far, zoom * dpr, ink);
 
     solid(CODE, cx, cy, cx, cy, 0.04, size * 0.2, 1, ink);
 
     // 五个维度：排在暗处，光到了才显出来，光转走又暗下去
     const wordSize = Math.max(narrow ? 15 : 18, W * (narrow ? 0.045 : 0.043)) * near;
     ctx.font = 'italic ' + wordSize + 'px ' + WORD_FONT;
+    // 灯在画面上的投影位置
+    const lampX = cx + RX * near * Math.sin(rad) * tilt;
+    const lampY = cy - RY * near * Math.cos(rad) * tilt;
     spots.forEach(function (s) {
       if (s.seen <= 0.001) return;
-      // 灯在正中上方，词的影子朝远离中心的方向落
-      const away = Math.hypot(s.x - cx, s.y - cy) || 1;
-      const dx = (s.x - cx) / away * wordSize * 0.6;
-      const dy = (s.y - cy) / away * wordSize * 0.6;
+      // 词的影子背着灯落：正被照着的短，离灯远的长
+      const nx = (s.x - lampX) / RX;
+      const ny = (s.y - lampY) / RY;
+      const reachWord = wordSize * 0.6 * Math.min(1, 1.3 / (Math.hypot(nx, ny) || 1)); // 远处的影子长度封顶
+      const dx = nx * reachWord;
+      const dy = ny * reachWord;
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,' + mix(0.8, 0.28, ink) * s.seen + ')';
       ctx.shadowBlur = wordSize * mix(0.2, 0.14, ink) * zoom * dpr;
