@@ -1722,7 +1722,7 @@
   rest();
 })();
 
-/* ---------- 美的维度卡片：正俯视，一个进度决定灯的偏转、镜头和五个词（时间取自 .light-clock） ---------- */
+/* ---------- 美的维度卡片：正俯视，一个进度决定灯的偏转、镜头和五个词，停稳后整卡叠化到亮场（时间取自 .light-clock） ---------- */
 (function () {
   'use strict';
 
@@ -1737,8 +1737,14 @@
 
   const card = art.closest('.showcase__card');
   const showcase = art.closest('.showcase');
+  const title = card.querySelector('.showcase__title');
   const mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const DURATION = 6; // 秒，与 css/guide.css 里 light-clock 的时长一致
+  // 正放：扫光与镜头在 MOTION 秒停稳，停一拍，从 DAY_AT 起叠化到亮场
+  const MOTION = 4.4;
+  const DAY_AT = 4.7;
+  const DAY_TIME = 0.5;
+  const DUSK_TIME = 0.4; // 倒带（共 1 秒）：先叠化回暗场，再倒回首帧
   const CODE = 'print("Hello, World!")';
   const WORDS = ['Simplicity', 'Expressiveness', 'Abstraction', 'Consistency', 'Constraint'];
   // 英文衬线斜体：Mac 上是 Didot，其他系统依次回退到全站自带的衬线字体
@@ -1782,29 +1788,33 @@
   })();
 
   // 有厚度的字：侧面一层层朝画面正中收（正俯视下的透视）；drop 是额外的下沉量，让正中的字也看得出厚
-  function solid(text, x, y, cx, cy, q, drop, alpha) {
+  // k：0 = 暗场里的米白字，1 = 亮场里的墨色字（侧面同时换成浅暖灰）
+  function solid(text, x, y, cx, cy, q, drop, alpha, k) {
     const depth = 24; // 层距要小于一个设备像素，否则高分屏上能看出台阶
-    for (let k = depth; k > 0; k--) {
-      const p = k / depth;
+    for (let layer = depth; layer > 0; layer--) {
+      const p = layer / depth;
       const s = 1 - q * p;
       ctx.save();
       ctx.translate(cx, cy + drop * p);
       ctx.scale(s, s);
       ctx.translate(-cx, -cy);
       ctx.globalAlpha = alpha * alpha;
-      ctx.fillStyle = 'rgb(' + Math.round(mix(176, 78, p)) + ',' + Math.round(mix(163, 66, p)) + ',' + Math.round(mix(143, 54, p)) + ')';
+      ctx.fillStyle = 'rgb(' + Math.round(mix(mix(176, 78, p), mix(214, 180, p), k)) + ',' +
+        Math.round(mix(mix(163, 66, p), mix(207, 170, p), k)) + ',' +
+        Math.round(mix(mix(143, 54, p), mix(195, 155, p), k)) + ')';
       ctx.fillText(text, x, y);
       ctx.restore();
     }
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = '#faf9f5';
+    ctx.fillStyle = 'rgb(' + Math.round(mix(250, 20, k)) + ',' + Math.round(mix(249, 20, k)) + ',' + Math.round(mix(245, 19, k)) + ')';
     ctx.fillText(text, x, y);
     ctx.globalAlpha = 1;
   }
 
   // 正俯视：镜头和灯都在代码正上方。g 是唯一的进度，
   // 0 = 首帧（光与视线平行，只见圆光斑），1 = 尾帧（灯回正，圆光铺开照亮五个维度）
-  function draw(g) {
+  // day 是明暗外观：0 = 暗场，1 = 亮场。它按时间单独给出，切换时画面保持静止
+  function draw(g, day) {
     const W = card.clientWidth;
     const H = card.clientHeight;
     if (!W || !H) return;
@@ -1826,6 +1836,7 @@
 
     const tilt = smooth(g / 0.18) * (1 - smooth((g - 0.82) / 0.18)); // 灯偏离竖直的程度
     const flood = smooth((g - 0.78) / 0.22);
+    const ink = day; // 底色、字、侧面、影子、标题同一进度，没有谁先谁后
     const phi = -45 + 375 * g; // 从正上方起顺时针，单位为度
     const rad = phi * Math.PI / 180;
     const vx = RX * Math.sin(rad);
@@ -1881,9 +1892,9 @@
         }
         const light = 1 - dark;
         const grain = ((i * 73 + j * 151) % 17) / 17 - 0.5; // 打散色阶
-        data[n] = 20 + 232 * light + grain;
-        data[n + 1] = 20 + 218 * Math.pow(light, 1.1) + grain;
-        data[n + 2] = 19 + 200 * Math.pow(light, 1.22) + grain;
+        data[n] = mix(20 + 232 * light, 250, day) + grain;
+        data[n + 1] = mix(20 + 218 * Math.pow(light, 1.1), 249, day) + grain;
+        data[n + 2] = mix(19 + 200 * Math.pow(light, 1.22), 245, day) + grain;
         data[n + 3] = 255;
       }
     }
@@ -1893,7 +1904,7 @@
     ctx.drawImage(lamp, 0, 0, lw * CELL, lh * CELL);
     ctx.save();
     ctx.globalCompositeOperation = 'overlay';
-    ctx.globalAlpha = 0.14;
+    ctx.globalAlpha = 0.14 * (1 - day); // 颗粒随天亮淡去，尾帧是干净的象牙白
     ctx.fillStyle = ctx.createPattern(grit, 'repeat');
     ctx.fillRect(0, 0, cw, H);
     ctx.restore();
@@ -1913,7 +1924,7 @@
     // 文字本体画到画布外，只留下 shadow（Safari 不支持 ctx.filter）
     const far = cw * 3;
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.85)';
+    ctx.shadowColor = 'rgba(0,0,0,' + mix(0.85, 0.2, ink) + ')';
     ctx.shadowBlur = size * 0.45 * zoom * dpr;
     ctx.shadowOffsetX = far * zoom * dpr;
     ctx.translate(cx - ux * tilt * size * 1.2, cy - uy * tilt * size * 1.2 + size * 0.55);
@@ -1922,7 +1933,7 @@
     ctx.fillText(CODE, -far / 1.16, 0);
     ctx.restore();
 
-    solid(CODE, cx, cy, cx, cy, 0.04, size * 0.2, 1);
+    solid(CODE, cx, cy, cx, cy, 0.04, size * 0.2, 1, ink);
 
     // 五个维度：按正五边形排在暗处，光到了才显出来
     const wordSize = Math.max(narrow ? 15 : 18, W * (narrow ? 0.045 : 0.043)) * near;
@@ -1931,15 +1942,20 @@
       if (s.lit <= 0.001) return;
       // 灯在正中上方，词的影子落向外侧
       ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,' + 0.6 * s.lit + ')';
+      ctx.shadowColor = 'rgba(0,0,0,' + mix(0.6, 0.16, ink) * s.lit + ')';
       ctx.shadowBlur = wordSize * 0.3 * zoom * dpr;
       ctx.shadowOffsetX = far * zoom * dpr;
       ctx.fillStyle = '#000';
       ctx.fillText(s.word, cx + (s.x - cx) * 1.07 - far, cy + (s.y - cy) * 1.07 + wordSize * 0.35);
       ctx.restore();
-      solid(s.word, s.x, s.y, cx, cy, 0.042, 0, s.lit);
+      solid(s.word, s.x, s.y, cx, cy, 0.042, 0, s.lit, ink);
     });
     ctx.restore();
+
+    // 标题是网页文字，颜色由样式表按 --lit 在两套配色间过渡
+    title.style.setProperty('--lit', ink.toFixed(3));
+    // 卡片底色一起过渡，免得尾帧圆角边缘漏出深色细边
+    card.style.backgroundColor = 'rgb(' + Math.round(mix(20, 250, day)) + ',' + Math.round(mix(20, 249, day)) + ',' + Math.round(mix(19, 245, day)) + ')';
   }
 
   // 静止画面：与语言版图卡同一套判断，还没开始播停在首帧，其余停在尾帧
@@ -1947,7 +1963,8 @@
     const waiting = !(mqReduce && mqReduce.matches) &&
       !showcase.matches('.is-idle, .is-finished') &&
       !card.matches('.has-played, .is-seen');
-    draw(waiting ? 0 : 1);
+    const end = waiting ? 0 : 1;
+    draw(end, end);
   }
 
   function refresh() {
@@ -1962,8 +1979,13 @@
       return;
     }
     const passed = (anim.currentTime - anim.effect.getTiming().delay) / 1000;
-    if (anim.animationName === 'light-rewind') draw(1 - ease(passed, 0.6, 0, 0.15, 1));
-    else draw(ease(passed / DURATION, 0.42, 0, 0.25, 1)); // 缓起长收，中段不过快
+    if (anim.animationName === 'light-rewind') {
+      const back = (passed - DUSK_TIME) / (1 - DUSK_TIME);
+      draw(1 - ease(back, 0.6, 0, 0.15, 1), 1 - smooth(passed / DUSK_TIME));
+    } else {
+      // 缓起长收，中段不过快
+      draw(ease(passed / MOTION, 0.42, 0, 0.25, 1), smooth((passed - DAY_AT) / DAY_TIME));
+    }
     frame = requestAnimationFrame(tick);
   }
 

@@ -1131,9 +1131,17 @@
 
 /* ---------- 美的维度卡片：暗场里的一束光，一个长镜头照出五个维度（画面在 js/guide.js） ---------- */
 .showcase__card:has(.showcase__art--light) { --card-bg: #141413; --card-ink: #faf9f5; }
-/* 标题和画布里的字一样有厚度 */
+/* 标题和画布里的字一样有厚度；--lit（0～1，由 js/guide.js 给出）控制从暗场配色过渡到亮场配色 */
 .showcase__card:has(.showcase__art--light) .showcase__title {
-  text-shadow: 0 1px 0 #b0a38f, 0 2px 0 #978a78, 0 3px 0 #7d7163, 0 4px 0 #645a4e, 0 5px 0 #4e4236, 0 12px 14px rgb(0 0 0 / 60%);
+  --mix: calc(var(--lit, 0) * 100%);
+  color: color-mix(in srgb, #141413 var(--mix), #faf9f5);
+  text-shadow:
+    0 1px 0 color-mix(in srgb, #d3ccc0 var(--mix), #b0a38f),
+    0 2px 0 color-mix(in srgb, #cac2b5 var(--mix), #978a78),
+    0 3px 0 color-mix(in srgb, #c2b9ab var(--mix), #7d7163),
+    0 4px 0 color-mix(in srgb, #bab0a1 var(--mix), #645a4e),
+    0 5px 0 color-mix(in srgb, #b2a797 var(--mix), #4e4236),
+    0 12px 14px color-mix(in srgb, rgb(0 0 0 / 16%) var(--mix), rgb(0 0 0 / 60%));
 }
 .showcase__art--light { position: absolute; inset: 0; min-height: 0; margin: 0; border-radius: inherit; -webkit-mask-image: none; mask-image: none; }
 .showcase__art--light > .showcase__back { position: absolute; inset: 0; }
