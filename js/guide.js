@@ -1442,7 +1442,7 @@
   rest();
 })();
 
-/* ---------- 同题异写卡片：打出代码，Hello 接力翻转成 olleH，每起跳一个字母换一种写法（时间取自 .flip-clock） ---------- */
+/* ---------- 同题异写卡片：打出代码，圆点光标把 Hello 删掉、改写成 olleH，之后代码依次换写法（时间取自 .flip-clock） ---------- */
 (function () {
   'use strict';
 
@@ -1475,6 +1475,10 @@
   const WEIGHTS = [1.6, 0.9, 0.8, 1.1, 0.8, 1, 1.3, 2.6, 1.5, 0.9, 0.8, 1, 0.8, 0.9, 1.1];
   let frame = 0;
 
+  const dot = document.createElement('span'); // 大字旁的圆点光标，删字、打字都由它带着走
+  dot.className = 'flip__dot';
+  word.appendChild(dot);
+
   box.classList.add('is-live');
 
   function clamp01(v) { return Math.min(1, Math.max(0, v)); }
@@ -1491,6 +1495,8 @@
     }
     return at(low, 0, 1);
   }
+  function span(t, from, to) { return ease((t - from) / (to - from)); }
+
   // 上下滚动换内容：at 为偏移的行高数，裁切框反向移动
   function roll(el, at) {
     const shown = Math.abs(at) < 1;
@@ -1499,12 +1505,15 @@
     el.style.clipPath = shown && at ? 'inset(' + -100 * at + '% -0.2em ' + 100 * at + '% -0.2em)' : '';
   }
 
-  function smooth(x) { return x * x * (3 - 2 * x); }
-  // 四次起跳共用进度 u：每跳占 0.37，间隔 0.21，前一个字母还在空中时下一个已经起跳
-  function hop(u, i) { return clamp01((u - 0.21 * i) / 0.37); }
+  // 单词状态（秒）：越删越快，空一拍，猛地打出再收住。f 是露出的比例，flipped 表示已换成 olleH
+  function wordAt(t) {
+    if (t < 1.75) return { flipped: false, f: 1 - Math.pow(clamp01((t - 1.35) / 0.4), 2.4) };
+    return { flipped: true, f: 1 - Math.pow(1 - clamp01((t - 1.85) / 0.4), 3) };
+  }
 
-  // typed：第一行打出的字数比例；u：翻转总进度；v：当前写法（0～3，可为小数）；lift：单词起跳进度；back：倒带翻面进度（正放时不传）
-  function paint(typed, u, v, lift, back) {
+  // typed：第一行打出的字数比例；at：单词状态函数；t：它的时间；v：当前写法（0～3，可为小数）；lift：单词起跳进度；
+  // pulse：换写法时圆点的弹动（0～1）；sink：倒带时落回正中的进度（正放时不传）
+  function paint(typed, at, t, v, lift, pulse, sink) {
     const W = box.clientWidth;
     const H = box.clientHeight;
     const big = Math.min(0.2 * W, 0.22 * H);
@@ -1516,31 +1525,40 @@
     nameRow.style.fontSize = 0.72 * small + 'px';
     nameRow.style.top = 0.715 * H + 'px';
 
-    // 前四个字母依次从上方抛到后面：先抬起再横移，其余字母随之连续左移补位
+    const state = at(t);
     const widths = letters.map(function (el) { return el.offsetWidth; });
-    const turning = back !== undefined;
-    if (turning) u = back < 0.5 ? 1 : 0; // 侧对时（看不见字）换回原词
-    const qs = [0, 1, 2, 3].map(function (i) { return hop(u, i); });
-    const moves = qs.map(function (q) { return smooth(clamp01((q - 0.15) / 0.7)); });
-    letters.forEach(function (el, i) {
-      let base = 0; // 尚未离开的字母排在前面时的左边缘
-      for (let j = 0; j < i; j++) base += widths[j] * (1 - (j < 4 ? moves[j] : 0));
-      let target = 0; // 抛到后面的落点
-      for (let j = i + 1; j < widths.length; j++) target += widths[j];
-      const x = i < 4 ? mix(base, target, moves[i]) : base;
-      const dx = x - (el.offsetLeft - letters[0].offsetLeft);
-      const raised = i < 4 ? Math.pow(Math.max(0, Math.sin(Math.PI * qs[i])), 0.6) : 0;
-      // 起跳：从左到右依次弹起，冲过落点一点再落回
-      const r = clamp01((lift - 0.08 * i) / 0.68) - 1;
-      const low = turning ? 0.13 * H * back : -(3.2 * r * r * r + 2.2 * r * r) * 0.13 * H;
-      el.style.transform = 'translate(' + dx + 'px, ' + (low - 0.75 * big * raised) + 'px) scale(' + (1 - 0.3 * raised) + ')';
-      // 抬起的字母染陶土色，H 落位后保留
-      const tint = i === 0 ? qs[0] : raised;
-      el.style.color = 'color-mix(in srgb, var(--accent) ' + Math.round(100 * tint) + '%, var(--card-ink))';
+    const total = widths.reduce(function (a, c) { return a + c; }, 0);
+    const order = state.flipped ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
+    const n = state.f * order.length;
+    const lefts = [];
+    let shown = 0; // 圆点左侧露出的宽度，随 n 连续变化
+    let run = 0;
+    order.forEach(function (i, k) {
+      lefts[i] = run;
+      run += widths[i];
+      shown += widths[i] * clamp01(n - k);
     });
-    // 倒带：整个单词绕竖轴翻一次面
-    const angle = turning ? 180 * (back < 0.5 ? back : back - 1) : 0;
-    word.style.transform = angle ? 'perspective(' + 6 * big + 'px) rotateY(' + angle + 'deg)' : '';
+    const shift = (total - shown) / 2; // 露出的部分始终居中
+    function low(i) { // 起跳：从左到右依次弹起，冲过落点一点再落回
+      if (sink !== undefined) return 0.13 * H * sink;
+      const r = clamp01((lift - 0.08 * i) / 0.68) - 1;
+      return -(3.2 * r * r * r + 2.2 * r * r) * 0.13 * H;
+    }
+    order.forEach(function (i, k) {
+      const el = letters[i];
+      const dx = shift + lefts[i] - (el.offsetLeft - letters[0].offsetLeft);
+      el.style.visibility = n >= k + 0.5 ? '' : 'hidden';
+      el.style.transform = 'translate(' + dx + 'px, ' + low(i) + 'px)';
+    });
+    // 圆点：走得越快拉得越长
+    const speed = Math.abs(at(t + 0.01).f - at(t - 0.01).f) / 0.02;
+    const d = 0.24 * big;
+    const stretch = 1 + Math.min(1.1, 0.18 * speed);
+    dot.style.width = dot.style.height = d + 'px';
+    dot.style.top = 0.69 * big - d / 2 + 'px';
+    dot.style.transform = 'translate(' + (shift + shown + 0.1 * big) + 'px, ' + low(4) + 'px) scale(' +
+      stretch * (1 + 0.4 * pulse) + ', ' + (1 + 0.4 * pulse) / Math.sqrt(stretch) + ')';
+    dot.classList.toggle('is-blinking', typed === 0);
 
     // 代码行：四种写法共用同一个 "Hello"，随每行长度平滑挪位
     str.textContent = STRING;
@@ -1573,8 +1591,7 @@
       roll(el, i - v);
       el.style.opacity = clamp01((typed - 0.3) * 3);
     });
-    cursor.style.display = typed < 1 || u === 0 ? 'block' : 'none';
-    cursor.classList.toggle('is-blinking', typed === 0);
+    cursor.style.display = typed > 0 && typed < 1 ? 'block' : 'none';
     cursor.style.left = x - preLength * cw + count * cw + 'px';
   }
 
@@ -1590,18 +1607,28 @@
     return n / WEIGHTS.length;
   }
 
-  // t：正式动画走到第几秒。整段翻转只用一个进度，代码跟着每次起跳换写法
+  // t：正式动画走到第几秒。改写单词只演一次，之后代码依次换写法
   function draw(t) {
-    const p = clamp01((t - 1.35) / 4.4);
-    const u = mix(p, smooth(p), 0.5); // 缓起缓收，中段不停顿
-    const v = [1, 2, 3].reduce(function (sum, i) { return sum + smooth(clamp01(hop(u, i) / 0.5)); }, 0);
-    paint(typedAt(t), u, v, clamp01(t / 0.55));
+    const switches = [[2.3, 2.8], [3.4, 3.9], [4.5, 5.05]];
+    let v = 0;
+    let pulse = 0;
+    switches.forEach(function (p) {
+      v += span(t, p[0], p[1]);
+      pulse += Math.sin(Math.PI * clamp01((t - p[0]) / (p[1] - p[0])));
+    });
+    paint(typedAt(t), wordAt, t, v, clamp01(t / 0.55), Math.max(0, pulse));
   }
 
-  // 倒带：退格删掉当前代码，同时单词一个动作翻回 Hello 并落回正中
+  // 倒带时的单词状态（k：0～1）：同样越删越快，再猛地打回 Hello
+  function wordBack(k) {
+    if (k < 0.42) return { flipped: true, f: 1 - Math.pow(clamp01(k / 0.36), 2.4) };
+    return { flipped: false, f: 1 - Math.pow(1 - clamp01((k - 0.42) / 0.34), 3) };
+  }
+
+  // 倒带：退格删掉当前代码，同时改回 Hello 并落回正中
   function rewind(k) {
-    paint(1 - clamp01(k / 0.65), 0, 3, 1, ease(k));
-    if (k >= 1) paint(0, 0, 0, 0);
+    if (k >= 1) paint(0, wordAt, 0, 0, 0, 0);
+    else paint(1 - clamp01(k / 0.65), wordBack, k, 3, 1, 0, ease((k - 0.45) / 0.55));
   }
 
   // 静止画面：还没开始播停在首帧，其余停在尾帧
