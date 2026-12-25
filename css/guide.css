@@ -1101,8 +1101,14 @@
 
 .flip__cursor.is-blinking { animation: flip-blink 1.1s steps(1) infinite; }
 @keyframes flip-blink { 50% { opacity: 0; } }
-.flip__word .flip__dot { position: absolute; left: 0; border-radius: 50%; background: var(--accent); }
-.flip__dot.is-blinking { animation: flip-blink 1.1s steps(1) infinite; }
+.flip__word .flip__dot { position: absolute; left: 0; }
+.flip__word .flip__dot span { position: absolute; inset: 0; border-radius: 50%; background: var(--accent); }
+/* 待机时圆点缓缓放大缩小 */
+.flip__word .flip__dot.is-breathing span { animation: flip-breathe 1.4s ease-in-out infinite; }
+@keyframes flip-breathe {
+  0%, 100% { transform: scale(0.7); opacity: 0.6; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
 
 /* 时钟，用法同 .map-clock */
 .flip-clock { position: absolute; width: 1px; height: 1px; opacity: 0; }
@@ -1119,6 +1125,7 @@
 
 /* 系统开启"减少动态效果"时圆点不做拉长动画，图样不做镜头动画（脚本也不会自动播放） */
 @media (prefers-reduced-motion: reduce) {
+  .flip__word .flip__dot.is-breathing span { animation: none; }
   .showcase__dot,
   .showcase__dot-mark {
     transition: none;

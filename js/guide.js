@@ -1479,6 +1479,7 @@
 
   const dot = document.createElement('span'); // 吞字、吐字的圆点
   dot.className = 'flip__dot';
+  dot.appendChild(document.createElement('span'));
   word.appendChild(dot);
 
   box.classList.add('is-live');
@@ -1562,7 +1563,7 @@
     dot.style.top = '0px';
     dot.style.transform = 'translate(' + (x - size / 2) + 'px, ' +
       (y - size / 2 - 0.25 * d * s.beat * c) + 'px) scale(' + (1 + wide) + ', ' + (1 + tall) + ')';
-    dot.classList.toggle('is-blinking', s.typed === 0);
+    dot.classList.toggle('is-breathing', s.typed === 0);
 
     // 代码行：四种写法共用同一个 "Hello"，随每行长度平滑挪位
     str.textContent = STRING;
