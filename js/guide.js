@@ -1753,7 +1753,8 @@
   const FLASH_IN = 0.06; // 亮起
   const FLASH_HOLD = 0.5; // 全白停留（眼前一片白，什么都看不见）
   const FLASH_OUT = 2.8; // 视觉恢复
-  const DUSK_TIME = 0.4; // 倒带（共 1 秒）：先叠化回暗场，再倒回首帧
+  // 倒带：像切换深色模式那样暗下来，同时推近回首帧，两者共用一个进度
+  const DUSK_TIME = 0.6;
   const CODE = 'print("Hello, World!")';
   const WORDS = ['Simplicity', 'Expressiveness', 'Abstraction', 'Consistency', 'Constraint'];
   // 代码影子的形态：at 是光的角度（度）；drop 下移（字号倍数）、tall 纵向拉伸、blur 虚化（字号倍数）、
@@ -2056,8 +2057,38 @@
     card.style.backgroundColor = 'rgb(' + Math.round(mix(20, RIM[0] - 8, day)) + ',' + Math.round(mix(20, RIM[1] - 8, day)) + ',' + Math.round(mix(19, RIM[2] - 8, day)) + ')';
   }
 
+  // 倒带：只在开始时画两张图（亮的尾帧盖在暗的首帧上面），之后只改透明度和缩放，交给合成层，不逐帧重画。
+  // 两层的缩放始终相差 1.25 倍，代码位置重合，不会出现重影
+  const last = document.createElement('canvas');
+  last.className = 'light__canvas light__last';
+  last.setAttribute('aria-hidden', 'true');
+  canvas.after(last);
+  let swap = null;
+
+  function startSwap() {
+    draw(1, 1);
+    last.width = canvas.width;
+    last.height = canvas.height;
+    if (last.width && last.height) last.getContext('2d').drawImage(canvas, 0, 0);
+    draw(0, 0);
+    const origin = '50% ' + (card.clientWidth < 600 ? 59 : 55) + '%'; // 与 draw 里的代码中心一致
+    last.style.transformOrigin = canvas.style.transformOrigin = origin;
+    const timing = { duration: DUSK_TIME * 1000, easing: 'cubic-bezier(0.42, 0, 0.58, 1)', fill: 'forwards' };
+    swap = [
+      last.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.25)' }], timing),
+      canvas.animate([{ transform: 'scale(0.8)' }, { transform: 'scale(1)' }], timing)
+    ];
+  }
+
+  function endSwap() {
+    if (!swap) return;
+    swap.forEach(function (a) { a.cancel(); });
+    swap = null;
+  }
+
   // 静止画面：与语言版图卡同一套判断，还没开始播停在首帧，其余停在尾帧
   function rest() {
+    endSwap();
     const waiting = !(mqReduce && mqReduce.matches) &&
       !showcase.matches('.is-idle, .is-finished') &&
       !card.matches('.has-played, .is-seen');
@@ -2078,9 +2109,11 @@
     }
     const passed = (anim.currentTime - anim.effect.getTiming().delay) / 1000;
     if (anim.animationName === 'light-rewind') {
-      const back = (passed - DUSK_TIME) / (1 - DUSK_TIME);
-      draw(1 - ease(back, 0.6, 0, 0.15, 1), 1 - smooth(passed / DUSK_TIME));
+      if (!swap) startSwap();
+      // 标题是网页文字，单独跟着同一条曲线换色
+      title.style.setProperty('--lit', (1 - ease(passed / DUSK_TIME, 0.42, 0, 0.58, 1)).toFixed(3));
     } else {
+      endSwap();
       // 缓起长收，中段不过快
       const since = passed - DAY_AT;
       const rising = since < FLASH_IN;
