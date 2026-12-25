@@ -1442,7 +1442,7 @@
   rest();
 })();
 
-/* ---------- 同题异写卡片：打出代码，圆点光标把 Hello 删掉、改写成 olleH，之后代码依次换写法（时间取自 .flip-clock） ---------- */
+/* ---------- 同题异写卡片：圆点吞下 Hello，代码放大快切，再吐出 olleH（时间取自 .flip-clock） ---------- */
 (function () {
   'use strict';
 
@@ -1475,7 +1475,7 @@
   const WEIGHTS = [1.6, 0.9, 0.8, 1.1, 0.8, 1, 1.3, 2.6, 1.5, 0.9, 0.8, 1, 0.8, 0.9, 1.1];
   let frame = 0;
 
-  const dot = document.createElement('span'); // 大字旁的圆点光标，删字、打字都由它带着走
+  const dot = document.createElement('span'); // 吞字、吐字的圆点
   dot.className = 'flip__dot';
   word.appendChild(dot);
 
@@ -1505,15 +1505,14 @@
     el.style.clipPath = shown && at ? 'inset(' + -100 * at + '% -0.2em ' + 100 * at + '% -0.2em)' : '';
   }
 
-  // 单词状态（秒）：越删越快，空一拍，猛地打出再收住。f 是露出的比例，flipped 表示已换成 olleH
-  function wordAt(t) {
-    if (t < 1.75) return { flipped: false, f: 1 - Math.pow(clamp01((t - 1.35) / 0.4), 2.4) };
-    return { flipped: true, f: 1 - Math.pow(1 - clamp01((t - 1.85) / 0.4), 3) };
-  }
+  // 吞下 → 蓄力快切 → 吐出。switches 为代码换写法的起点（秒），越来越密，最后停在 JavaScript
+  const SWITCHES = [2, 2.32, 2.58, 2.8, 2.98, 3.13, 3.26];
+  function easeIn(x) { const k = clamp01(x); return k * k * k; }
+  function outBack(x) { const k = clamp01(x) - 1; return 1 + 2.2 * k * k * k + 1.2 * k * k; }
 
-  // typed：第一行打出的字数比例；at：单词状态函数；t：它的时间；v：当前写法（0～3，可为小数）；lift：单词起跳进度；
-  // pulse：换写法时圆点的弹动（0～1）；sink：倒带时落回正中的进度（正放时不传）
-  function paint(typed, at, t, v, lift, pulse, sink) {
+  // s.typed：代码打出的字数比例；s.eat：按当前从左到右的位置，每个字母进肚的程度（0 在原位，1 在点里）；
+  // s.charge：蓄力（圆胀大、代码放大）；s.from/to/f：代码从哪种写法滚到哪种；s.lift / s.sink：起跳与落回正中
+  function paint(s) {
     const W = box.clientWidth;
     const H = box.clientHeight;
     const big = Math.min(0.2 * W, 0.22 * H);
@@ -1525,80 +1524,101 @@
     nameRow.style.fontSize = 0.72 * small + 'px';
     nameRow.style.top = 0.715 * H + 'px';
 
-    const state = at(t);
     const widths = letters.map(function (el) { return el.offsetWidth; });
     const total = widths.reduce(function (a, c) { return a + c; }, 0);
-    const order = state.flipped ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
-    const n = state.f * order.length;
-    const lefts = [];
-    let shown = 0; // 圆点左侧露出的宽度，随 n 连续变化
-    let run = 0;
-    order.forEach(function (i, k) {
-      lefts[i] = run;
-      run += widths[i];
-      shown += widths[i] * clamp01(n - k);
-    });
-    const shift = (total - shown) / 2; // 露出的部分始终居中
+    const order = s.flipped ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
+    const d = 0.24 * big;
+    const homeX = total + 0.1 * big + d / 2; // 圆点在单词右边时的圆心
+    const homeY = 0.69 * big;
     function low(i) { // 起跳：从左到右依次弹起，冲过落点一点再落回
-      if (sink !== undefined) return 0.13 * H * sink;
-      const r = clamp01((lift - 0.08 * i) / 0.68) - 1;
+      if (s.sink !== undefined) return 0.13 * H * s.sink;
+      const r = clamp01((s.lift - 0.08 * i) / 0.68) - 1;
       return -(3.2 * r * r * r + 2.2 * r * r) * 0.13 * H;
     }
+    let run = 0;
+    let full = 0;
+    let gulp = 0;
     order.forEach(function (i, k) {
       const el = letters[i];
-      const dx = shift + lefts[i] - (el.offsetLeft - letters[0].offsetLeft);
-      el.style.visibility = n >= k + 0.5 ? '' : 'hidden';
-      el.style.transform = 'translate(' + dx + 'px, ' + low(i) + 'px)';
+      const eat = s.eat[k];
+      const cx = run + widths[i] / 2;
+      run += widths[i];
+      full += clamp01(eat) / 5;
+      gulp += 0.16 * Math.sin(Math.PI * clamp01((eat - 0.7) / 0.3));
+      const dx = mix(cx, homeX, eat) - widths[i] / 2 - (el.offsetLeft - letters[0].offsetLeft);
+      const dy = low(i) + (homeY - 0.6 * big) * eat;
+      el.style.opacity = clamp01((1 - eat) / 0.35);
+      el.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(' + (1 - 0.85 * eat) + ')';
     });
-    // 圆点：走得越快拉得越长
-    const speed = Math.abs(at(t + 0.01).f - at(t - 0.01).f) / 0.02;
-    const d = 0.24 * big;
-    const stretch = 1 + Math.min(1.1, 0.18 * speed);
-    dot.style.width = dot.style.height = d + 'px';
-    dot.style.top = 0.69 * big - d / 2 + 'px';
-    dot.style.transform = 'translate(' + (shift + shown + 0.1 * big) + 'px, ' + low(4) + 'px) scale(' +
-      stretch * (1 + 0.4 * pulse) + ', ' + (1 + 0.4 * pulse) / Math.sqrt(stretch) + ')';
-    dot.classList.toggle('is-blinking', typed === 0);
+
+    // 圆点：吃得越多越鼓；蓄力时挪到正中胀成一个淡淡的大圆，代码压在它上面
+    const c = s.charge;
+    const move = ease(c * 2);
+    const size = mix(d * (1 + 0.7 * full), 0.66 * H, c);
+    const x = mix(homeX, total / 2, move);
+    const y = mix(homeY + low(4), 0.52 * H - (0.47 * H - 0.6 * big), move);
+    const pulse = 0.06 * c * Math.sin(s.clock * (14 + 20 * c));
+    dot.style.width = dot.style.height = size + 'px';
+    dot.style.top = '0px';
+    dot.style.opacity = mix(1, 0.16, ease(c * 1.6));
+    dot.style.transform = 'translate(' + (x - size / 2) + 'px, ' + (y - size / 2) + 'px) scale(' +
+      (1 + gulp + pulse) + ', ' + (1 + gulp - pulse) + ')';
+    dot.classList.toggle('is-blinking', s.typed === 0);
 
     // 代码行：四种写法共用同一个 "Hello"，随每行长度平滑挪位
     str.textContent = STRING;
     const cw = str.offsetWidth / STRING.length;
+    function length(i) { return LINES[i].pre.length + STRING.length + LINES[i].post.length; }
     function start(i) { // 第 i 种写法里 "Hello" 的左边缘
-      const line = LINES[i];
-      return (W - (line.pre.length + STRING.length + line.post.length) * cw) / 2 + line.pre.length * cw;
+      return (W - length(i) * cw) / 2 + LINES[i].pre.length * cw;
     }
-    const a = Math.floor(v);
-    const b = Math.min(3, a + 1);
-    const x = mix(start(a), start(b), v - a);
-    const first = LINES[0].post;
-    const full = v === 3 ? PRE + STRING + LINES[3].post : STRING + first;
-    const count = Math.round(typed * full.length);
-    const preLength = v === 3 ? PRE.length : 0;
-    const stringCount = Math.max(0, Math.min(STRING.length, count - preLength));
-    str.textContent = STRING.slice(0, stringCount);
-    str.style.left = x + 'px';
-    pre.textContent = v === 3 ? PRE.slice(0, count) : PRE;
-    pre.style.left = x - PRE.length * cw + 'px';
-    roll(pre, 3 - v);
+    const left = mix(start(s.from), start(s.to), s.f);
+    const last = s.from === 3 && s.f === 0;
+    const line = last ? PRE + STRING + LINES[3].post : STRING + LINES[0].post;
+    const count = Math.round(s.typed * line.length);
+    const preLength = last ? PRE.length : 0;
+    function offset(i) { // 正在滚出的在 -f，正在滚入的在 1-f，其余藏起
+      if (i === s.from) return -s.f;
+      return i === s.to && s.f > 0 ? 1 - s.f : 2;
+    }
+    str.textContent = STRING.slice(0, Math.max(0, count - preLength));
+    str.style.left = left + 'px';
+    pre.textContent = last ? PRE.slice(0, count) : PRE;
+    pre.style.left = left - PRE.length * cw + 'px';
+    roll(pre, offset(3));
     Array.prototype.forEach.call(posts, function (el, i) {
       const text = LINES[i].post;
-      el.textContent = (v === 0 && i === 0) || (v === 3 && i === 3)
-        ? text.slice(0, Math.max(0, count - preLength - STRING.length)) : text;
-      el.style.left = x + STRING.length * cw + 'px';
-      roll(el, i - v);
+      const typing = s.typed < 1 && i === (last ? 3 : 0);
+      el.textContent = typing ? text.slice(0, Math.max(0, count - preLength - STRING.length)) : text;
+      el.style.left = left + STRING.length * cw + 'px';
+      roll(el, offset(i));
     });
     Array.prototype.forEach.call(names, function (el, i) {
-      roll(el, i - v);
-      el.style.opacity = clamp01((typed - 0.3) * 3);
+      roll(el, offset(i));
+      el.style.opacity = clamp01((s.typed - 0.3) * 3);
     });
-    cursor.style.display = typed > 0 && typed < 1 ? 'block' : 'none';
-    cursor.style.left = x - preLength * cw + count * cw + 'px';
+    cursor.style.display = s.typed > 0 && s.typed < 1 ? 'block' : 'none';
+    cursor.style.left = left - preLength * cw + count * cw + 'px';
+
+    // 代码与圆同一条曲线：上移、放大（不超出卡片），越满抖得越厉害
+    // 放大上限按这一行此刻实际伸到多远来算（切换途中会偏离中心）；滚入的行提早生效，滚出的行延后失效
+    function room(i, weight) {
+      const x0 = left - LINES[i].pre.length * cw - W / 2;
+      const reach = Math.max(-x0, x0 + length(i) * cw);
+      return mix(1.8, Math.min(1.8, 0.47 * W / reach), weight);
+    }
+    const limit = Math.min(room(s.from, 1 - s.f * s.f * s.f), room(s.to, Math.min(1, 3 * s.f)));
+    const scale = mix(1, Math.max(1, limit), c);
+    const shake = 0.14 * small * Math.pow(c, 4) * Math.sin(s.clock * 70);
+    const lift = (0.52 * H - (0.8 * H + 0.8 * small)) * move;
+    code.style.transform = 'translate(' + shake + 'px, ' + lift + 'px) scale(' + scale + ')';
+    nameRow.style.transform = 'translate(' + shake + 'px, ' + (lift - (scale - 1) * small) + 'px)';
   }
 
   // 打到第几个字
   function typedAt(t) {
     const sum = WEIGHTS.reduce(function (a, b) { return a + b; }, 0);
-    let left = clamp01(t / 1.25) * sum;
+    let left = clamp01(t / 0.95) * sum;
     let n = 0;
     while (n < WEIGHTS.length && left >= WEIGHTS[n] - 1e-6) {
       left -= WEIGHTS[n];
@@ -1607,28 +1627,43 @@
     return n / WEIGHTS.length;
   }
 
-  // t：正式动画走到第几秒。改写单词只演一次，之后代码依次换写法
+  // t：正式动画走到第几秒
   function draw(t) {
-    const switches = [[2.3, 2.8], [3.4, 3.9], [4.5, 5.05]];
-    let v = 0;
-    let pulse = 0;
-    switches.forEach(function (p) {
-      v += span(t, p[0], p[1]);
-      pulse += Math.sin(Math.PI * clamp01((t - p[0]) / (p[1] - p[0])));
+    const flipped = t >= 3.5;
+    const eat = [0, 1, 2, 3, 4].map(function (k) {
+      if (!flipped) return easeIn((t - 0.95 - 0.13 * (4 - k)) / 0.42); // 从右边的 o 吞起
+      return 1 - outBack((t - 3.85 - 0.17 * k) / 0.45); // 先吐出 o，飞到最左边
     });
-    paint(typedAt(t), wordAt, t, v, clamp01(t / 0.55), Math.max(0, pulse));
+    let n = 0;
+    while (n < SWITCHES.length && t >= SWITCHES[n]) n += 1;
+    let f = 0;
+    if (n) {
+      const gap = n < SWITCHES.length ? SWITCHES[n] - SWITCHES[n - 1] : 0.14;
+      f = ease((t - SWITCHES[n - 1]) / Math.min(0.14, gap));
+    }
+    let from = n ? (n - 1) % 4 : 0;
+    const to = n % 4;
+    if (f === 1) { from = to; f = 0; }
+    paint({
+      typed: typedAt(t), flipped: flipped, eat: eat, clock: t, from: from, to: to, f: f,
+      charge: span(t, 1.8, 3.3) * (1 - span(t, 3.5, 3.85)), lift: clamp01(t / 0.55)
+    });
   }
 
-  // 倒带时的单词状态（k：0～1）：同样越删越快，再猛地打回 Hello
-  function wordBack(k) {
-    if (k < 0.42) return { flipped: true, f: 1 - Math.pow(clamp01(k / 0.36), 2.4) };
-    return { flipped: false, f: 1 - Math.pow(1 - clamp01((k - 0.42) / 0.34), 3) };
-  }
-
-  // 倒带：退格删掉当前代码，同时改回 Hello 并落回正中
+  // 倒带（k：0～1）：olleH 吸回点里，再吐出 Hello，同时退格删掉代码、落回正中
   function rewind(k) {
-    if (k >= 1) paint(0, wordAt, 0, 0, 0, 0);
-    else paint(1 - clamp01(k / 0.65), wordBack, k, 3, 1, 0, ease((k - 0.45) / 0.55));
+    if (k >= 1) {
+      draw(0);
+      return;
+    }
+    const flipped = k < 0.46;
+    const eat = [0, 1, 2, 3, 4].map(function (j) {
+      return flipped ? easeIn((k - 0.04 * (4 - j)) / 0.28) : 1 - ease((k - 0.5 - 0.05 * j) / 0.28);
+    });
+    paint({
+      typed: 1 - clamp01(k / 0.65), flipped: flipped, eat: eat, clock: k, from: 3, to: 3, f: 0,
+      charge: 0, lift: 1, sink: ease((k - 0.45) / 0.55)
+    });
   }
 
   // 静止画面：还没开始播停在首帧，其余停在尾帧
