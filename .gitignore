@@ -35,7 +35,3 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
-
-# ---------- 新建项目时自动生成、网站用不到的文件 ----------
-/index.js
-/package.json
