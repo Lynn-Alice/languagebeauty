@@ -1827,12 +1827,12 @@
 
     const narrow = W < 600;
     const cx = cw / 2;
-    const cy = H * 0.59;
+    const cy = H * (narrow ? 0.59 : 0.55);
     // 五个词排在一个向卡片四周撑开的椭圆上
     const RX = W * (narrow ? 0.29 : 0.31);
     const RY = Math.min(W * 0.5, H * 0.33);
     const size = W * (narrow ? 0.046 : 0.027);
-    const r0 = narrow ? W * 0.33 : H * 0.27; // 首帧圆光斑半径
+    const r0 = narrow ? W * 0.33 : H * 0.23; // 首帧圆光斑半径
 
     const tilt = smooth(g / 0.18) * (1 - smooth((g - 0.82) / 0.18)); // 灯偏离竖直的程度
     const flood = smooth((g - 0.78) / 0.22);
