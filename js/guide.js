@@ -1774,7 +1774,7 @@
 
   // 有厚度的字：侧面一层层朝画面正中收（正俯视下的透视）；drop 是额外的下沉量，让正中的字也看得出厚
   function solid(text, x, y, cx, cy, q, drop, alpha) {
-    const depth = 12;
+    const depth = 24; // 层距要小于一个设备像素，否则高分屏上能看出台阶
     for (let k = depth; k > 0; k--) {
       const p = k / depth;
       const s = 1 - q * p;
@@ -1846,42 +1846,29 @@
     }
     const image = lampCtx.createImageData(lw, lh);
     const data = image.data;
-    const d = reach * tilt;
-    const ra = r0 * mix(1, 1.05, tilt);
-    const rb = r0 * mix(1, 0.6, tilt);
-    const all = mix(r0, RY * 1.55, flood);
-    const wide = mix(1, RY / RX, flood); // 铺开时由正圆变为横向更宽
+    // 只有一盏灯，地上也只有一片光：偏转时整片光变散、缓缓挪过去，只带来轻微的明暗变化
+    const spread = Math.max(tilt, flood); // 0 = 边缘清楚的圆光斑，1 = 很散的光
+    const rad2 = mix(r0, RY * 1.55, spread); // 光斑半径
+    const wide = mix(1, RY / RX, spread); // 散开时横向更宽
+    const ox = ux * reach * 0.3 * tilt;
+    const oy = uy * reach * 0.3 * tilt;
+    const inner = mix(0.83, 0.15, spread);
+    const feather = mix(0.34, 1.35, spread);
+    const power = mix(0.46, 0.4, spread);
     const glow = Math.pow(W * 0.065, 2);
     let n = 0;
     for (let j = 0; j < lh; j++) {
       const dy = (j * CELL + CELL / 2 - cy) / zoom;
       for (let i = 0; i < lw; i++, n += 4) {
         const dx = (i * CELL + CELL / 2 - cx) / zoom;
-        const r = Math.sqrt(dx * dx + dy * dy);
-        // 代码正下方始终留光，影子才看得见
-        let dark = 1 - mix(0.46, 0.26, tilt) * (1 - 0.45 * flood) *
-          (1 - smooth((r / r0 - mix(0.8, 0.4, flood)) / mix(0.34, 1.3, flood)));
-        const along = dx * ux + dy * uy;
-        const side = dy * ux - dx * uy;
-        if (tilt > 0.001) {
-          const e = Math.hypot((along - d) / ra, side / rb);
-          dark *= 1 - 0.4 * tilt * (1 - smooth((e - 0.72) / 0.42));
-          // 光束：空气里的一道薄雾，从中心向光斑逐渐变宽
-          const t = along / Math.max(d, 1);
-          if (t > 0 && t < 1.6) {
-            const half = size * 0.4 + rb * 0.8 * Math.min(t, 1);
-            const haze = (1 - smooth((Math.abs(side) / half - 0.6) / 0.6)) *
-              smooth(t / 0.7) * (1 - smooth((t - 0.8) / 0.8));
-            dark *= 1 - 0.2 * tilt * haze;
-          }
-        }
-        if (flood > 0) dark *= 1 - 0.2 * flood * (1 - smooth((Math.hypot(dx * wide, dy) / all - 0.72) / 0.4));
+        const e = Math.hypot((dx - ox) * wide, dy - oy) / rad2;
+        let dark = 1 - power * (1 - smooth((e - inner) / feather));
         for (let k = 0; k < spots.length; k++) {
           const s = spots[k];
           if (s.lit <= 0.001) continue;
           const ax = dx + cx - s.x;
           const ay = dy + cy - s.y;
-          dark *= 1 - 0.14 * s.lit * Math.exp(-(ax * ax / 3 + ay * ay) / glow);
+          dark *= 1 - 0.07 * s.lit * Math.exp(-(ax * ax / 4 + ay * ay) / (glow * 2));
         }
         const light = 1 - dark;
         const grain = ((i * 73 + j * 151) % 17) / 17 - 0.5; // 打散色阶
@@ -1897,7 +1884,7 @@
     ctx.drawImage(lamp, 0, 0, lw * CELL, lh * CELL);
     ctx.save();
     ctx.globalCompositeOperation = 'overlay';
-    ctx.globalAlpha = 0.22;
+    ctx.globalAlpha = 0.14;
     ctx.fillStyle = ctx.createPattern(grit, 'repeat');
     ctx.fillRect(0, 0, cw, H);
     ctx.restore();
