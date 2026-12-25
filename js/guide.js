@@ -330,6 +330,7 @@
     if (!card || card.classList.contains('is-rewinding')) return; // 倒带动画不算“播过”
     const anim = e.target.getAnimations ? e.target.getAnimations().filter(function (a) { return a.animationName === e.animationName; })[0] : null;
     if (anim && anim.timeline && anim.timeline !== document.timeline) return;
+    if (anim && anim.effect.getTiming().iterations === Infinity) return; // 光标闪烁这类常驻动画不算“播过”
     card.classList.add('has-played');
   });
 
