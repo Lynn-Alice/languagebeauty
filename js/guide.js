@@ -1793,6 +1793,9 @@
   const lamp = document.createElement('canvas');
   const lampCtx = lamp.getContext('2d');
   const CELL = 6; // 小画布一个像素对应的画面像素
+  // 亮场地面的中心色与边缘色（叠颗粒后整体还会暗约 8 级）
+  const LIT = [255, 254, 250];
+  const RIM = [240, 235, 225];
 
   // 地面的细颗粒：让光落在有质感的表面上，而不是一块光滑色片
   const grit = document.createElement('canvas');
@@ -1855,7 +1858,7 @@
   function codeShadow(shape, cx, cy, size, far, scale, ink) {
     const total = ctx.measureText(CODE).width;
     const unit = total / CODE.length;
-    const strength = mix(0.85, 0.2, ink);
+    const strength = mix(0.85, 0.26, ink);
     ctx.save();
     if (shape.box > 0.001) {
       // 边框下沿从远处收上来，把影子截住
@@ -1987,10 +1990,12 @@
           dark *= 1 - 0.25 * s.lit * Math.exp(-(ax * ax / 4 + ay * ay) / (glow * 2));
         }
         const light = 1 - dark;
+        // 亮场：同一块地面开了灯，代码附近最亮，向四周缓缓过渡到稍深的纸色
+        const fall = smooth((Math.hypot((i * CELL + CELL / 2 - cx) / (W * 0.62), (j * CELL + CELL / 2 - cy) / (H * 0.7)) - 0.15) / 0.85);
         const grain = ((i * 73 + j * 151) % 17) / 17 - 0.5; // 打散色阶
-        data[n] = mix(20 + 232 * light, 250, day) + grain;
-        data[n + 1] = mix(20 + 218 * Math.pow(light, 1.1), 249, day) + grain;
-        data[n + 2] = mix(19 + 200 * Math.pow(light, 1.22), 245, day) + grain;
+        data[n] = mix(20 + 232 * light, mix(LIT[0], RIM[0], fall), day) + grain;
+        data[n + 1] = mix(20 + 218 * Math.pow(light, 1.1), mix(LIT[1], RIM[1], fall), day) + grain;
+        data[n + 2] = mix(19 + 200 * Math.pow(light, 1.22), mix(LIT[2], RIM[2], fall), day) + grain;
         data[n + 3] = 255;
       }
     }
@@ -2000,8 +2005,12 @@
     ctx.drawImage(lamp, 0, 0, lw * CELL, lh * CELL);
     ctx.save();
     ctx.globalCompositeOperation = 'overlay';
-    ctx.globalAlpha = 0.14 * (1 - day); // 颗粒随天亮淡去，尾帧是干净的象牙白
     ctx.fillStyle = ctx.createPattern(grit, 'repeat');
+    ctx.globalAlpha = 0.14 * (1 - day);
+    ctx.fillRect(0, 0, cw, H);
+    // 浅底上叠加模式几乎看不出颗粒，亮场改用正片叠底，保留同一块地面的质感
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = 0.065 * day;
     ctx.fillRect(0, 0, cw, H);
     ctx.restore();
 
@@ -2031,8 +2040,8 @@
       const dx = (s.x - cx) / away * wordSize * 0.6;
       const dy = (s.y - cy) / away * wordSize * 0.6;
       ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,' + mix(0.8, 0.18, ink) * s.seen + ')';
-      ctx.shadowBlur = wordSize * 0.2 * zoom * dpr;
+      ctx.shadowColor = 'rgba(0,0,0,' + mix(0.8, 0.28, ink) * s.seen + ')';
+      ctx.shadowBlur = wordSize * mix(0.2, 0.14, ink) * zoom * dpr;
       ctx.shadowOffsetX = far * zoom * dpr;
       ctx.fillStyle = '#000';
       ctx.fillText(s.word, s.x + dx - far, s.y + dy);
@@ -2044,7 +2053,7 @@
     // 标题是网页文字，颜色由样式表按 --lit 在两套配色间过渡
     title.style.setProperty('--lit', ink.toFixed(3));
     // 卡片底色一起过渡，免得尾帧圆角边缘漏出深色细边
-    card.style.backgroundColor = 'rgb(' + Math.round(mix(20, 250, day)) + ',' + Math.round(mix(20, 249, day)) + ',' + Math.round(mix(19, 245, day)) + ')';
+    card.style.backgroundColor = 'rgb(' + Math.round(mix(20, RIM[0] - 8, day)) + ',' + Math.round(mix(20, RIM[1] - 8, day)) + ',' + Math.round(mix(19, RIM[2] - 8, day)) + ')';
   }
 
   // 静止画面：与语言版图卡同一套判断，还没开始播停在首帧，其余停在尾帧
