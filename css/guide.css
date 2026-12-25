@@ -1125,6 +1125,10 @@
 
 /* ---------- 美的维度卡片：暗场里的一束光，一个长镜头照出五个维度（画面在 js/guide.js） ---------- */
 .showcase__card:has(.showcase__art--light) { --card-bg: #141413; --card-ink: #faf9f5; }
+/* 标题和画布里的字一样有厚度 */
+.showcase__card:has(.showcase__art--light) .showcase__title {
+  text-shadow: 0 1px 0 #b0a38f, 0 2px 0 #978a78, 0 3px 0 #7d7163, 0 4px 0 #645a4e, 0 5px 0 #4e4236, 0 12px 14px rgb(0 0 0 / 60%);
+}
 .showcase__art--light { position: absolute; inset: 0; min-height: 0; margin: 0; border-radius: inherit; -webkit-mask-image: none; mask-image: none; }
 .showcase__art--light > .showcase__back { position: absolute; inset: 0; }
 /* 画布左右各多出 20%，切换卡片时的视差不会露边 */

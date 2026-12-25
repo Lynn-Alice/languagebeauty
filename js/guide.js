@@ -1772,6 +1772,27 @@
     g2.putImageData(img, 0, 0);
   })();
 
+  // 有厚度的字：侧面一层层朝画面正中收（正俯视下的透视）；drop 是额外的下沉量，让正中的字也看得出厚
+  function solid(text, x, y, cx, cy, q, drop, alpha) {
+    const depth = 12;
+    for (let k = depth; k > 0; k--) {
+      const p = k / depth;
+      const s = 1 - q * p;
+      ctx.save();
+      ctx.translate(cx, cy + drop * p);
+      ctx.scale(s, s);
+      ctx.translate(-cx, -cy);
+      ctx.globalAlpha = alpha * alpha;
+      ctx.fillStyle = 'rgb(' + Math.round(mix(176, 78, p)) + ',' + Math.round(mix(163, 66, p)) + ',' + Math.round(mix(143, 54, p)) + ')';
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#faf9f5';
+    ctx.fillText(text, x, y);
+    ctx.globalAlpha = 1;
+  }
+
   // 正俯视：镜头和灯都在代码正上方。g 是唯一的进度，
   // 0 = 首帧（光与视线平行，只见圆光斑），1 = 尾帧（灯回正，圆光铺开照亮五个维度）
   function draw(g) {
@@ -1905,16 +1926,22 @@
     ctx.fillText(CODE, -far / 1.16, 0);
     ctx.restore();
 
-    ctx.fillStyle = '#faf9f5';
-    ctx.fillText(CODE, cx, cy);
+    solid(CODE, cx, cy, cx, cy, 0.04, size * 0.2, 1);
 
     // 五个维度：按正五边形排在暗处，光到了才显出来
     const wordSize = Math.max(narrow ? 15 : 18, W * (narrow ? 0.045 : 0.043)) * near;
     ctx.font = 'italic ' + wordSize + 'px ' + WORD_FONT;
     spots.forEach(function (s) {
       if (s.lit <= 0.001) return;
-      ctx.fillStyle = 'rgba(250,249,245,' + s.lit + ')';
-      ctx.fillText(s.word, s.x, s.y);
+      // 灯在正中上方，词的影子落向外侧
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,' + 0.6 * s.lit + ')';
+      ctx.shadowBlur = wordSize * 0.3 * zoom * dpr;
+      ctx.shadowOffsetX = far * zoom * dpr;
+      ctx.fillStyle = '#000';
+      ctx.fillText(s.word, cx + (s.x - cx) * 1.07 - far, cy + (s.y - cy) * 1.07 + wordSize * 0.35);
+      ctx.restore();
+      solid(s.word, s.x, s.y, cx, cy, 0.042, 0, s.lit);
     });
     ctx.restore();
   }
