@@ -1749,8 +1749,11 @@
   // 正放：扫光与镜头在 MOTION 秒走完；DAY_AT 起闪光灯瞬间全白，在白光下换成亮场，再慢慢淡出。
   // css/guide.css 里 light-clock 的时长（8.3 秒）要盖住整段闪光；本卡停留时间见 guide.html 的 data-stay
   const MOTION = 5.2;
+  const CHARGE_AT = 4.4; // 扫光缓动到末段、看着快停住时蓄一下力：光斑略收紧、变亮
+  const CHARGE_TIME = 0.34;
   const DAY_AT = 4.8;
-  const FLASH_IN = 0.06; // 亮起
+  const FLASH_IN = 0.06; // 亮起（到这一刻全白）
+  const BLOOM_LEAD = 0.14; // 起闪前光斑就开始扩散，与 FLASH_IN 合成一段连续的过渡
   const FLASH_HOLD = 0.5; // 全白停留（眼前一片白，什么都看不见）
   const FLASH_OUT = 2.8; // 视觉恢复
   // 倒带：像切换深色模式那样暗下来，同时推近回首帧，两者共用一个进度。
@@ -1919,9 +1922,20 @@
   // 0 = 首帧（光与视线平行，只见圆光斑），1 = 灯回正（只照中间的代码，五个词留在暗处）
   // day 是明暗外观：0 = 暗场，1 = 亮场。它按时间单独给出，切换时画面保持静止
   // white 是闪光层中央的浓度：0 = 没有，1 = 全白；edge 是四周的浓度，恢复时比中央退得早
-  function draw(g, day, white, edge) {
+  // bloom（0～1）是全白之前的过渡：光斑一边向外扩一边变亮，走完正好是全白
+  function draw(g, day, white, edge, bloom, charge = 0) {
     flash.style.opacity = white || 0;
-    if (white) {
+    if (bloom > 0) {
+      const w = card.clientWidth;
+      const h = card.clientHeight;
+      const spot = w < 600 ? w * 0.33 : h * 0.23; // 同首帧圆光斑半径
+      const at = h * (w < 600 ? 0.59 : 0.55);
+      // 终点让实心部分（渐变的前 55%）盖过最远的角
+      const radius = mix(spot * 0.95, Math.hypot(w / 2, Math.max(at, h - at)) / 0.55, bloom);
+      flash.style.opacity = bloom;
+      flash.style.background = 'radial-gradient(circle ' + radius.toFixed(1) + 'px at 50% ' + at.toFixed(1) +
+        'px, #fff 55%, rgba(255,252,244,0) 100%)';
+    } else if (white) {
       const rim = 'rgba(255,255,255,' + clamp01(edge / white).toFixed(3) + ')';
       flash.style.background = 'radial-gradient(55% 50% at 50% 55%, #fff 25%, ' + rim + ' 100%)';
     }
@@ -1983,13 +1997,13 @@
     const data = image.data;
     // 只有一盏灯，地上也只有一片光：偏转时整片光变散、缓缓挪过去，只带来轻微的明暗变化
     const spread = tilt; // 0 = 边缘清楚的圆光斑，1 = 很散的光
-    const rad2 = mix(r0, RY * 1.55, spread); // 光斑半径
+    const rad2 = mix(r0, RY * 1.55, spread) * (1 - 0.05 * charge); // 光斑半径，蓄力时收紧
     const wide = mix(1, RY / RX, spread); // 散开时横向更宽
     const ox = ux * reach * 0.3 * tilt;
     const oy = uy * reach * 0.3 * tilt;
     const inner = mix(0.83, 0.15, spread);
     const feather = mix(0.34, 1.35, spread);
-    const power = mix(0.46, 0.52, spread); // 扫光时地面够亮，影子才看得出
+    const power = mix(0.46, 0.52, spread) + 0.07 * charge; // 扫光时地面够亮，影子才看得出；蓄力时更亮
     const glow = Math.pow(W * 0.065, 2);
     let n = 0;
     for (let j = 0; j < lh; j++) {
@@ -2138,10 +2152,13 @@
       // 缓起长收，中段不过快
       const since = passed - DAY_AT;
       const rising = since < FLASH_IN;
+      // 先慢后猛，像闪光弹炸开：前半段只隐隐发亮，最后一瞬冲到全白
+      const bloom = rising ? ease((since + BLOOM_LEAD) / (BLOOM_LEAD + FLASH_IN), 0.75, 0, 0.95, 0.35) : 0;
+      const charge = smooth((passed - CHARGE_AT) / CHARGE_TIME);
       const u = (since - FLASH_IN - FLASH_HOLD) / FLASH_OUT;
-      const white = rising ? clamp01(since / FLASH_IN) : glare(u);
+      const white = rising ? 0 : glare(u);
       const edge = rising ? white : glare(u * 1.2); // 直视处的残影消得最晚
-      draw(ease(passed / MOTION, 0.42, 0, 0.25, 1), rising ? 0 : 1, white, edge);
+      draw(ease(passed / MOTION, 0.42, 0, 0.25, 1), rising ? 0 : 1, white, edge, bloom, charge);
     }
     frame = requestAnimationFrame(tick);
   }
