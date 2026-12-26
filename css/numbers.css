@@ -19,9 +19,10 @@
 .age { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 3.5rem; align-items: center; gap: var(--space-s); padding-block: 0.3rem; font-size: var(--step--1); }
 .age__track { overflow: hidden; height: 0.75rem; background: rgb(20 20 19 / 8%); border-radius: 1rem; }
 /* 条长按年龄等比例；颜色深浅单独分档（--rank 写在页面里：0 最年轻，1 最年长，同龄同色；C# 到 Python 一段刻意拉开） */
-.age__bar { display: block; width: calc(var(--w) * 100%); height: 100%; background: #d5785a; background: color-mix(in oklch, #a8431f calc(var(--rank) * 100%), #f2bca6); border-radius: 1rem; transform-origin: left; }
-.js .ages.reveal .age__bar { transform: scaleX(0); transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s; }
-.js .ages.reveal.is-visible .age__bar { transform: none; }
+.age__bar { display: block; width: calc(var(--w) * 100%); height: 100%; background: #d5785a; background: color-mix(in oklch, #a8431f calc(var(--rank) * 100%), #f2bca6); border-radius: 1rem; }
+/* 用宽度而不是 transform 生长：Safari 边滚动边播放 transform 过渡会掉帧 */
+.js .ages.reveal .age__bar { width: 0; transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s; }
+.js .ages.reveal.is-visible .age__bar { width: calc(var(--w) * 100%); }
 .age__num { text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
 /* 数字卡片 */
