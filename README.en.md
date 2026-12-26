@@ -40,7 +40,7 @@ Writing code can be a grind, but if you stop now and then to look at the code it
 | Where Names Come From (名从何来) | The moment a language is renamed, such as `Oak` becoming `Java` |
 | Between the Numbers (数里行间) | A few languages race according to their age |
 | Same Problem, Different Code (同题异写) | A dot rewrites `Hello` into `olleH` while the code does the same job in different languages |
-| Dimensions of Beauty (美的维度) | A light circles once, revealing simplicity, expressiveness, abstraction, consistency and constraint |
+| Dimensions of Beauty (美的维度) | A light circles once, revealing simplicity, expressiveness, abstraction, consistency and constraint, then the whole card lights up like a camera flash |
 | Tools of the Trade (执笔之器) | The tools for writing code take the stage one by one |
 
 ## Tech Stack
@@ -107,7 +107,7 @@ languagebeauty/
 │   ├── languages.js  Smooth timeline scrolling
 │   ├── guide.js      Explore carousel: dots and play / pause / replay, autoplay (8.5 s per card, 11 s for the sixth, stops on the last), Bézier transitions, keyboard control; icon-row arrows
 │   ├── compare.js    Builds the comparison charts from the code cards on the page
-│   ├── reveal.js     Scroll reveal, shared by several pages
+│   ├── reveal.js     Scroll reveal, shared by several pages (script-driven frame by frame in Safari)
 │   ├── nav.js        Top menu, collapsing into a button on narrow screens (not used on Home)
 │   ├── copy-code.js  Copy button on code cards, with a checkmark animation
 │   └── keep-position.js  Keeps the reading position when the window is resized or toggles full screen
