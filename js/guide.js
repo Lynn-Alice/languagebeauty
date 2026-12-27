@@ -214,6 +214,9 @@
   let finished = false;     // 是否已经播完一轮（停在最后一张，按钮显示"重播"）
   let everPlayed = playing; // 自动播放是否开始过；从没开始过（例如系统要求减少动态效果）时，当前条显示走满，不显示成空条
   let visible = true;       // 轮播是否在屏幕里
+  let pageScrolling = false; // 页面是否正在上下滚动（期间动画定格）
+  let pageScrollTimer = 0;
+  const PAGE_SCROLL_IDLE_MS = 200; // 滚动事件停多久算停下
   let navigating = false;   // 正在由脚本滚动：这期间不根据滚动位置改当前张，避免 7 → 1 时圆点一路闪过
   let releaseFrame = 0;     // 到达目标位置后，等待解除 navigating 的帧编号
   let rewindTimer = 0;      // 倒带过渡的计时器（2026-12-20）
@@ -460,8 +463,9 @@
   // 自动播放是否真的在走：用户开着、轮播在屏幕里、标签页在前台
   function sync() {
     const running = playing && visible && !document.hidden;
-    root.classList.toggle('is-running', running);
-    root.classList.toggle('is-paused', !playing);
+    const live = running && !pageScrolling;
+    root.classList.toggle('is-running', live);
+    root.classList.toggle('is-paused', !playing || pageScrolling); // 页面滚动期间按钮也显示“播放”
     root.classList.toggle('is-finished', finished);
     root.classList.toggle('is-idle', !playing && !everPlayed);
     toggle.setAttribute('aria-label', finished ? '重新播放' : playing ? '暂停自动播放' : '开始自动播放');
@@ -650,6 +654,57 @@
   }
 
   document.addEventListener('visibilitychange', sync);
+
+  // 页面上下滚动期间定格，停下约 0.2 秒后从定格处接着播（减轻滚动卡顿）。
+  // 只监听 window：轨道左右滑动的 scroll 事件不会传到这里；用户手动暂停的仍保持暂停
+  // 续播时缓起：当前卡的动画和圆点进度条用同一个播放速率，约 0.8 秒内从接近 0 平滑提到 1，时间进度连续、彼此不脱节
+  const EASE_IN_MS = 800;
+  let easeInFrame = 0;
+  let easing = [];
+
+  function stopEaseIn() {
+    cancelAnimationFrame(easeInFrame);
+    easing.forEach(function (a) { a.playbackRate = 1; });
+    easing = [];
+  }
+
+  function easeIn() {
+    stopEaseIn();
+    const card = cards[index];
+    if (!card.getAnimations || card.classList.contains('is-rewinding')) return;
+    // 只取按时间走的动画；滚动驱动的视差不动
+    easing = card.getAnimations({ subtree: true }).filter(function (a) { return a.timeline === document.timeline; });
+    const fill = fillAnimation(index);
+    if (fill) easing.push(fill);
+    const at = index;
+    const start = performance.now();
+    function frame(now) {
+      const x = Math.min(1, Math.max(0, (now - start) / EASE_IN_MS));
+      // 中途切卡、暂停或开始倒带：恢复正常速率并结束
+      if (x >= 1 || index !== at || !root.classList.contains('is-running') || card.classList.contains('is-rewinding')) {
+        stopEaseIn();
+        return;
+      }
+      const rate = Math.max(0.02, x * x * (3 - 2 * x));
+      easing.forEach(function (a) { a.playbackRate = rate; });
+      easeInFrame = requestAnimationFrame(frame);
+    }
+    frame(start);
+  }
+
+  window.addEventListener('scroll', function () {
+    clearTimeout(pageScrollTimer);
+    pageScrollTimer = setTimeout(function () {
+      pageScrolling = false;
+      sync();
+      if (root.classList.contains('is-running')) easeIn();
+    }, PAGE_SCROLL_IDLE_MS);
+    if (!pageScrolling) {
+      pageScrolling = true;
+      stopEaseIn();
+      sync();
+    }
+  }, { passive: true });
 
   // 运行中系统切到"减少动态效果"：停止自动播放
   if (mqReduce && mqReduce.addEventListener) {
