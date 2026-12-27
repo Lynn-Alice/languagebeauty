@@ -258,7 +258,6 @@
       return sampleY(t);
     };
   }
-  const ease = cubicBezier(MOVE_EASE[0], MOVE_EASE[1], MOVE_EASE[2], MOVE_EASE[3]);
 
   /* ---------- 生成控件 ---------- */
   const controls = document.createElement('div');
